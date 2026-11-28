@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio Arc</string>
+    <string name="app_name">iGuani</string>
     <string name="tv_channel_continue_watching">Continuer à regarder</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Films</string>
@@ -409,7 +409,7 @@
 
     <string name="about_title">À propos</string>
     <string name="about_subtitle">Informations sur l’application, mises à jour et liens légaux</string>
-    <string name="about_made_with_love">Bâti sur le superbe travail de Tapframe et ses amis ❤️ · Nuvio Arc par ysosrs123</string>
+    <string name="about_made_with_love">Bâti sur le superbe travail de Tapframe et ses amis ❤️ · iGuani par ysosrs123</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_update_banner_title">Bannière de mise à jour automatique</string>
     <string name="about_update_banner_subtitle">Afficher une bannière lorsqu’une nouvelle version est disponible</string>
@@ -795,8 +795,8 @@
     <string name="playback_player_ask_desc">Choisir le lecteur à chaque fois</string>
     <string name="playback_player_auto">Auto (meilleur pour le contenu)</string>
     <string name="playback_player_auto_desc">ExoPlayer pour les films et les séries · MPV pour les animés</string>
-    <string name="playback_engine_exoplayer_desc">Meilleure compatibilité avec les fonctionnalités actuelles de Nuvio Arc.</string>
-    <string name="playback_engine_mvplayer_desc">Utilise libmpv avec les contrôles OSD de Nuvio Arc. Expérimental.</string>
+    <string name="playback_engine_exoplayer_desc">Meilleure compatibilité avec les fonctionnalités actuelles de iGuani.</string>
+    <string name="playback_engine_mvplayer_desc">Utilise libmpv avec les contrôles OSD de iGuani. Expérimental.</string>
 
     <string name="video_section">Vidéo</string>
     <string name="playback_true_black_letterbox">Bandes noires pures</string>
@@ -1559,7 +1559,7 @@
     <string name="trakt_stat_watched_hours">Heures visionnées</string>
     <string name="trakt_disconnect">Déconnecter</string>
     <string name="trakt_disconnect_title">Déconnecter Trakt&#160;?</string>
-    <string name="trakt_disconnect_subtitle">Cela déconnectera votre compte Trakt de Nuvio Arc.</string>
+    <string name="trakt_disconnect_subtitle">Cela déconnectera votre compte Trakt de iGuani.</string>
     <string name="trakt_login">Se connecter</string>
     <string name="trakt_retry">Réessayer</string>
     <string name="trakt_back">Retour</string>
@@ -1729,7 +1729,7 @@
     <string name="addon_install_btn">Installer</string>
     <string name="addon_install_success">%1$s installé</string>
     <string name="addon_tracking_consent_title">Addon de suivi</string>
-    <string name="addon_tracking_consent_body">%1$s est un addon de suivi. Nuvio Arc lui enverra votre activité&#160;: ce que vous lancez, mettez en pause et arrêtez avec la position de lecture, ce que vous ajoutez à votre bibliothèque ou en retirez, et ce que vous marquez comme vu ou non vu. Ces données quittent Nuvio Arc et sont traitées par le développeur de l’addon et par le service auquel il se connecte.</string>
+    <string name="addon_tracking_consent_body">%1$s est un addon de suivi. iGuani lui enverra votre activité&#160;: ce que vous lancez, mettez en pause et arrêtez avec la position de lecture, ce que vous ajoutez à votre bibliothèque ou en retirez, et ce que vous marquez comme vu ou non vu. Ces données quittent iGuani et sont traitées par le développeur de l’addon et par le service auquel il se connecte.</string>
     <string name="addon_tracking_consent_checkbox">J’accepte de partager mon activité de visionnage et ma bibliothèque avec cet addon</string>
     <string name="addon_tracking_consent_checked">Coché</string>
     <string name="addon_tracking_consent_unchecked">Non coché</string>
@@ -1798,7 +1798,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">Streaming P2P</string>
-    <string name="p2p_consent_body">Ce flux utilise la technologie pair-à-pair (P2P). En activant le P2P, vous reconnaissez et acceptez que :\n\n\u2022 Votre adresse IP sera visible par les autres pairs du réseau\n\u2022 Vous êtes seul responsable du contenu auquel vous accédez\n\u2022 Vous confirmez avoir le droit légal de visionner ce contenu dans votre juridiction\n\u2022 Nuvio Arc n’héberge, ne distribue ni ne contrôle aucun contenu P2P\n\u2022 Nuvio Arc ne peut être tenu responsable des conséquences légales liées à votre utilisation du streaming P2P\n\nVous utilisez cette fonctionnalité entièrement à vos propres risques. Le P2P peut être désactivé à tout moment dans les paramètres.</string>
+    <string name="p2p_consent_body">Ce flux utilise la technologie pair-à-pair (P2P). En activant le P2P, vous reconnaissez et acceptez que :\n\n\u2022 Votre adresse IP sera visible par les autres pairs du réseau\n\u2022 Vous êtes seul responsable du contenu auquel vous accédez\n\u2022 Vous confirmez avoir le droit légal de visionner ce contenu dans votre juridiction\n\u2022 iGuani n’héberge, ne distribue ni ne contrôle aucun contenu P2P\n\u2022 iGuani ne peut être tenu responsable des conséquences légales liées à votre utilisation du streaming P2P\n\nVous utilisez cette fonctionnalité entièrement à vos propres risques. Le P2P peut être désactivé à tout moment dans les paramètres.</string>
     <string name="p2p_consent_enable">Activer le P2P</string>
     <string name="p2p_consent_cancel">Annuler</string>
     <string name="settings_p2p_title">Streaming P2P</string>
@@ -2378,7 +2378,7 @@
     <string name="catalog_see_all_empty_title">Aucun élément disponible</string>
     <string name="catalog_see_all_empty_subtitle">Essayez un autre catalogue ou revenez plus tard</string>
 
-    <string name="layout_selection_welcome">Bienvenue sur Nuvio Arc</string>
+    <string name="layout_selection_welcome">Bienvenue sur iGuani</string>
     <string name="layout_selection_subtitle">Choisissez la disposition de votre écran d’accueil</string>
     <string name="layout_selection_continue">Continuer</string>
 
@@ -2574,7 +2574,7 @@
     <string name="cd_trailer_controls">Commandes de la bande-annonce</string>
     <string name="cd_seek_bar">Barre de progression</string>
     <string name="cd_unlink">Dissocier</string>
-    <string name="cd_nuvio_logo">Nuvio Arc</string>
+    <string name="cd_nuvio_logo">iGuani</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">Code QR d’activation Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2586,7 +2586,7 @@
     <string name="cd_expand">Développer %1$s</string>
     <string name="cd_collapse">Réduire %1$s</string>
     <string name="cd_qr_login">Code QR de connexion</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">iGuani</string>
 
     <string name="debug_signin_success">Connexion réussie</string>
     <string name="debug_generate_description">Élément %1$s n°&#160;%2$d généré en mode débogage</string>
@@ -2729,7 +2729,7 @@
     <string name="collections_editor_tmdb_list_helper">Exemple&#160;: https://www.themoviedb.org/list/8504994 ou 8504994.</string>
     <string name="collections_editor_tmdb_person_id">ID de la personne</string>
     <string name="collections_editor_tmdb_person_helper">Exemple&#160;: https://www.themoviedb.org/person/31-tom-hanks ou 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Affiché comme nom de rangée/onglet. Si vide, Nuvio Arc en génère un à partir de la source.</string>
+    <string name="collections_editor_tmdb_title_helper">Affiché comme nom de rangée/onglet. Si vide, iGuani en génère un à partir de la source.</string>
     <string name="collections_editor_tmdb_quick_genres">Genres rapides</string>
     <string name="collections_editor_tmdb_quick_languages">Langues rapides</string>
     <string name="collections_editor_tmdb_quick_countries">Pays rapides</string>
@@ -2865,7 +2865,7 @@
     <string name="cast_error_load_details_for">Impossible de charger les détails de %1$s</string>
     <string name="tmdb_entity_error_load_named">Impossible de charger %1$s</string>
     <string name="tmdb_entity_error_load">Impossible de charger l’entité TMDB</string>
-    <string name="experience_mode_choose_title">Choisissez votre expérience Nuvio Arc</string>
+    <string name="experience_mode_choose_title">Choisissez votre expérience iGuani</string>
 
     <!-- Catalog see-all fallback -->
     <string name="catalog_see_all_title_fallback">Catalogue</string>
@@ -2911,7 +2911,7 @@
     <string name="autoplay_regex_preset_no_cam_ts">Sans CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">Sans REMUX/HDR</string>
 
-    <string name="playback_player_internal_desc">Utiliser le lecteur intégré de Nuvio Arc</string>
+    <string name="playback_player_internal_desc">Utiliser le lecteur intégré de iGuani</string>
 
     <!-- Player runtime: torrent overlay + tracks -->
     <string name="player_torrent_peer_info">%1$d seeders · %2$d pairs</string>
@@ -3140,16 +3140,16 @@
     <string name="watchlist_added">Ajouté à la liste de suivi</string>
     <string name="about_licenses_attributions">Licences &amp; attributions</string>
     <string name="licenses_attributions_title">Licences &amp; attributions</string>
-    <string name="licenses_attributions_subtitle">Fournisseurs de données, crédits de services et licences de lecture Android utilisés par Nuvio Arc.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio Arc (fork de Nuvio TV)</string>
+    <string name="licenses_attributions_subtitle">Fournisseurs de données, crédits de services et licences de lecture Android utilisés par iGuani.</string>
+    <string name="licenses_attributions_nuvio_title">iGuani (fork de Nuvio TV)</string>
     <string name="licenses_attributions_nuvio_body">Une version modifiée de Nuvio TV. Le code source et les conditions de licence de cette version sont disponibles dans le dépôt du fork. Nuvio TV se trouve sur github.com/NuvioMedia/NuvioTV. Distribué sous licence GNU General Public License v3.0.</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio Arc utilise l’API TMDB pour les métadonnées de films et de séries, les visuels, les bandes-annonces, la distribution, les détails de production, les collections et les recommandations. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</string>
-    <string name="licenses_attributions_trakt_body">Nuvio Arc se connecte à Trakt pour l’authentification du compte, l’historique de visionnage, la synchronisation de la progression, les données de bibliothèque, les notes, les listes et les commentaires. Nuvio Arc n’est ni affilié à Trakt ni approuvé par Trakt.</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio Arc se connecte à Premiumize pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. Nuvio Arc n’est ni affilié à Premiumize ni approuvé par Premiumize.</string>
-    <string name="licenses_attributions_torbox_body">Nuvio Arc se connecte à TorBox pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. Nuvio Arc n’est ni affilié à TorBox ni approuvé par TorBox.</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio Arc utilise MDBList pour les notes et les données de fournisseurs de scores externes. Nuvio Arc n’est ni affilié à MDBList ni approuvé par MDBList.</string>
-    <string name="licenses_attributions_introdb_body">Nuvio Arc utilise l’API IntroDB pour les horodatages d’intro, de résumé, de générique et d’aperçu fournis par la communauté et utilisés par les commandes de saut. Nuvio Arc n’est ni affilié à IntroDB ni approuvé par IntroDB.</string>
-    <string name="licenses_attributions_imdb_body">Nuvio Arc utilise les jeux de données non commerciaux IMDb, dont title.ratings.tsv.gz, pour les notes et le nombre de votes IMDb. Informations fournies par IMDb (https://www.imdb.com). Utilisées avec autorisation. Les données IMDb sont destinées à un usage personnel et non commercial, conformément aux conditions d’IMDb.</string>
+    <string name="licenses_attributions_tmdb_body">iGuani utilise l’API TMDB pour les métadonnées de films et de séries, les visuels, les bandes-annonces, la distribution, les détails de production, les collections et les recommandations. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</string>
+    <string name="licenses_attributions_trakt_body">iGuani se connecte à Trakt pour l’authentification du compte, l’historique de visionnage, la synchronisation de la progression, les données de bibliothèque, les notes, les listes et les commentaires. iGuani n’est ni affilié à Trakt ni approuvé par Trakt.</string>
+    <string name="licenses_attributions_premiumize_body">iGuani se connecte à Premiumize pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. iGuani n’est ni affilié à Premiumize ni approuvé par Premiumize.</string>
+    <string name="licenses_attributions_torbox_body">iGuani se connecte à TorBox pour l’authentification du compte, l’accès à la bibliothèque cloud, les vérifications de cache et les fonctions de lecture cloud. iGuani n’est ni affilié à TorBox ni approuvé par TorBox.</string>
+    <string name="licenses_attributions_mdblist_body">iGuani utilise MDBList pour les notes et les données de fournisseurs de scores externes. iGuani n’est ni affilié à MDBList ni approuvé par MDBList.</string>
+    <string name="licenses_attributions_introdb_body">iGuani utilise l’API IntroDB pour les horodatages d’intro, de résumé, de générique et d’aperçu fournis par la communauté et utilisés par les commandes de saut. iGuani n’est ni affilié à IntroDB ni approuvé par IntroDB.</string>
+    <string name="licenses_attributions_imdb_body">iGuani utilise les jeux de données non commerciaux IMDb, dont title.ratings.tsv.gz, pour les notes et le nombre de votes IMDb. Informations fournies par IMDb (https://www.imdb.com). Utilisées avec autorisation. Les données IMDb sont destinées à un usage personnel et non commercial, conformément aux conditions d’IMDb.</string>
     <string name="layout_cw_sort_mode_sub">Comment les éléments Continuer à regarder sont organisés</string>
     <string name="debrid_title">Debrid</string>
     <string name="debrid_section_instant_playback">Lecture instantanée</string>
@@ -3456,7 +3456,7 @@
     <string name="licenses_attributions_avatars_title">Avatars de la watch party</string>
     <string name="licenses_attributions_avatars_body">Créés avec DiceBear, à partir de ces designs : \"Fun Emoji\" de Davis Uche et \"Adventurer\" de Lisa Wischofsky, sous licence CC BY 4.0 (creativecommons.org/licenses/by/4.0). \"Lorelei\" de Lisa Wischofsky, \"Notionists\" de Zoish, \"Pixel Art\" et \"Thumbs\" de DiceBear, CC0 1.0. \"Bottts\" de Pablo Stanley, libre pour un usage personnel et commercial. Têtes d\'animaux issues de Twemoji par Twitter, Inc. et d\'autres contributeurs, sous licence CC BY 4.0.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo et Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc se connecte à votre propre serveur Jellyfin, Emby, Silo ou Plex. Leurs noms et logos appartiennent à leurs propriétaires. Nuvio Arc n\'est ni affilié à Jellyfin, Emby ou Silo ni approuvé par eux.</string>
+    <string name="licenses_attributions_media_servers_body">iGuani se connecte à votre propre serveur Jellyfin, Emby, Silo ou Plex. Leurs noms et logos appartiennent à leurs propriétaires. iGuani n\'est ni affilié à Jellyfin, Emby ou Silo ni approuvé par eux.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Listes de groupes de release. Licence MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3504,7 +3504,7 @@
     <string name="playback_afr_closed">Fermé</string>
     <string name="audio_tunneled_sub_prefer_app">Indisponible lorsque « Priorité du décodeur » est réglée sur « Préférer les décodeurs de l’application »</string>
     <string name="audio_use_system_passthrough">Passthrough système</string>
-    <string name="audio_use_system_passthrough_sub">Envoie le TrueHD et le DTS-HD à votre récepteur via Android (chemin système) au lieu de Nuvio Arc (chemin IEC). Selon votre appareil et votre installation audio, cela peut limiter le DTS-HD et le DTS:X au DTS standard ou les laisser sans son. À utiliser uniquement si les formats sans perte produisent du bruit, un décalage ou aucun son.</string>
+    <string name="audio_use_system_passthrough_sub">Envoie le TrueHD et le DTS-HD à votre récepteur via Android (chemin système) au lieu de iGuani (chemin IEC). Selon votre appareil et votre installation audio, cela peut limiter le DTS-HD et le DTS:X au DTS standard ou les laisser sans son. À utiliser uniquement si les formats sans perte produisent du bruit, un décalage ou aucun son.</string>
     <string name="audio_surround_header">Son surround</string>
     <string name="audio_surround_reset_iec_probe">Effacer la décision du test IEC</string>
     <string name="audio_surround_reset_iec_probe_sub">Teste à nouveau la sortie IEC 61937. À utiliser si les formats sans perte repassent en PCM après un changement de récepteur ou d\'entrée.</string>
@@ -3792,7 +3792,7 @@
     <string name="assessment_grounds_strip_on">L\'écran ne déclare pas le HDR10+, les métadonnées dynamiques ne peuvent donc que le perturber</string>
     <string name="assessment_grounds_strip_sdr">L\'écran ne déclare aucun HDR, ce réglage ne change donc rien pour lui</string>
     <string name="assessment_grounds_strip_off">L\'écran déclare le HDR10+ - conserver les métadonnées dynamiques</string>
-    <string name="assessment_grounds_tunneling">Sur certains appareils, cela pose des problèmes de saut, d\'avance rapide ou de synchro audio, et Arc ne peut pas le savoir à l\'avance. Vérifiez sur votre installation avant de le laisser activé</string>
+    <string name="assessment_grounds_tunneling">Sur certains appareils, cela pose des problèmes de saut, d\'avance rapide ou de synchro audio, et iGuani ne peut pas le savoir à l\'avance. Vérifiez sur votre installation avant de le laisser activé</string>
     <string name="assessment_dv7_native">passthrough DV7 natif</string>
     <string name="assessment_dv7_convert">conversion en DV8.1 via libdovi</string>
     <string name="assessment_dv7_strip">couche de base HEVC (HDR10)</string>
@@ -3891,7 +3891,7 @@
     <string name="subtitle_bitmap_mpv_note">MPV ne permet pas de redimensionner les sous-titres image. Utilisez ExoPlayer pour régler leur taille indépendamment du texte.</string>
     <string name="subtitle_style_image_size">Taille des sous-titres image</string>
     <string name="v2_accent_fixed_hint">Utilise le thème de couleur sauf si Adapter aux illustrations est sélectionné.</string>
-    <string name="about_fork_updates_subtitle">Mises à jour depuis les versions de Nuvio Arc sur GitHub.</string>
+    <string name="about_fork_updates_subtitle">Mises à jour depuis les versions de iGuani sur GitHub.</string>
     <string name="playback_speculative_stream_search">Chercher les sources avant la lecture</string>
     <string name="playback_speculative_stream_search_sub">Interroge les addons pendant que vous parcourez l\'application pour accélérer le choix de la source. Certains addons peuvent ajouter ou récupérer du contenu lors des recherches. Désactivé : attend que vous lanciez la lecture. Les liens média et la résolution par le fournisseur attendent le choix de la source, sauf vers la fin d\'un épisode quand les miniatures de navigation préparent le suivant.</string>
     <string name="playback_source_line_badges">Badges de la source sur la page de détail</string>
@@ -4066,7 +4066,7 @@
     <string name="party_match_same">Même fichier que l\'hôte</string>
     <string name="party_match_likely">Probablement la copie de l\'hôte</string>
     <string name="party_match_different">Copie différente de celle de l\'hôte</string>
-    <string name="party_invite_text">Rejoins ma watch party dans Nuvio Arc. Ouvre Paramètres, puis Watch party, et saisis le code %1$s</string>
+    <string name="party_invite_text">Rejoins ma watch party dans iGuani. Ouvre Paramètres, puis Watch party, et saisis le code %1$s</string>
     <string name="party_invite_qr">Scannez avec l\'appareil photo du téléphone pour envoyer l\'invitation par SMS</string>
     <string name="party_qr_iphone">iPhone</string>
     <string name="party_qr_android">Android</string>
@@ -4153,7 +4153,7 @@
     <string name="player_track_role_audio_description">Audiodescription</string>
 
     <string name="playback_release_decoder_on_background">Libérer le décodeur en arrière-plan</string>
-    <string name="playback_release_decoder_on_background_sub">Libérer le décodeur vidéo lorsque Nuvio Arc passe en arrière-plan. À activer si la lecture échoue avec une erreur de décodeur après le retour dans l’application. Le lecteur se recharge au retour, y compris après l’économiseur d’écran</string>
+    <string name="playback_release_decoder_on_background_sub">Libérer le décodeur vidéo lorsque iGuani passe en arrière-plan. À activer si la lecture échoue avec une erreur de décodeur après le retour dans l’application. Le lecteur se recharge au retour, y compris après l’économiseur d’écran</string>
     <string name="autosync_toast_no_fit">Échec de la synchronisation&#160;: ces sous-titres ne correspondent pas à cette version de la vidéo.</string>
 
     <!-- Nuvio-test additions -->
@@ -4188,8 +4188,8 @@
     <string name="floppy_client_name">%1$s sur %2$s</string>
     <string name="floppy_tracking_description">Envoyer ce que vous regardez à votre propre serveur Floppy</string>
     <string name="floppy_connected_to">Connecté à %1$s</string>
-    <string name="floppy_connected_description">Ce que vous regardez sur ce profil est envoyé à Floppy : « Now Playing » pendant la lecture, titres terminés dans votre historique, titres arrêtés avec un point de reprise. « Marquer comme vu » est aussi transmis. Retirer le marquage d\'un film ici réinitialise toutes ses lectures dans Floppy ; pour un épisode, seule sa dernière lecture est annulée. Sur un serveur Floppy plus ancien, seules les lectures ajoutées par Arc à un film sont supprimées.</string>
-    <string name="floppy_qr_description">Code QR pour approuver Nuvio Arc dans Floppy</string>
+    <string name="floppy_connected_description">Ce que vous regardez sur ce profil est envoyé à Floppy : « Now Playing » pendant la lecture, titres terminés dans votre historique, titres arrêtés avec un point de reprise. « Marquer comme vu » est aussi transmis. Retirer le marquage d\'un film ici réinitialise toutes ses lectures dans Floppy ; pour un épisode, seule sa dernière lecture est annulée. Sur un serveur Floppy plus ancien, seules les lectures ajoutées par iGuani à un film sont supprimées.</string>
+    <string name="floppy_qr_description">Code QR pour approuver iGuani dans Floppy</string>
     <string name="floppy_address_instruction">Saisissez l’adresse à laquelle vous ouvrez Floppy dans votre navigateur.</string>
     <string name="floppy_token_instruction">Dans Floppy, ouvrez Settings, Integrations, App tokens et créez un jeton pour cette TV.</string>
     <string name="floppy_address_placeholder">Adresse du serveur, par exemple 192.168.1.20:8000</string>
@@ -4211,7 +4211,7 @@
     <string name="floppy_error_revoked">Floppy n’accepte plus cette connexion. Reconnectez-vous.</string>
     <string name="debrid_resolve_first_description">Interrogé en premier pour les torrents qui n\'indiquent pas de service. Les résultats qui indiquent Torbox, Premiumize, Real-Debrid ou AllDebrid utilisent toujours ce service.</string>
     <string name="settings_stream_badges_in_player_title">Afficher dans le lecteur</string>
-    <string name="settings_stream_badges_in_player_description">Affiche des badges pour la vidéo et l’audio en cours sous le titre du lecteur. Utilise les badges d’Arc, ou votre pack de badges s’il correspond à du texte simple, comme 2160p ou Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Affiche des badges pour la vidéo et l’audio en cours sous le titre du lecteur. Utilise les badges d’iGuani, ou votre pack de badges s’il correspond à du texte simple, comme 2160p ou Atmos.</string>
     <string name="settings_stream_player_badges_title">Badges du lecteur</string>
     <string name="settings_stream_player_badges_description">Choisir le pack de badges utilisé par le lecteur.</string>
     <string name="settings_stream_player_badges_same">Identiques aux badges de flux</string>
@@ -4239,8 +4239,8 @@
     <string name="subtitle_shadow">Ombre</string>
     <string name="subtitle_shadow_sub">Ombre derrière le texte, aussi avec un contour. Non affichée avec une couleur de fond.</string>
     <string name="subtitle_shadow_opacity">Opacité de l\'ombre</string>
-    <string name="subtitle_shadow_size_sub">2 est l\'ombre qu\'Arc a toujours utilisée</string>
-    <string name="subtitle_font_group_arc">Polices d\'Arc</string>
+    <string name="subtitle_shadow_size_sub">2 est l\'ombre qu\'iGuani a toujours utilisée</string>
+    <string name="subtitle_font_group_arc">Polices d\'iGuani</string>
     <string name="subtitle_font_group_yours">Vos polices</string>
     <string name="subtitle_font_hold_to_remove">Maintenez OK pour supprimer</string>
     <string name="subtitle_font_import_short">Ajouter une police .ttf ou .otf</string>
@@ -4248,22 +4248,22 @@
     <string name="subtitle_font_added">%1$s ajoutée</string>
     <string name="seek_thumbnails_hardware_title">Décodeur matériel pour les miniatures</string>
     <string name="seek_thumbnails_hardware_subtitle">Des miniatures plus rapides créées par le décodeur matériel de votre appareil. Si les miniatures s\'affichent mal ou si votre appareil peine, désactivez cette option et elles seront créées de la façon habituelle.</string>
-    <string name="party_kind_arc">Soirée Arc</string>
+    <string name="party_kind_arc">Soirée iGuani</string>
     <string name="party_kind_nuvio">Avec les apps Nuvio</string>
     <string name="party_experimental">Expérimental</string>
     <string name="party_nuvio_headline">Regardez avec vos amis sur les apps Nuvio.</string>
-    <string name="party_nuvio_lead">Jusqu\'à 3 personnes sur n\'importe quelle app Nuvio : Nuvio sur une TV, un téléphone, un ordinateur, une TV LG ou Samsung, ou Arc. Utilise votre connexion Nuvio.</string>
+    <string name="party_nuvio_lead">Jusqu\'à 3 personnes sur n\'importe quelle app Nuvio : Nuvio sur une TV, un téléphone, un ordinateur, une TV LG ou Samsung, ou iGuani. Utilise votre connexion Nuvio.</string>
     <string name="party_nuvio_server_note">Passe par le serveur de Nuvio, comme les soirées des apps Nuvio : il voit les noms, le titre et où vous en êtes. Expérimental : peut cesser de fonctionner si Nuvio modifie sa soirée.</string>
     <string name="party_nuvio_signin_headline">Connectez-vous pour regarder avec les apps Nuvio.</string>
-    <string name="party_nuvio_signin_lead">Les soirées avec les apps Nuvio passent par le serveur de Nuvio et nécessitent un compte Nuvio. Les soirées Arc fonctionnent sans.</string>
+    <string name="party_nuvio_signin_lead">Les soirées avec les apps Nuvio passent par le serveur de Nuvio et nécessitent un compte Nuvio. Les soirées iGuani fonctionnent sans.</string>
     <string name="party_nuvio_signin">Se connecter à Nuvio</string>
-    <string name="party_nuvio_use_arc">Utiliser une soirée Arc</string>
-    <string name="party_nuvio_friends_hint">Les invitations d\'amis fonctionnent dans les soirées Arc. Pour une soirée avec les apps Nuvio, partagez le code ou le code QR : il s\'ouvre sur n\'importe quelle app Nuvio.</string>
+    <string name="party_nuvio_use_arc">Utiliser une soirée iGuani</string>
+    <string name="party_nuvio_friends_hint">Les invitations d\'amis fonctionnent dans les soirées iGuani. Pour une soirée avec les apps Nuvio, partagez le code ou le code QR : il s\'ouvre sur n\'importe quelle app Nuvio.</string>
     <string name="party_nuvio_seats">%1$d places sur %2$d</string>
     <string name="party_nuvio_qr_label">App Nuvio</string>
     <string name="party_nuvio_qr_caption">Scannez avec un téléphone : ouvre la soirée dans l\'app Nuvio. Ou saisissez le code dans Watch party sur une app Nuvio.</string>
     <string name="party_nuvio_waiting_title">Lancez une lecture pour ouvrir la soirée. Le code s\'affiche au démarrage.</string>
-    <string name="party_nuvio_room_note">Via le serveur de Nuvio. Les invitations d\'amis fonctionnent dans les soirées Arc.</string>
+    <string name="party_nuvio_room_note">Via le serveur de Nuvio. Les invitations d\'amis fonctionnent dans les soirées iGuani.</string>
     <string name="party_nuvio_error_not_found">Aucune soirée avec ce code.</string>
     <string name="party_nuvio_error_full">Cette soirée est complète.</string>
     <string name="party_nuvio_error_removed">L\'hôte vous a retiré de la soirée.</string>
@@ -4300,8 +4300,8 @@
     <string name="format_check_failed">Échec</string>
     <string name="format_check_not_tested">Non testé</string>
     <string name="format_check_why_not_tested">Le test s\'est arrêté avant cet extrait.</string>
-    <string name="format_check_why_failed">Cet extrait n\'a pas pu être lu lors des deux essais d\'Arc.</string>
-    <string name="format_check_why_mpv">Le lecteur principal n\'a pas pu le lire, alors Arc est passé à MPV tout seul. Le décodage logiciel peut peiner en haute résolution.</string>
+    <string name="format_check_why_failed">Cet extrait n\'a pas pu être lu lors des deux essais d\'iGuani.</string>
+    <string name="format_check_why_mpv">Le lecteur principal n\'a pas pu le lire, alors iGuani est passé à MPV tout seul. Le décodage logiciel peut peiner en haute résolution.</string>
     <string name="format_check_why_slow">%1$d images ont été perdues en quelques secondes, attendez-vous à des saccades.</string>
     <string name="format_check_why_showed">Vous avez indiqué : %1$s.</string>
     <string name="format_check_why_confirmed">Lu, et vous l\'avez vu sur votre TV ou votre récepteur.</string>
@@ -4319,7 +4319,7 @@
     <string name="format_check_choice_hide">Masquer sur ce boîtier</string>
     <string name="format_check_choice_decode">L\'application décode</string>
     <string name="format_check_choice_leave">Laisser tel quel</string>
-    <string name="format_check_suggest_note">Le décodage matériel reste activé. Arc n\'utilise le logiciel que pour un format que le matériel de ce boîtier ne gère pas, les autres fichiers ne sont donc pas touchés.</string>
+    <string name="format_check_suggest_note">Le décodage matériel reste activé. iGuani n\'utilise le logiciel que pour un format que le matériel de ce boîtier ne gère pas, les autres fichiers ne sont donc pas touchés.</string>
     <string name="format_check_apply">Appliquer</string>
     <string name="format_check_undo">Annuler les changements précédents</string>
     <string name="format_check_not_now">Pas maintenant</string>
@@ -4380,7 +4380,7 @@
     <string name="format_check_note_dv_mode">Votre réglage Dolby Vision n\'est pas sur Auto.</string>
     <string name="format_check_note_dv5">Vos réglages convertissent Profile 5 en 8.1.</string>
     <string name="format_check_note_hdr10_plus">Vos réglages suppriment les données HDR10+.</string>
-    <string name="player_dts_hd_decoding_notice">La sortie DTS-HD sans perte a cessé de fonctionner, Nuvio Arc décode donc lui-même le son de ce titre.</string>
+    <string name="player_dts_hd_decoding_notice">La sortie DTS-HD sans perte a cessé de fonctionner, iGuani décode donc lui-même le son de ce titre.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Métadonnées</string>
     <string name="addon_health_ok">OK</string>
@@ -4388,10 +4388,10 @@
     <string name="addon_health_down">En panne</string>
     <string name="addon_health_setup">À configurer</string>
     <string name="plugin_trust_title">N\'ajoutez que des dépôts de confiance</string>
-    <string name="plugin_trust_message">Les plugins d\'un dépôt s\'exécutent dans Arc. Certains ont les mêmes accès que l\'application et pourraient lire vos clés debrid, Trakt et d\'autres comptes.</string>
+    <string name="plugin_trust_message">Les plugins d\'un dépôt s\'exécutent dans iGuani. Certains ont les mêmes accès que l\'application et pourraient lire vos clés debrid, Trakt et d\'autres comptes.</string>
     <string name="plugin_trust_confirm">Ajouter un dépôt</string>
     <string name="plugin_synced_title">Ajoutés depuis votre compte</string>
-    <string name="plugin_synced_message">Leurs plugins s\'exécutent dans Arc et certains pourraient lire les clés de vos comptes. Supprimez tout dépôt que vous ne reconnaissez pas.</string>
+    <string name="plugin_synced_message">Leurs plugins s\'exécutent dans iGuani et certains pourraient lire les clés de vos comptes. Supprimez tout dépôt que vous ne reconnaissez pas.</string>
     <string name="plugin_synced_off">Leurs fournisseurs restent désactivés tant que vous ne les avez pas choisis.</string>
     <string name="plugin_synced_ok">Compris</string>
     <string name="plugin_search_timeout_title">Délai de recherche des plugins</string>
@@ -4447,10 +4447,10 @@
     <string name="report_next">Suivant</string>
     <string name="report_ready_title">Prêt à envoyer</string>
     <string name="report_ready_hint">Les liens, clés et adresses d\'addons sont retirés avant que quoi que ce soit ne quitte votre boîtier.</string>
-    <string name="report_item_box">Votre boîtier et la version d\'Arc</string>
+    <string name="report_item_box">Votre boîtier et la version d\'iGuani</string>
     <string name="report_item_playback">Réglages du lecteur et détails de lecture</string>
     <string name="report_item_playback_hint">Décodeur, chemin audio, mode d\'image, vitesse, mémoire tampon</string>
-    <string name="report_item_log">Journal d\'Arc</string>
+    <string name="report_item_log">Journal d\'iGuani</string>
     <string name="report_item_log_hint">Événements récents du lecteur, nettoyés de la même façon</string>
     <string name="report_item_title">Titre et nom du fichier</string>
     <string name="report_item_note">Ajouter une note</string>
@@ -4461,18 +4461,18 @@
     <string name="report_failed_limit">Ce boîtier a atteint la limite de signalements du jour. Veuillez réessayer demain.</string>
     <string name="report_sent_title">Signalement envoyé</string>
     <string name="report_sent_qr_description">Code QR de votre signalement</string>
-    <string name="report_sent_phone">Scannez avec votre téléphone pour ajouter des photos ou suivre votre signalement. Arc est un projet amateur, tous les signalements ne reçoivent donc pas de réponse.</string>
-    <string name="report_sent_no_phone">Merci pour le signalement. Arc est un projet amateur, tous les signalements ne reçoivent donc pas de réponse.</string>
+    <string name="report_sent_phone">Scannez avec votre téléphone pour ajouter des photos ou suivre votre signalement. iGuani est un projet amateur, tous les signalements ne reçoivent donc pas de réponse.</string>
+    <string name="report_sent_no_phone">Merci pour le signalement. iGuani est un projet amateur, tous les signalements ne reçoivent donc pas de réponse.</string>
     <string name="report_sent_back">Retour à la vidéo</string>
     <plurals name="report_panel_what_hint_kept">
-        <item quantity="one">Choisissez tout ce qui s\'applique. Arc a gardé la dernière minute.</item>
-        <item quantity="other">Choisissez tout ce qui s\'applique. Arc a gardé les %1$d dernières minutes.</item>
+        <item quantity="one">Choisissez tout ce qui s\'applique. iGuani a gardé la dernière minute.</item>
+        <item quantity="other">Choisissez tout ce qui s\'applique. iGuani a gardé les %1$d dernières minutes.</item>
     </plurals>
     <plurals name="report_item_playback_kept">
         <item quantity="one">Réglages du lecteur et dernière minute</item>
         <item quantity="other">Réglages du lecteur et %1$d dernières minutes</item>
     </plurals>
-    <string name="report_settings_subtitle">Dites ce qui n\'a pas marché ou ce que vous aimeriez qu\'Arc fasse</string>
+    <string name="report_settings_subtitle">Dites ce qui n\'a pas marché ou ce que vous aimeriez qu\'iGuani fasse</string>
     <string name="report_group_choose">Que souhaitez-vous signaler ?</string>
     <string name="report_group_options">Options</string>
     <string name="report_row_playback">Un problème de lecture</string>
@@ -4480,31 +4480,31 @@
     <string name="report_row_bug">Quelque chose ne marche pas</string>
     <string name="report_row_bug_hint">Un écran, un bouton, la connexion, la synchronisation, les addons ou la recherche</string>
     <string name="report_row_idea">Une idée ou une demande</string>
-    <string name="report_row_idea_hint">Quelque chose que vous aimeriez qu\'Arc fasse</string>
-    <string name="report_row_crash">Arc s\'est fermé ou a figé</string>
-    <string name="report_row_crash_hint">Arc s\'est arrêté tout seul ou ne répondait plus</string>
+    <string name="report_row_idea_hint">Quelque chose que vous aimeriez qu\'iGuani fasse</string>
+    <string name="report_row_crash">iGuani s\'est fermé ou a figé</string>
+    <string name="report_row_crash_hint">iGuani s\'est arrêté tout seul ou ne répondait plus</string>
     <string name="report_recorder_title">Garder les 5 dernières minutes</string>
     <string name="report_recorder_hint">Garde en mémoire les chiffres de lecture pour qu\'un signalement montre ce qui s\'est passé. Rien n\'est enregistré ni envoyé avant que vous n\'appuyiez sur Envoyer.</string>
     <string name="report_playback_dialog_message">Lancez le film et appuyez sur Signaler dans les commandes du lecteur.</string>
-    <string name="report_exit_title">Arc s\'est fermé de façon inattendue la dernière fois</string>
-    <string name="report_exit_low_memory">Android a fermé Arc parce que le boîtier manquait de mémoire.</string>
-    <string name="report_exit_crash">Android a fermé Arc à cause d\'une erreur dans l\'application.</string>
-    <string name="report_exit_native">Android a fermé Arc à cause d\'une erreur dans le code de bas niveau de l\'application.</string>
-    <string name="report_exit_not_responding">Android a fermé Arc parce qu\'il ne répondait plus.</string>
+    <string name="report_exit_title">iGuani s\'est fermé de façon inattendue la dernière fois</string>
+    <string name="report_exit_low_memory">Android a fermé iGuani parce que le boîtier manquait de mémoire.</string>
+    <string name="report_exit_crash">Android a fermé iGuani à cause d\'une erreur dans l\'application.</string>
+    <string name="report_exit_native">Android a fermé iGuani à cause d\'une erreur dans le code de bas niveau de l\'application.</string>
+    <string name="report_exit_not_responding">Android a fermé iGuani parce qu\'il ne répondait plus.</string>
     <string name="report_exit_follow">Un signalement aide à trouver la cause. Vous verrez ce qu\'il contient avant que quoi que ce soit ne soit envoyé.</string>
     <string name="report_exit_send">Envoyer un signalement</string>
     <string name="report_exit_not_now">Pas maintenant</string>
     <string name="report_exit_dont_ask">Ne plus demander</string>
     <string name="report_exit_item">Ce qu\'Android a indiqué</string>
-    <string name="report_exit_item_hint">Pourquoi Arc s\'est fermé, et quand</string>
+    <string name="report_exit_item_hint">Pourquoi iGuani s\'est fermé, et quand</string>
     <string name="report_exit_trace">Trace système</string>
-    <string name="report_exit_trace_hint">Où Arc s\'est arrêté, nettoyée de la même façon</string>
+    <string name="report_exit_trace_hint">Où iGuani s\'est arrêté, nettoyée de la même façon</string>
     <string name="report_exit_none">Aucune fermeture inattendue récente n\'a été trouvée.</string>
-    <string name="report_exit_cannot_tell">Android sur ce boîtier n\'indique pas à Arc pourquoi il s\'est fermé.</string>
+    <string name="report_exit_cannot_tell">Android sur ce boîtier n\'indique pas à iGuani pourquoi il s\'est fermé.</string>
     <string name="report_exit_prompt_title">Demander après une fermeture inattendue</string>
-    <string name="report_exit_prompt_hint">Quand Android ferme Arc de façon inattendue, proposer un signalement au prochain démarrage d\'Arc.</string>
+    <string name="report_exit_prompt_hint">Quand Android ferme iGuani de façon inattendue, proposer un signalement au prochain démarrage d\'iGuani.</string>
     <string name="report_saved_title">Signalement enregistré</string>
-    <string name="report_saved">Enregistré, Arc l\'enverra quand vous serez de nouveau en ligne</string>
+    <string name="report_saved">Enregistré, iGuani l\'enverra quand vous serez de nouveau en ligne</string>
     <string name="report_where_title">Où est le problème ?</string>
     <string name="report_where_home">Accueil et rangées</string>
     <string name="report_where_search">Rechercher</string>
@@ -4516,7 +4516,7 @@
     <string name="report_where_party">Watch party</string>
     <string name="report_where_other">Ailleurs</string>
     <string name="report_item_note_bug_hint">Dites-nous ce qui n\'a pas marché. Quelques mots aident beaucoup.</string>
-    <string name="report_item_note_idea_hint">Dites-nous ce que vous aimeriez qu\'Arc fasse.</string>
+    <string name="report_item_note_idea_hint">Dites-nous ce que vous aimeriez qu\'iGuani fasse.</string>
     <string name="report_sent_list_title">Mes signalements</string>
     <string name="report_sent_list_empty">Les signalements que vous envoyez seront listés ici.</string>
     <string name="report_sent_list_latest">%1$s, %2$s</string>
@@ -4529,24 +4529,24 @@
         <item quantity="other">%1$d nouveaux</item>
     </plurals>
     <string name="report_my_reports_latest">%1$s : %2$s</string>
-    <string name="report_my_reports_hint">Vérifié une fois par jour. Arc est un projet amateur, tous les signalements ne reçoivent donc pas de réponse.</string>
+    <string name="report_my_reports_hint">Vérifié une fois par jour. iGuani est un projet amateur, tous les signalements ne reçoivent donc pas de réponse.</string>
     <string name="report_my_reports_hint_off">La vérification est désactivée. Activez Vérifier mes signalements pour voir ce que deviennent vos signalements.</string>
     <string name="report_follow_title">Vérifier mes signalements</string>
-    <string name="report_follow_hint">Une fois par jour, Arc regarde si vos signalements ont été lus ou corrigés. Seuls les codes des signalements sont envoyés.</string>
+    <string name="report_follow_hint">Une fois par jour, iGuani regarde si vos signalements ont été lus ou corrigés. Seuls les codes des signalements sont envoyés.</string>
     <string name="report_status_sent">Envoyé</string>
     <string name="report_status_read">Lu</string>
     <string name="report_status_cause_found">Cause trouvée</string>
     <string name="report_status_fixed">Corrigé</string>
     <string name="report_status_fixed_in">Corrigé dans %1$s</string>
-    <string name="report_status_outside">Ne vient pas d\'Arc</string>
+    <string name="report_status_outside">Ne vient pas d\'iGuani</string>
     <string name="report_status_closed">Fermé</string>
     <string name="report_status_gone">Supprimé après 90 jours</string>
     <string name="report_steps_sent_on">%1$s, envoyé le %2$s</string>
     <string name="report_steps_update">Vous avez %1$s. La correction arrive avec la mise à jour.</string>
-    <string name="report_steps_outside">La cause est hors d\'Arc : la source, l\'addon, le serveur debrid ou multimédia, ou le boîtier lui-même. Une autre source, ou l\'aide de l\'addon ou du service, est la meilleure étape suivante.</string>
+    <string name="report_steps_outside">La cause est hors d\'iGuani : la source, l\'addon, le serveur debrid ou multimédia, ou le boîtier lui-même. Une autre source, ou l\'aide de l\'addon ou du service, est la meilleure étape suivante.</string>
     <string name="report_steps_gone">Les signalements sont supprimés 90 jours après leur arrivée, celui-ci ne peut donc plus être vérifié.</string>
-    <string name="report_steps_not_followed">Ce signalement a été envoyé avant qu\'Arc puisse suivre les signalements, son statut n\'est donc pas affiché ici.</string>
-    <string name="report_ready_follow">Arc vérifie une fois par jour si votre signalement a été lu ou corrigé, et l\'affiche dans Mes signalements.</string>
+    <string name="report_steps_not_followed">Ce signalement a été envoyé avant qu\'iGuani puisse suivre les signalements, son statut n\'est donc pas affiché ici.</string>
+    <string name="report_ready_follow">iGuani vérifie une fois par jour si votre signalement a été lu ou corrigé, et l\'affiche dans Mes signalements.</string>
     <string name="report_ready_follow_off">Pour suivre ce signalement, scannez le code de l\'écran suivant avec votre téléphone.</string>
     <string name="report_notice_title">Votre signalement a évolué</string>
     <plurals name="report_notice_many_title">
@@ -4579,13 +4579,13 @@
     <string name="display_mode_measured_off">L’écran tourne à %1$s Hz, et non à %2$s Hz</string>
     <string name="qms_hint_title">Votre TV ne garde pas la fréquence d’images du film</string>
     <string name="qms_hint_fix">Meilleure solution : désactiver QMS sur la TV</string>
-    <string name="qms_hint_fix_hint">Dans les réglages de la TV elle-même, pour cette entrée HDMI. Arc ne peut pas le modifier.</string>
+    <string name="qms_hint_fix_hint">Dans les réglages de la TV elle-même, pour cette entrée HDMI. iGuani ne peut pas le modifier.</string>
     <string name="qms_hint_off">Désactiver l’adaptation de fréquence</string>
     <string name="qms_hint_keep">Ne rien changer</string>
     <string name="sub_prefer_addon_subtitles">Sous-titres des addons d\'abord</string>
     <string name="sub_prefer_addon_subtitles_desc">Choisit un sous-titre d\'addon plutôt que celui du fichier quand les deux sont dans votre langue. Celui du fichier sert quand aucun addon n\'en a.</string>
     <string name="playback_afr_seamless_switch">Changer de fréquence sans écran noir (QMS)</string>
-    <string name="playback_afr_seamless_switch_sub">Votre téléviseur peut changer de fréquence sans changement de mode complet. Les films démarrent sans écran noir, mais sur certains boîtiers l\'image est moins régulière. Désactivé : Arc fait un changement de mode complet.</string>
+    <string name="playback_afr_seamless_switch_sub">Votre téléviseur peut changer de fréquence sans changement de mode complet. Les films démarrent sans écran noir, mais sur certains boîtiers l\'image est moins régulière. Désactivé : iGuani fait un changement de mode complet.</string>
     <string name="playback_afr_settle_delay">Délai après changement de fréquence</string>
     <string name="playback_afr_settle_delay_sub">Durée pendant laquelle un film attend le téléviseur après un changement de fréquence. Augmentez-la si les films démarrent sans image ou sans son via un ampli ou une barre de son.</string>
     <string name="playback_afr_settle_delay_auto">Auto</string>
@@ -4593,12 +4593,12 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Autoriser 25 et 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Lit les vidéos à 25 et 30 i/s en 25 et 30 Hz au lieu de 50 et 60 Hz, si votre téléviseur les prend en charge.</string>
-    <string name="qms_hint_body_v2">Arc a demandé %1$s Hz, mais votre écran fonctionne à %2$s Hz. %3$s</string>
-    <string name="qms_hint_body_qms_v2">Arc a demandé %1$s Hz. Votre téléviseur a changé de fréquence sans changement complet (QMS) et fonctionne à %2$s Hz. %3$s</string>
+    <string name="qms_hint_body_v2">iGuani a demandé %1$s Hz, mais votre écran fonctionne à %2$s Hz. %3$s</string>
+    <string name="qms_hint_body_qms_v2">iGuani a demandé %1$s Hz. Votre téléviseur a changé de fréquence sans changement complet (QMS) et fonctionne à %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Une image peut être répétée environ toutes les %1$d secondes.</string>
     <string name="qms_hint_effect_judder">Cela se voit comme une saccade régulière.</string>
-    <string name="qms_hint_mode_tip">Certains boîtiers et amplis ont un réglage pour les fréquences de film exactes (23,976 Hz), souvent appelées fréquences fractionnaires. Arc ne peut pas le modifier.</string>
-    <string name="qms_hint_off_hint_qms">Arc cesse alors de demander la fréquence du film. Votre téléviseur peut quand même changer de fréquence de lui-même.</string>
+    <string name="qms_hint_mode_tip">Certains boîtiers et amplis ont un réglage pour les fréquences de film exactes (23,976 Hz), souvent appelées fréquences fractionnaires. iGuani ne peut pas le modifier.</string>
+    <string name="qms_hint_off_hint_qms">iGuani cesse alors de demander la fréquence du film. Votre téléviseur peut quand même changer de fréquence de lui-même.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Optimiser les mises à jour lors de l’installation</string>
     <string name="about_update_optimize_install_subtitle">Premier lancement plus rapide après une mise à jour, mais l’application se ferme environ une minute le temps de l’installation. Désactivez pour utiliser l’écran d’installation d’Android à la place</string>

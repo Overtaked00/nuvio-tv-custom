@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio Arc</string>
+    <string name="app_name">iGuani</string>
     <string name="tv_channel_continue_watching">Nadaljuj z ogledom</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Filmi</string>
@@ -323,7 +323,7 @@
     <!-- AboutScreen -->
     <string name="about_title">O aplikaciji</string>
     <string name="about_subtitle">Informacije o aplikaciji, posodobitve in pravne povezave</string>
-    <string name="about_made_with_love">Zgrajeno na odličnem delu ekipe Tapframe in prijateljev ❤️ · Nuvio Arc: ysosrs123</string>
+    <string name="about_made_with_love">Zgrajeno na odličnem delu ekipe Tapframe in prijateljev ❤️ · iGuani: ysosrs123</string>
     <string name="about_version">Različica %1$s</string>
     <string name="about_check_updates">Preveri za posodobitve</string>
     <string name="about_check_updates_subtitle">Prenesi najnovejšo različico</string>
@@ -334,22 +334,22 @@
 	<string name="about_licenses_attributions">Licence in avtorstvo</string>
     <string name="about_licenses_attributions_subtitle">Viri podatkov, zahvale in licence za Android</string>
     <string name="licenses_attributions_title">Licence in avtorstvo</string>
-    <string name="licenses_attributions_subtitle">Ponudniki podatkov, zasluge za storitve in licence za predvajanje v sistemu Android, ki jih uporablja Nuvio Arc.</string>
+    <string name="licenses_attributions_subtitle">Ponudniki podatkov, zasluge za storitve in licence za predvajanje v sistemu Android, ki jih uporablja iGuani.</string>
     <string name="licenses_attributions_section_app">LICENCA APLIKACIJE</string>
     <string name="licenses_attributions_section_data">PODATKI IN STORITVE</string>
     <string name="licenses_attributions_section_playback">LICENCE ZA PREDVAJANJE V ANDROIDU</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio Arc (fork Nuvio TV)</string>
+    <string name="licenses_attributions_nuvio_title">iGuani (fork Nuvio TV)</string>
     <string name="licenses_attributions_nuvio_body">Spremenjena različica Nuvio TV. Izvorna koda in licenčni pogoji te različice so v repozitoriju forka. Nuvio TV je na github.com/NuvioMedia/NuvioTV. Licencirano pod GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio Arc uporablja API TMDB za metapodatke o filmih in TV serijah, naslovnice, napovednike, igralsko zasedbo, podrobnosti o produkciji, zbirke in priporočila. Ta izdelek uporablja API TMDB, vendar ni odobren ali certificiran s strani TMDB.</string>
+    <string name="licenses_attributions_tmdb_body">iGuani uporablja API TMDB za metapodatke o filmih in TV serijah, naslovnice, napovednike, igralsko zasedbo, podrobnosti o produkciji, zbirke in priporočila. Ta izdelek uporablja API TMDB, vendar ni odobren ali certificiran s strani TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio Arc se poveže s Traktom za preverjanje pristnosti računa, zgodovino ogledov, sinhronizacijo napredka, podatke knjižnice, ocene, sezname in komentarje. Nuvio Arc ni povezan s Traktom ali odobren z njegove strani.</string>
+    <string name="licenses_attributions_trakt_body">iGuani se poveže s Traktom za preverjanje pristnosti računa, zgodovino ogledov, sinhronizacijo napredka, podatke knjižnice, ocene, sezname in komentarje. iGuani ni povezan s Traktom ali odobren z njegove strani.</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio Arc uporablja MDBList za ocene in podatke zunanjih ponudnikov ocen. Nuvio Arc ni povezan z MDBList ali odobren z njegove strani.</string>
+    <string name="licenses_attributions_mdblist_body">iGuani uporablja MDBList za ocene in podatke zunanjih ponudnikov ocen. iGuani ni povezan z MDBList ali odobren z njegove strani.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio Arc uporablja API IntroDB za časovne žige uvodov, povzetkov, odjavnih špic in predogledov, ki jih prispeva skupnost, uporabljajo pa se za gumbe za preskakovanje. Nuvio Arc ni povezan z IntroDB ali odobren z njegove strani.</string>
+    <string name="licenses_attributions_introdb_body">iGuani uporablja API IntroDB za časovne žige uvodov, povzetkov, odjavnih špic in predogledov, ki jih prispeva skupnost, uporabljajo pa se za gumbe za preskakovanje. iGuani ni povezan z IntroDB ali odobren z njegove strani.</string>
     <string name="licenses_attributions_imdb_title">Nekomercialne zbirke podatkov IMDb</string>
-    <string name="licenses_attributions_imdb_body">Nuvio Arc uporablja nekomercialne zbirke podatkov IMDb, vključno s title.ratings.tsv.gz, za ocene in število glasov IMDb. Informacije so v lasti IMDb (https://www.imdb.com). Uporabljeno z dovoljenjem. Podatki IMDb so za osebno in nekomercialno uporabo pod pogoji IMDb.</string>
+    <string name="licenses_attributions_imdb_body">iGuani uporablja nekomercialne zbirke podatkov IMDb, vključno s title.ratings.tsv.gz, za ocene in število glasov IMDb. Informacije so v lasti IMDb (https://www.imdb.com). Uporabljeno z dovoljenjem. Podatki IMDb so za osebno in nekomercialno uporabo pod pogoji IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Uporablja se kot mehanizem za predvajanje v sistemu Android. Licencirano pod licenco Apache, različica 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -370,7 +370,7 @@
     <string name="settings_advanced_subtitle">Zmogljivost, navigacija, predpomnilnik in diagnostika</string>
     <string name="experience_mode_essential">Osnovno</string>
     <string name="experience_mode_advanced">Napredno</string>
-    <string name="experience_mode_choose_title">Izberite svojo izkušnjo Nuvio Arc</string>
+    <string name="experience_mode_choose_title">Izberite svojo izkušnjo iGuani</string>
     <string name="experience_mode_choose_subtitle">Začnite preprosto ali odklenite vsako prilagoditev. Kadarkoli lahko preklopite.</string>
     <string name="experience_mode_essential_card_subtitle">Osredotočena nastavitev, dodatki, osnove predvajanja, Trakt in nastavitve računa.</string>
     <string name="experience_mode_advanced_card_subtitle">Vse nastavitve, kontrolniki postavitve, vrstni red kataloga, zbirke, vtičniki in diagnostika.</string>
@@ -564,8 +564,8 @@
     <string name="playback_player_ask_desc">Vsakič izberi predvajalnik</string>
     <string name="playback_player_auto">Samodejno (najboljše za vsebino)</string>
     <string name="playback_player_auto_desc">ExoPlayer za filme in TV-serije · MPV za anime</string>
-    <string name="playback_engine_exoplayer_desc">Najboljša združljivost s trenutnimi funkcijami Nuvio Arc.</string>
-    <string name="playback_engine_mvplayer_desc">Uporablja libmpv s kontrolniki Nuvio Arc OSD. Eksperimentalno.</string>																								  
+    <string name="playback_engine_exoplayer_desc">Najboljša združljivost s trenutnimi funkcijami iGuani.</string>
+    <string name="playback_engine_mvplayer_desc">Uporablja libmpv s kontrolniki iGuani OSD. Eksperimentalno.</string>																								  
     <!-- PlaybackAudioSettings -->
     <string name="audio_trailer_section">Napovednik</string>
     <string name="audio_autoplay_trailers">Samodejno predvajaj napovednike</string>
@@ -951,7 +951,7 @@
     <string name="trakt_stat_watched_hours">Ure gledanja</string>
     <string name="trakt_disconnect">Prekini povezavo</string>
     <string name="trakt_disconnect_title">Prekinitev povezave s Trakt?</string>
-    <string name="trakt_disconnect_subtitle">To bo prekinilo povezavo vašega Trakt računa z Nuvio Arc.</string>
+    <string name="trakt_disconnect_subtitle">To bo prekinilo povezavo vašega Trakt računa z iGuani.</string>
     <string name="trakt_login">Prijava</string>
     <string name="trakt_retry">Poskusi znova</string>
     <string name="trakt_back">Nazaj</string>
@@ -1120,7 +1120,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
 	<string name="p2p_consent_title">P2P pretakanje</string>
-    <string name="p2p_consent_body">To pretakanje uporablja tehnologijo peer-to-peer (P2P). Z omogočanjem P2P potrjujete in se strinjate z naslednjim:\n\n\u2022 Vaš IP naslov bo viden drugim uporabnikom v omrežju\n\u2022 Sami ste izključno odgovorni za vsebino, do katere dostopate\n\u2022 Potrjujete, da imate zakonsko pravico do pretakanja te vsebine v vaši državi/jurisdikciji\n\u2022 Nuvio Arc ne gosti, distribuira ali nadzoruje nobene P2P vsebine\n\u2022 Nuvio Arc ne prevzema nobene odgovornosti za morebitne pravne posledice, ki bi izhajale iz vaše uporabe P2P pretakanja\n\nTo funkcijo uporabljate izključno na lastno odgovornost. P2P lahko kadar koli onemogočite v nastavitvah.</string>
+    <string name="p2p_consent_body">To pretakanje uporablja tehnologijo peer-to-peer (P2P). Z omogočanjem P2P potrjujete in se strinjate z naslednjim:\n\n\u2022 Vaš IP naslov bo viden drugim uporabnikom v omrežju\n\u2022 Sami ste izključno odgovorni za vsebino, do katere dostopate\n\u2022 Potrjujete, da imate zakonsko pravico do pretakanja te vsebine v vaši državi/jurisdikciji\n\u2022 iGuani ne gosti, distribuira ali nadzoruje nobene P2P vsebine\n\u2022 iGuani ne prevzema nobene odgovornosti za morebitne pravne posledice, ki bi izhajale iz vaše uporabe P2P pretakanja\n\nTo funkcijo uporabljate izključno na lastno odgovornost. P2P lahko kadar koli onemogočite v nastavitvah.</string>
     <string name="p2p_consent_enable">Omogoči P2P</string>
     <string name="p2p_consent_cancel">Prekliči</string>
     <string name="settings_p2p_title">P2P pretakanje</string>
@@ -1486,7 +1486,7 @@
     <string name="catalog_see_all_empty_title">Ni elementov na voljo</string>
     <string name="catalog_see_all_empty_subtitle">Poskusite z drugim katalogom ali preverite kasneje</string>
     <!-- LayoutSelectionScreen -->
-    <string name="layout_selection_welcome">Dobrodošli v Nuvio Arc</string>
+    <string name="layout_selection_welcome">Dobrodošli v iGuani</string>
     <string name="layout_selection_subtitle">Izberite postavitev vašega domačega zaslona</string>
     <string name="layout_selection_continue">Nadaljuj</string>
     <!-- UpdatePromptDialog -->
@@ -1676,7 +1676,7 @@
     <string name="cd_preview">Predogled</string>
     <string name="cd_test">Preizkus</string>
     <string name="cd_unlink">Odstrani povezavo</string>
-    <string name="cd_nuvio_logo">Nuvio Arc</string>
+    <string name="cd_nuvio_logo">iGuani</string>
     <string name="cd_trakt_logo">Logotip Trakt</string>
     <string name="cd_trakt_qr">QR za aktivacijo Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1687,7 +1687,7 @@
     <string name="cd_expand">Razširi %1$s</string>
     <string name="cd_collapse">Strni %1$s</string>
     <string name="cd_qr_login">QR koda za prijavo</string>
-    <string name="cd_nuvio">Nuvio</string>									
+    <string name="cd_nuvio">iGuani</string>									
 	<!-- Debug -->			  
 	<string name="debug_signin_success">Prijava uspešna</string>
     <string name="debug_generate_description">Sistem debug je ustvaril %1$s element #%2$d</string>
@@ -1832,7 +1832,7 @@
     <string name="collections_editor_tmdb_list_helper">Primer: https://www.themoviedb.org/list/8504994 ali 8504994.</string>
     <string name="collections_editor_tmdb_person_id">ID osebe</string>
     <string name="collections_editor_tmdb_person_helper">Primer: https://www.themoviedb.org/person/31-tom-hanks ali 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Prikazano kot ime vrstice/zavihka. Če je prazno, ga Nuvio Arc ustvari iz vira.</string>
+    <string name="collections_editor_tmdb_title_helper">Prikazano kot ime vrstice/zavihka. Če je prazno, ga iGuani ustvari iz vira.</string>
     <string name="collections_editor_tmdb_quick_genres">Hitri žanri</string>
     <string name="collections_editor_tmdb_quick_languages">Hitri jeziki</string>
     <string name="collections_editor_tmdb_quick_countries">Hitre države</string>
@@ -2005,7 +2005,7 @@
     <string name="autoplay_regex_preset_no_remux_hdr">Brez REMUX/HDR</string>
 
     <!-- Playback settings sections -->
-    <string name="playback_player_internal_desc">Uporabi vgrajeni predvajalnik Nuvio Arc</string>
+    <string name="playback_player_internal_desc">Uporabi vgrajeni predvajalnik iGuani</string>
 
     <!-- Player runtime: torrent overlay + tracks -->    
     <string name="player_torrent_peer_info">%1$d sejalcev · %2$d vrstnikov</string>
@@ -2242,7 +2242,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Pisave podnapisov</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed in Noto Sans (z Noto Sans Arabic, Hebrew, Devanagari, Bengali in Tamil), avtorji: The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors in The Noto Project Authors. Z licenco SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo in Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc se poveže z vašim lastnim strežnikom Jellyfin, Emby, Silo ali Plex. Njihova imena in logotipi pripadajo njihovim lastnikom. Nuvio Arc ni povezan z Jellyfin, Emby ali Silo niti odobren z njihove strani.</string>
+    <string name="licenses_attributions_media_servers_body">iGuani se poveže z vašim lastnim strežnikom Jellyfin, Emby, Silo ali Plex. Njihova imena in logotipi pripadajo njihovim lastnikom. iGuani ni povezan z Jellyfin, Emby ali Silo niti odobren z njihove strani.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Seznami skupin izdaj. Licenca MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -2290,7 +2290,7 @@
     <string name="playback_afr_closed">Strnjeno</string>
     <string name="audio_tunneled_sub_prefer_app">Ni na voljo, ko je Prioriteta dekoderja nastavljena na Preferiraj dekoderje aplikacije</string>
     <string name="audio_use_system_passthrough">Sistemski prehod zvoka</string>
-    <string name="audio_use_system_passthrough_sub">TrueHD in DTS-HD pošlje sprejemniku prek Androida (sistemska pot) namesto prek Nuvio Arc (pot IEC). Odvisno od naprave in zvočne nastavitve lahko to omeji DTS-HD in DTS:X na standardni DTS ali ju pusti brez zvoka. Uporabite samo, če formati brez izgub povzročajo šum, zamik ali ni zvoka.</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD in DTS-HD pošlje sprejemniku prek Androida (sistemska pot) namesto prek iGuani (pot IEC). Odvisno od naprave in zvočne nastavitve lahko to omeji DTS-HD in DTS:X na standardni DTS ali ju pusti brez zvoka. Uporabite samo, če formati brez izgub povzročajo šum, zamik ali ni zvoka.</string>
     <string name="audio_dtshd_tv_passthrough">Prehod zvoka DTS-HD in DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Izberite Prehod prek TV, če zvočnik soundbar prikazuje navaden DTS ali pri filmih z DTS-HD ali DTS:X ne predvaja ničesar.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standardno</string>
@@ -2403,8 +2403,8 @@
     <string name="floppy_client_name">%1$s na %2$s</string>
     <string name="floppy_tracking_description">Pošljite, kar gledate, na svoj strežnik Floppy</string>
     <string name="floppy_connected_to">Povezano s %1$s</string>
-    <string name="floppy_connected_description">Kar gledate v tem profilu, gre v Floppy: »Now Playing« med gledanjem, dokončani naslovi v zgodovino, ustavljeni s točko nadaljevanja. Prenese se tudi »Označi kot ogledano«. Če tukaj odstranite oznako filma, se v Floppyju ponastavijo vsi njegovi ogledi; pri epizodi se prekliče le zadnji ogled. Na starejšem strežniku Floppy se izbrišejo samo ogledi, ki jih je Arc dodal k filmu.</string>
-    <string name="floppy_qr_description">Koda QR za odobritev Nuvio Arc v Floppy</string>
+    <string name="floppy_connected_description">Kar gledate v tem profilu, gre v Floppy: »Now Playing« med gledanjem, dokončani naslovi v zgodovino, ustavljeni s točko nadaljevanja. Prenese se tudi »Označi kot ogledano«. Če tukaj odstranite oznako filma, se v Floppyju ponastavijo vsi njegovi ogledi; pri epizodi se prekliče le zadnji ogled. Na starejšem strežniku Floppy se izbrišejo samo ogledi, ki jih je iGuani dodal k filmu.</string>
+    <string name="floppy_qr_description">Koda QR za odobritev iGuani v Floppy</string>
     <string name="floppy_address_instruction">Vnesite naslov, na katerem odprete Floppy v brskalniku.</string>
     <string name="floppy_token_instruction">V Floppy odprite Settings, Integrations, App tokens in ustvarite žeton za ta televizor.</string>
     <string name="floppy_address_placeholder">Naslov strežnika, na primer 192.168.1.20:8000</string>
@@ -2436,7 +2436,7 @@
     <string name="debrid_resolve_first_description">Prvi je vprašan za torrente, ki ne navajajo storitve. Rezultati, ki navajajo Torbox, Premiumize, Real-Debrid ali AllDebrid, vedno uporabijo to storitev.</string>
     <string name="debrid_stream_release_groups_preferred">Prednostne izdajateljske skupine</string>
     <string name="settings_stream_badges_in_player_title">Prikaži v predvajalniku</string>
-    <string name="settings_stream_badges_in_player_description">Pod naslovom v predvajalniku prikaže značke predvajanega videa in zvoka. Uporablja lastne značke Arc ali vaš paket značk, če se ujema z navadnim besedilom, na primer 2160p ali Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Pod naslovom v predvajalniku prikaže značke predvajanega videa in zvoka. Uporablja lastne značke iGuani ali vaš paket značk, če se ujema z navadnim besedilom, na primer 2160p ali Atmos.</string>
     <string name="settings_stream_player_badges_title">Značke predvajalnika</string>
     <string name="settings_stream_player_badges_description">Izberite paket značk za predvajalnik.</string>
     <string name="settings_stream_player_badges_same">Enako kot značke virov</string>
@@ -2649,7 +2649,7 @@
     <string name="assessment_grounds_strip_on">Zaslon ne sporoča HDR10+, zato ga lahko dinamični metapodatki le zmedejo</string>
     <string name="assessment_grounds_strip_sdr">Zaslon ne sporoča nobenega HDR, zato ta nastavitev na njem ničesar ne spremeni</string>
     <string name="assessment_grounds_strip_off">Zaslon sporoča HDR10+ - ohranite dinamične metapodatke</string>
-    <string name="assessment_grounds_tunneling">Pri nekaterih napravah to povzroča težave s previjanjem ali usklajenostjo zvoka, Arc pa tega ne more vedeti vnaprej. Preverite na svoji napravi, preden pustite vklopljeno</string>
+    <string name="assessment_grounds_tunneling">Pri nekaterih napravah to povzroča težave s previjanjem ali usklajenostjo zvoka, iGuani pa tega ne more vedeti vnaprej. Preverite na svoji napravi, preden pustite vklopljeno</string>
     <string name="assessment_dv7_native">izvorni prehod DV7</string>
     <string name="assessment_dv7_convert">pretvorba v DV8.1 prek libdovi</string>
     <string name="assessment_dv7_strip">osnovna plast HEVC (HDR10)</string>
@@ -2751,7 +2751,7 @@
     <string name="subtitle_bitmap_mpv_note">MPV ne podpira spreminjanja velikosti slikovnih podnapisov. Za prilagajanje njihove velikosti neodvisno od besedila uporabite ExoPlayer.</string>
     <string name="subtitle_style_image_size">Velikost slikovnih podnapisov</string>
     <string name="v2_accent_fixed_hint">Uporabi barvno temo, razen če je izbrano prilagajanje slikam.</string>
-    <string name="about_fork_updates_subtitle">Posodobitve iz izdaj Nuvio Arc na GitHubu.</string>
+    <string name="about_fork_updates_subtitle">Posodobitve iz izdaj iGuani na GitHubu.</string>
     <string name="playback_speculative_stream_search">Išči vire pred predvajanjem</string>
     <string name="playback_speculative_stream_search_sub">Med brskanjem preišče dodatke za hitrejšo izbiro vira. Nekateri dodatki lahko med iskanjem dodajo ali prenesejo vsebino. Izklopljeno počaka do predvajanja. Medijske povezave in razreševanje pri ponudniku počakajo na izbiro za predvajanje, razen tik pred koncem epizode, ko sličice za previjanje pripravijo naslednjo.</string>
     <string name="playback_source_line_badges">Značke vira na strani s podrobnostmi</string>
@@ -2835,8 +2835,8 @@
     <string name="subtitle_shadow">Senca</string>
     <string name="subtitle_shadow_sub">Senca za besedilom, tudi skupaj z obrobo. Ne prikaže se, če je nastavljena barva ozadja.</string>
     <string name="subtitle_shadow_opacity">Neprosojnost sence</string>
-    <string name="subtitle_shadow_size_sub">2 je senca, ki jo Arc uporablja od nekdaj</string>
-    <string name="subtitle_font_group_arc">Pisave Arc</string>
+    <string name="subtitle_shadow_size_sub">2 je senca, ki jo iGuani uporablja od nekdaj</string>
+    <string name="subtitle_font_group_arc">Pisave iGuani</string>
     <string name="subtitle_font_group_yours">Vaše pisave</string>
     <string name="subtitle_font_hold_to_remove">Pridržite OK za odstranitev</string>
     <string name="subtitle_font_import_short">Dodajte pisavo .ttf ali .otf</string>
@@ -2943,7 +2943,7 @@
     <string name="party_match_same">Ista datoteka kot pri gostitelju</string>
     <string name="party_match_likely">Verjetno gostiteljeva kopija</string>
     <string name="party_match_different">Drugačna kopija kot pri gostitelju</string>
-    <string name="party_invite_text">Pridružite se mojemu skupnemu ogledu v Nuvio Arc. Odprite Nastavitve, nato Skupni ogled, in vnesite kodo %1$s</string>
+    <string name="party_invite_text">Pridružite se mojemu skupnemu ogledu v iGuani. Odprite Nastavitve, nato Skupni ogled, in vnesite kodo %1$s</string>
     <string name="party_invite_qr">Skenirajte s kamero telefona in pošljite povabilo v sporočilu</string>
     <string name="party_qr_iphone">iPhone</string>
     <string name="party_qr_android">Android</string>
@@ -2952,22 +2952,22 @@
     <string name="party_join_title">Pridružite se s kodo</string>
     <string name="party_stage_headline">Glejte skupaj iz različnih domov.</string>
     <string name="party_stage_lead">Začnite skupni ogled in predvajajte karkoli. Vsi pridejo na isti naslov in ostanejo usklajeni, račun pa ni potreben.</string>
-    <string name="party_kind_arc">Skupni ogled Arc</string>
+    <string name="party_kind_arc">Skupni ogled iGuani</string>
     <string name="party_kind_nuvio">Z uporabniki Nuvio</string>
     <string name="party_experimental">Eksperimentalno</string>
     <string name="party_nuvio_headline">Glejte s prijatelji v aplikacijah Nuvio.</string>
-    <string name="party_nuvio_lead">Do 3 osebe v kateri koli aplikaciji Nuvio: Nuvio na TV, telefonu, računalniku, TV LG ali Samsung ali Arc. Uporablja vašo prijavo v Nuvio.</string>
+    <string name="party_nuvio_lead">Do 3 osebe v kateri koli aplikaciji Nuvio: Nuvio na TV, telefonu, računalniku, TV LG ali Samsung ali iGuani. Uporablja vašo prijavo v Nuvio.</string>
     <string name="party_nuvio_server_note">Teče prek strežnika Nuvio, kot skupni ogledi v aplikacijah Nuvio: strežnik vidi imena, naslov in kje ste. Eksperimentalno: lahko preneha delovati, ko Nuvio spremeni svoj skupni ogled.</string>
     <string name="party_nuvio_signin_headline">Prijavite se za ogled z uporabniki Nuvio.</string>
-    <string name="party_nuvio_signin_lead">Skupni ogledi z aplikacijami Nuvio tečejo prek strežnika Nuvio in potrebujejo račun Nuvio. Skupni ogledi Arc delujejo brez njega.</string>
+    <string name="party_nuvio_signin_lead">Skupni ogledi z aplikacijami Nuvio tečejo prek strežnika Nuvio in potrebujejo račun Nuvio. Skupni ogledi iGuani delujejo brez njega.</string>
     <string name="party_nuvio_signin">Prijava v Nuvio</string>
-    <string name="party_nuvio_use_arc">Uporabi skupni ogled Arc</string>
-    <string name="party_nuvio_friends_hint">Povabila prijateljem delujejo v skupnih ogledih Arc. Za skupni ogled z uporabniki Nuvio delite kodo ali kodo QR: odpre se v kateri koli aplikaciji Nuvio.</string>
+    <string name="party_nuvio_use_arc">Uporabi skupni ogled iGuani</string>
+    <string name="party_nuvio_friends_hint">Povabila prijateljem delujejo v skupnih ogledih iGuani. Za skupni ogled z uporabniki Nuvio delite kodo ali kodo QR: odpre se v kateri koli aplikaciji Nuvio.</string>
     <string name="party_nuvio_seats">Zasedena mesta: %1$d od %2$d</string>
     <string name="party_nuvio_qr_label">Aplikacija Nuvio</string>
     <string name="party_nuvio_qr_caption">Skenirajte s telefonom: skupni ogled se odpre v aplikaciji Nuvio. Ali vnesite kodo v Skupni ogled v kateri koli aplikaciji Nuvio.</string>
     <string name="party_nuvio_waiting_title">Predvajajte kaj, da odprete skupni ogled. Koda se prikaže ob začetku.</string>
-    <string name="party_nuvio_room_note">Prek strežnika Nuvio. Povabila prijateljem delujejo v skupnih ogledih Arc.</string>
+    <string name="party_nuvio_room_note">Prek strežnika Nuvio. Povabila prijateljem delujejo v skupnih ogledih iGuani.</string>
     <string name="party_nuvio_error_not_found">Skupnega ogleda s to kodo ni.</string>
     <string name="party_nuvio_error_full">Ta skupni ogled je poln.</string>
     <string name="party_nuvio_error_removed">Gostitelj vas je odstranil iz skupnega ogleda.</string>
@@ -3080,8 +3080,8 @@
     <string name="format_check_failed">Neuspešno</string>
     <string name="format_check_not_tested">Ni preizkušeno</string>
     <string name="format_check_why_not_tested">Preverjanje se je ustavilo pred tem posnetkom.</string>
-    <string name="format_check_why_failed">Tega posnetka ni bilo mogoče predvajati pri nobenem od dveh poskusov aplikacije Arc.</string>
-    <string name="format_check_why_mpv">Glavni predvajalnik ga ni mogel predvajati, zato je Arc sam preklopil na MPV. Programsko dekodiranje ima pri visokih ločljivostih lahko težave.</string>
+    <string name="format_check_why_failed">Tega posnetka ni bilo mogoče predvajati pri nobenem od dveh poskusov aplikacije iGuani.</string>
+    <string name="format_check_why_mpv">Glavni predvajalnik ga ni mogel predvajati, zato je iGuani sam preklopil na MPV. Programsko dekodiranje ima pri visokih ločljivostih lahko težave.</string>
     <string name="format_check_why_slow">V nekaj sekundah je bilo izpuščenih sličic: %1$d, pričakujte zatikanje.</string>
     <string name="format_check_why_showed">Sporočili ste: %1$s.</string>
     <string name="format_check_why_confirmed">Predvajano, vi pa ste to videli na TV-ju ali sprejemniku.</string>
@@ -3099,7 +3099,7 @@
     <string name="format_check_choice_hide">Skrij na tej napravi</string>
     <string name="format_check_choice_decode">Aplikacija dekodira</string>
     <string name="format_check_choice_leave">Pusti, kot je</string>
-    <string name="format_check_suggest_note">Strojno dekodiranje ostane vklopljeno. Arc programsko uporabi le za format, ki ga strojna oprema te naprave ne zmore, zato druge datoteke niso prizadete.</string>
+    <string name="format_check_suggest_note">Strojno dekodiranje ostane vklopljeno. iGuani programsko uporabi le za format, ki ga strojna oprema te naprave ne zmore, zato druge datoteke niso prizadete.</string>
     <string name="format_check_apply">Uveljavi</string>
     <string name="format_check_undo">Razveljavi prejšnje spremembe</string>
     <string name="format_check_not_now">Ne zdaj</string>
@@ -3161,7 +3161,7 @@
     <string name="format_check_note_dv5">Vaše nastavitve pretvarjajo Profile 5 v 8.1.</string>
     <string name="format_check_note_hdr10_plus">Vaše nastavitve odstranjujejo podatke HDR10+.</string>
     <string name="playback_release_decoder_on_background">Sprosti dekoder v ozadju</string>
-    <string name="playback_release_decoder_on_background_sub">Sprosti video dekoder, ko Nuvio Arc preide v ozadje. Vklopite, če se predvajanje po vrnitvi v aplikacijo konča z napako dekoderja. Predvajalnik se ob vrnitvi znova naloži, tudi po ohranjevalniku zaslona</string>
+    <string name="playback_release_decoder_on_background_sub">Sprosti video dekoder, ko iGuani preide v ozadje. Vklopite, če se predvajanje po vrnitvi v aplikacijo konča z napako dekoderja. Predvajalnik se ob vrnitvi znova naloži, tudi po ohranjevalniku zaslona</string>
     <string name="autosync_toast_no_fit">Sinhronizacija ni uspela: ti podnapisi se ne ujemajo s to različico videa.</string>
     <string name="layout_hero_description_auto_scroll">Samodejno drsenje opisov</string>
     <string name="layout_hero_description_auto_scroll_sub">Počasi drsi dolge opise na domačem zaslonu, namesto da bi jih odrezal.</string>
@@ -3172,7 +3172,7 @@
     <string name="web_subtitle_font_added">Dodano v televizor</string>
     <string name="web_subtitle_font_error">Pisave ni bilo mogoče uvoziti. Izberite veljavno datoteko .ttf ali .otf, manjšo od 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Napaka povezave</string>
-    <string name="player_dts_hd_decoding_notice">Izhod DTS-HD brez izgub je prenehal delovati, zato Nuvio Arc sam dekodira zvok tega naslova.</string>
+    <string name="player_dts_hd_decoding_notice">Izhod DTS-HD brez izgub je prenehal delovati, zato iGuani sam dekodira zvok tega naslova.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metapodatki</string>
     <string name="addon_health_ok">OK</string>
@@ -3180,13 +3180,13 @@
     <string name="addon_health_down">Ne deluje</string>
     <string name="addon_health_setup">Nastavitev</string>
     <string name="appearance_launcher_artwork">Videz v zaganjalniku</string>
-    <string name="appearance_launcher_artwork_subtitle">Izberite, kako je Nuvio Arc prikazan na začetnem zaslonu TV-ja</string>
+    <string name="appearance_launcher_artwork_subtitle">Izberite, kako je iGuani prikazan na začetnem zaslonu TV-ja</string>
     <string name="appearance_app_icon_and_banner">Ikona aplikacije in pasica</string>
     <string name="appearance_app_icon_and_banner_subtitle">Spremenite ikono aplikacije in pasico</string>
     <string name="appearance_app_icon_picker_title">Izberite ikono aplikacije in pasico</string>
     <string name="appearance_app_icon_picker_subtitle">Vsak slog vključuje ujemajočo se kvadratno ikono in TV pasico</string>
     <string name="appearance_app_icon_confirmation_title">Spremenim ikono aplikacije?</string>
-    <string name="appearance_app_icon_confirmation_message">Preklop na %1$s znova zažene Nuvio Arc z novo ikono. Začetni zaslon jo lahko prikaže šele čez nekaj sekund, TV pasica pa lahko zahteva ponovni zagon naprave. Za nadaljevanje izberite OK.</string>
+    <string name="appearance_app_icon_confirmation_message">Preklop na %1$s znova zažene iGuani z novo ikono. Začetni zaslon jo lahko prikaže šele čez nekaj sekund, TV pasica pa lahko zahteva ponovni zagon naprave. Za nadaljevanje izberite OK.</string>
     <string name="appearance_app_icon_change_failed">Ikone in pasice ni bilo mogoče spremeniti. Poskusite znova.</string>
     <string name="appearance_app_icon_original">Izvirna</string>
     <string name="appearance_app_icon_arctic_blue">Arktično modra</string>
@@ -3216,10 +3216,10 @@
     <string name="profile_copy_settings_created_success">Profil ustvarjen z nastavitvami iz %1$s.</string>
     <string name="profile_copy_settings_created_error">Profil je ustvarjen, nastavitev pa ni bilo mogoče kopirati. Poskusite znova v Možnostih profila.</string>
     <string name="plugin_trust_title">Dodajajte le repozitorije, ki jim zaupate</string>
-    <string name="plugin_trust_message">Vtičniki iz repozitorija se izvajajo v Arc. Nekateri imajo enak dostop kot aplikacija sama in bi lahko prebrali vaše ključe za debrid, Trakt in druge račune.</string>
+    <string name="plugin_trust_message">Vtičniki iz repozitorija se izvajajo v iGuani. Nekateri imajo enak dostop kot aplikacija sama in bi lahko prebrali vaše ključe za debrid, Trakt in druge račune.</string>
     <string name="plugin_trust_confirm">Dodaj repozitorij</string>
     <string name="plugin_synced_title">Dodano iz vašega računa</string>
-    <string name="plugin_synced_message">Njihovi vtičniki se izvajajo v Arc in nekateri bi lahko prebrali ključe vaših računov. Odstranite vsak repozitorij, ki ga ne prepoznate.</string>
+    <string name="plugin_synced_message">Njihovi vtičniki se izvajajo v iGuani in nekateri bi lahko prebrali ključe vaših računov. Odstranite vsak repozitorij, ki ga ne prepoznate.</string>
     <string name="plugin_synced_off">Njihovi ponudniki ostanejo izklopljeni, dokler jih ne izberete.</string>
     <string name="plugin_synced_ok">Razumem</string>
     <string name="plugin_search_timeout_title">Časovna omejitev iskanja vtičnikov</string>
@@ -3276,10 +3276,10 @@
     <string name="report_next">Naprej</string>
     <string name="report_ready_title">Pripravljeno za pošiljanje</string>
     <string name="report_ready_hint">Povezave, ključi in naslovi dodatkov so odstranjeni, preden karkoli zapusti vašo napravo.</string>
-    <string name="report_item_box">Vaša naprava in različica Arc</string>
+    <string name="report_item_box">Vaša naprava in različica iGuani</string>
     <string name="report_item_playback">Nastavitve predvajalnika in podatki o predvajanju</string>
     <string name="report_item_playback_hint">Dekoder, zvočna pot, način slike, hitrost, medpomnilnik</string>
-    <string name="report_item_log">Dnevnik Arc</string>
+    <string name="report_item_log">Dnevnik iGuani</string>
     <string name="report_item_log_hint">Nedavni dogodki predvajalnika, očiščeni na enak način</string>
     <string name="report_item_title">Naslov in ime datoteke</string>
     <string name="report_item_note">Dodaj opombo</string>
@@ -3290,14 +3290,14 @@
     <string name="report_failed_limit">Ta naprava je dosegla današnjo omejitev prijav. Poskusite znova jutri.</string>
     <string name="report_sent_title">Prijava poslana</string>
     <string name="report_sent_qr_description">Koda QR za vašo prijavo</string>
-    <string name="report_sent_phone">Skenirajte s telefonom, da dodate fotografije ali spremljate prijavo. Arc je ljubiteljski projekt, zato ne dobi vsaka prijava odgovora.</string>
-    <string name="report_sent_no_phone">Hvala za prijavo. Arc je ljubiteljski projekt, zato ne dobi vsaka prijava odgovora.</string>
+    <string name="report_sent_phone">Skenirajte s telefonom, da dodate fotografije ali spremljate prijavo. iGuani je ljubiteljski projekt, zato ne dobi vsaka prijava odgovora.</string>
+    <string name="report_sent_no_phone">Hvala za prijavo. iGuani je ljubiteljski projekt, zato ne dobi vsaka prijava odgovora.</string>
     <string name="report_sent_back">Nazaj na ogled</string>
     <plurals name="report_panel_what_hint_kept">
-        <item quantity="one">Izberite vse, kar velja. Arc je obdržal zadnjo minuto.</item>
-        <item quantity="two">Izberite vse, kar velja. Arc je obdržal zadnji %1$d minuti.</item>
-        <item quantity="few">Izberite vse, kar velja. Arc je obdržal zadnje %1$d minute.</item>
-        <item quantity="other">Izberite vse, kar velja. Arc je obdržal zadnjih %1$d minut.</item>
+        <item quantity="one">Izberite vse, kar velja. iGuani je obdržal zadnjo minuto.</item>
+        <item quantity="two">Izberite vse, kar velja. iGuani je obdržal zadnji %1$d minuti.</item>
+        <item quantity="few">Izberite vse, kar velja. iGuani je obdržal zadnje %1$d minute.</item>
+        <item quantity="other">Izberite vse, kar velja. iGuani je obdržal zadnjih %1$d minut.</item>
     </plurals>
     <plurals name="report_item_playback_kept">
         <item quantity="one">Nastavitve predvajalnika in zadnja minuta</item>
@@ -3305,7 +3305,7 @@
         <item quantity="few">Nastavitve predvajalnika in zadnje %1$d minute</item>
         <item quantity="other">Nastavitve predvajalnika in zadnjih %1$d minut</item>
     </plurals>
-    <string name="report_settings_subtitle">Povejte, kaj je šlo narobe ali kaj bi radi, da zna Arc</string>
+    <string name="report_settings_subtitle">Povejte, kaj je šlo narobe ali kaj bi radi, da zna iGuani</string>
     <string name="report_group_choose">Kaj želite prijaviti?</string>
     <string name="report_group_options">Možnosti</string>
     <string name="report_row_playback">Težava s predvajanjem</string>
@@ -3313,31 +3313,31 @@
     <string name="report_row_bug">Nekaj ne deluje</string>
     <string name="report_row_bug_hint">Zaslon, gumb, prijava, sinhronizacija, dodatki ali iskanje</string>
     <string name="report_row_idea">Zamisel ali želja</string>
-    <string name="report_row_idea_hint">Nekaj, kar bi radi, da zna Arc</string>
-    <string name="report_row_crash">Arc se je zaprl ali zamrznil</string>
-    <string name="report_row_crash_hint">Arc se je sam zaprl ali se je nehal odzivati</string>
+    <string name="report_row_idea_hint">Nekaj, kar bi radi, da zna iGuani</string>
+    <string name="report_row_crash">iGuani se je zaprl ali zamrznil</string>
+    <string name="report_row_crash_hint">iGuani se je sam zaprl ali se je nehal odzivati</string>
     <string name="report_recorder_title">Obdrži zadnjih 5 minut</string>
     <string name="report_recorder_hint">Podatke o predvajanju hrani v pomnilniku, da prijava pokaže, kaj se je zgodilo. Nič se ne shrani ali pošlje, dokler ne pritisnete Pošlji.</string>
     <string name="report_playback_dialog_message">Predvajajte film in pritisnite Prijavi med kontrolniki predvajalnika.</string>
-    <string name="report_exit_title">Arc se je prejšnjič nepričakovano zaprl</string>
-    <string name="report_exit_low_memory">Android je zaprl Arc, ker je napravi zmanjkalo pomnilnika.</string>
-    <string name="report_exit_crash">Android je zaprl Arc zaradi napake v aplikaciji.</string>
-    <string name="report_exit_native">Android je zaprl Arc zaradi napake v nizkonivojski kodi aplikacije.</string>
-    <string name="report_exit_not_responding">Android je zaprl Arc, ker se je nehal odzivati.</string>
+    <string name="report_exit_title">iGuani se je prejšnjič nepričakovano zaprl</string>
+    <string name="report_exit_low_memory">Android je zaprl iGuani, ker je napravi zmanjkalo pomnilnika.</string>
+    <string name="report_exit_crash">Android je zaprl iGuani zaradi napake v aplikaciji.</string>
+    <string name="report_exit_native">Android je zaprl iGuani zaradi napake v nizkonivojski kodi aplikacije.</string>
+    <string name="report_exit_not_responding">Android je zaprl iGuani, ker se je nehal odzivati.</string>
     <string name="report_exit_follow">Prijava pomaga najti vzrok. Preden se karkoli pošlje, boste videli, kaj vsebuje.</string>
     <string name="report_exit_send">Pošlji prijavo</string>
     <string name="report_exit_not_now">Ne zdaj</string>
     <string name="report_exit_dont_ask">Ne vprašaj več</string>
     <string name="report_exit_item">Kaj je sporočil Android</string>
-    <string name="report_exit_item_hint">Zakaj se je Arc zaprl in kdaj</string>
+    <string name="report_exit_item_hint">Zakaj se je iGuani zaprl in kdaj</string>
     <string name="report_exit_trace">Sistemski sled</string>
-    <string name="report_exit_trace_hint">Kje se je Arc ustavil, očiščen na enak način</string>
+    <string name="report_exit_trace_hint">Kje se je iGuani ustavil, očiščen na enak način</string>
     <string name="report_exit_none">Nedavnega nepričakovanega zaprtja ni bilo najti.</string>
     <string name="report_exit_cannot_tell">Android na tej napravi ne pove Arcu, zakaj se je zaprl.</string>
     <string name="report_exit_prompt_title">Vprašaj po nepričakovanem zaprtju</string>
-    <string name="report_exit_prompt_hint">Ko Android nepričakovano zapre Arc, ponudi prijavo ob naslednjem zagonu Arca.</string>
+    <string name="report_exit_prompt_hint">Ko Android nepričakovano zapre iGuani, ponudi prijavo ob naslednjem zagonu Arca.</string>
     <string name="report_saved_title">Prijava shranjena</string>
-    <string name="report_saved">Shranjeno, Arc jo bo poslal, ko boste spet na spletu</string>
+    <string name="report_saved">Shranjeno, iGuani jo bo poslal, ko boste spet na spletu</string>
     <string name="report_where_title">Kje je težava?</string>
     <string name="report_where_home">Domov in vrstice</string>
     <string name="report_where_search">Iskanje</string>
@@ -3349,7 +3349,7 @@
     <string name="report_where_party">Skupni ogled</string>
     <string name="report_where_other">Drugje</string>
     <string name="report_item_note_bug_hint">Napišite, kaj je šlo narobe. Največ pomaga nekaj besed.</string>
-    <string name="report_item_note_idea_hint">Napišite, kaj bi radi, da zna Arc.</string>
+    <string name="report_item_note_idea_hint">Napišite, kaj bi radi, da zna iGuani.</string>
     <string name="report_sent_list_title">Moje prijave</string>
     <string name="report_sent_list_empty">Prijave, ki jih pošljete, bodo navedene tukaj.</string>
     <string name="report_sent_list_latest">%1$s, %2$s</string>
@@ -3363,24 +3363,24 @@
         <item quantity="other">%1$d novih</item>
     </plurals>
     <string name="report_my_reports_latest">%1$s: %2$s</string>
-    <string name="report_my_reports_hint">Preverjeno enkrat na dan. Arc je ljubiteljski projekt, zato ne dobi vsaka prijava odgovora.</string>
+    <string name="report_my_reports_hint">Preverjeno enkrat na dan. iGuani je ljubiteljski projekt, zato ne dobi vsaka prijava odgovora.</string>
     <string name="report_my_reports_hint_off">Preverjanje je izklopljeno. Vklopite Preverjaj moje prijave, da vidite, kaj se dogaja z vašimi prijavami.</string>
     <string name="report_follow_title">Preverjaj moje prijave</string>
-    <string name="report_follow_hint">Enkrat na dan Arc pogleda, ali so bile vaše prijave prebrane ali odpravljene. Pošljejo se samo kode prijav.</string>
+    <string name="report_follow_hint">Enkrat na dan iGuani pogleda, ali so bile vaše prijave prebrane ali odpravljene. Pošljejo se samo kode prijav.</string>
     <string name="report_status_sent">Poslano</string>
     <string name="report_status_read">Prebrano</string>
     <string name="report_status_cause_found">Vzrok najden</string>
     <string name="report_status_fixed">Odpravljeno</string>
     <string name="report_status_fixed_in">Odpravljeno v %1$s</string>
-    <string name="report_status_outside">Ni povzročil Arc</string>
+    <string name="report_status_outside">Ni povzročil iGuani</string>
     <string name="report_status_closed">Zaprto</string>
     <string name="report_status_gone">Izbrisano po 90 dneh</string>
     <string name="report_steps_sent_on">%1$s, poslano %2$s</string>
     <string name="report_steps_update">Imate %1$s. Popravek pride s posodobitvijo.</string>
     <string name="report_steps_outside">Vzrok je zunaj Arca: vir, dodatek, strežnik debrid ali medijski strežnik ali sama naprava. Najboljši naslednji korak je drug vir ali pomoč samega dodatka ali storitve.</string>
     <string name="report_steps_gone">Prijave se izbrišejo 90 dni po prejemu, zato te ni več mogoče preveriti.</string>
-    <string name="report_steps_not_followed">Ta prijava je bila poslana, preden je Arc lahko spremljal prijave, zato njeno stanje tu ni prikazano.</string>
-    <string name="report_ready_follow">Arc enkrat na dan preveri, ali je bila vaša prijava prebrana ali odpravljena, in to pokaže v Moje prijave.</string>
+    <string name="report_steps_not_followed">Ta prijava je bila poslana, preden je iGuani lahko spremljal prijave, zato njeno stanje tu ni prikazano.</string>
+    <string name="report_ready_follow">iGuani enkrat na dan preveri, ali je bila vaša prijava prebrana ali odpravljena, in to pokaže v Moje prijave.</string>
     <string name="report_ready_follow_off">Če želite spremljati to prijavo, s telefonom skenirajte kodo na naslednjem zaslonu.</string>
     <string name="report_notice_title">Pri vaši prijavi je novost</string>
     <plurals name="report_notice_many_title">
@@ -3418,13 +3418,13 @@
     <string name="display_mode_measured_off">Zaslon deluje pri %1$s Hz, ne pri %2$s Hz</string>
     <string name="qms_hint_title">Vaš televizor ne ohranja hitrosti sličic filma</string>
     <string name="qms_hint_fix">Najboljša rešitev: izklopite QMS na televizorju</string>
-    <string name="qms_hint_fix_hint">V nastavitvah samega televizorja za ta vhod HDMI. Arc tega ne more spremeniti.</string>
+    <string name="qms_hint_fix_hint">V nastavitvah samega televizorja za ta vhod HDMI. iGuani tega ne more spremeniti.</string>
     <string name="qms_hint_off">Izklopi samodejno hitrost sličic</string>
     <string name="qms_hint_keep">Pusti, kot je</string>
     <string name="sub_prefer_addon_subtitles">Najprej podnapisi iz dodatkov</string>
     <string name="sub_prefer_addon_subtitles_desc">Izbere podnapise iz dodatka namesto podnapisov datoteke, ko so oboji v vašem jeziku. Podnapisi datoteke se uporabijo, ko jih noben dodatek nima.</string>
     <string name="playback_afr_seamless_switch">Sprememba osveževanja brez črnega zaslona (QMS)</string>
-    <string name="playback_afr_seamless_switch_sub">Vaš televizor lahko spremeni osveževanje brez popolne menjave načina. Filmi se začnejo brez črnega zaslona, a na nekaterih napravah slika teče manj enakomerno. Izklopljeno: Arc naredi popolno menjavo načina.</string>
+    <string name="playback_afr_seamless_switch_sub">Vaš televizor lahko spremeni osveževanje brez popolne menjave načina. Filmi se začnejo brez črnega zaslona, a na nekaterih napravah slika teče manj enakomerno. Izklopljeno: iGuani naredi popolno menjavo načina.</string>
     <string name="playback_afr_settle_delay">Zakasnitev po spremembi osveževanja</string>
     <string name="playback_afr_settle_delay_sub">Kako dolgo film čaka na televizor po spremembi frekvence. Povečajte, če se filmi prek sprejemnika ali zvočne letve začnejo črno ali brez zvoka.</string>
     <string name="playback_afr_settle_delay_auto">Samodejno</string>
@@ -3432,12 +3432,12 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Dovoli 25 in 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Predvaja video s 25 in 30 sličicami/s pri 25 in 30 Hz namesto pri 50 in 60 Hz, če jih televizor podpira.</string>
-    <string name="qms_hint_body_v2">Arc je zahteval %1$s Hz, a zaslon deluje pri %2$s Hz. %3$s</string>
-    <string name="qms_hint_body_qms_v2">Arc je zahteval %1$s Hz. Televizor je spremenil frekvenco brez popolnega preklopa (QMS) in deluje pri %2$s Hz. %3$s</string>
+    <string name="qms_hint_body_v2">iGuani je zahteval %1$s Hz, a zaslon deluje pri %2$s Hz. %3$s</string>
+    <string name="qms_hint_body_qms_v2">iGuani je zahteval %1$s Hz. Televizor je spremenil frekvenco brez popolnega preklopa (QMS) in deluje pri %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Približno vsakih %1$d s lahko opazite ponovljeno sličico.</string>
     <string name="qms_hint_effect_judder">To se vidi kot enakomerno zatikanje.</string>
-    <string name="qms_hint_mode_tip">Nekatere naprave in sprejemniki imajo nastavitev za natančne filmske frekvence (23,976 Hz), pogosto imenovane ulomljene. Arc je ne more spremeniti.</string>
-    <string name="qms_hint_off_hint_qms">Arc potem ne zahteva več frekvence filma. Televizor jo lahko še vedno spremeni sam.</string>
+    <string name="qms_hint_mode_tip">Nekatere naprave in sprejemniki imajo nastavitev za natančne filmske frekvence (23,976 Hz), pogosto imenovane ulomljene. iGuani je ne more spremeniti.</string>
+    <string name="qms_hint_off_hint_qms">iGuani potem ne zahteva več frekvence filma. Televizor jo lahko še vedno spremeni sam.</string>
     <string name="qms_hint_ok">V redu</string>
     <string name="about_update_optimize_install_title">Optimiziraj posodobitve med namestitvijo</string>
     <string name="about_update_optimize_install_subtitle">Hitrejši prvi zagon po posodobitvi, vendar se aplikacija med namestitvijo zapre za približno minuto. Izklopi za uporabo Androidovega zaslona za namestitev</string>

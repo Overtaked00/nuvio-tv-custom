@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio Arc</string>
+    <string name="app_name">iGuani</string>
     <string name="tv_channel_continue_watching">繼續觀看</string>
     <string name="type_movie">電影</string>
     <string name="type_movies">電影</string>
@@ -369,13 +369,13 @@
     <string name="appearance_settings_style">設定樣式</string>
     <string name="appearance_settings_style_subtitle">選擇設定介面的呈現方式</string>
     <string name="appearance_launcher_artwork">啟動器圖示</string>
-    <string name="appearance_launcher_artwork_subtitle">選擇 Nuvio Arc 在電視主畫面上的顯示方式</string>
+    <string name="appearance_launcher_artwork_subtitle">選擇 iGuani 在電視主畫面上的顯示方式</string>
     <string name="appearance_app_icon_and_banner">應用程式圖示與橫幅</string>
     <string name="appearance_app_icon_and_banner_subtitle">變更應用程式圖示和橫幅</string>
     <string name="appearance_app_icon_picker_title">選擇應用程式圖示與橫幅</string>
     <string name="appearance_app_icon_picker_subtitle">每種樣式都包含匹配的方形圖示和電視橫幅</string>
     <string name="appearance_app_icon_confirmation_title">變更應用程式圖示？</string>
-    <string name="appearance_app_icon_confirmation_message">切換到 %1$s 將以新圖示重新啟動 Nuvio Arc。主畫面可能需要幾秒鐘才會顯示，電視橫幅可能需要重新啟動裝置才能更新。選擇「確定」以繼續。</string>
+    <string name="appearance_app_icon_confirmation_message">切換到 %1$s 將以新圖示重新啟動 iGuani。主畫面可能需要幾秒鐘才會顯示，電視橫幅可能需要重新啟動裝置才能更新。選擇「確定」以繼續。</string>
     <string name="appearance_app_icon_change_failed">無法變更圖示和橫幅。請重試。</string>
     <string name="appearance_app_icon_original">原始</string>
     <string name="appearance_app_icon_arctic_blue">極地藍</string>
@@ -395,7 +395,7 @@
 
     <string name="about_title">關於</string>
     <string name="about_subtitle">應用程式資訊、更新和法律連結</string>
-    <string name="about_made_with_love">基於 Tapframe 和朋友們的出色成果 ❤️ · Nuvio Arc 由 ysosrs123 打造</string>
+    <string name="about_made_with_love">基於 Tapframe 和朋友們的出色成果 ❤️ · iGuani 由 ysosrs123 打造</string>
     <string name="about_version">版本 %1$s</string>
     <string name="about_update_banner_title">自動更新橫幅</string>
     <string name="about_update_banner_subtitle">有新版本時顯示橫幅</string>
@@ -416,31 +416,31 @@
     <string name="about_licenses_attributions">授權與出處</string>
     <string name="about_licenses_attributions_subtitle">資料來源、致謝與 Android 授權</string>
     <string name="licenses_attributions_title">授權與出處</string>
-    <string name="licenses_attributions_subtitle">Nuvio Arc 使用的資料提供者、服務致謝與 Android 播放授權。</string>
+    <string name="licenses_attributions_subtitle">iGuani 使用的資料提供者、服務致謝與 Android 播放授權。</string>
     <string name="licenses_attributions_section_app">應用程式授權</string>
     <string name="licenses_attributions_section_data">資料與服務</string>
     <string name="licenses_attributions_section_playback">Android 播放授權</string>
     <string name="licenses_attributions_section_ui">UI 函式庫</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">用於背景模糊效果。由 Chris Banes 建立。基於 Apache License, Version 2.0 授權。</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio Arc (Nuvio TV 的分支)</string>
+    <string name="licenses_attributions_nuvio_title">iGuani (Nuvio TV 的分支)</string>
     <string name="licenses_attributions_nuvio_body">Nuvio TV 的修改版。此版本的原始碼和授權條款可在分支的倉庫中取得。Nuvio TV 位於 github.com/NuvioMedia/NuvioTV。基於 GNU General Public License v3.0 授權。</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio Arc 使用 TMDB API 獲取電影和電視節目的中繼資料、美術圖、預告片、演員、製作細節、收藏和推薦內容。本產品使用 TMDB API，但未經 TMDB 認可或認證。</string>
+    <string name="licenses_attributions_tmdb_body">iGuani 使用 TMDB API 獲取電影和電視節目的中繼資料、美術圖、預告片、演員、製作細節、收藏和推薦內容。本產品使用 TMDB API，但未經 TMDB 認可或認證。</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio Arc 連線至 Trakt 以進行帳戶驗證、觀看歷史、進度同步、媒體庫資料、評分、清單和評論。Nuvio Arc 與 Trakt 無關聯或未經其認可。</string>
+    <string name="licenses_attributions_trakt_body">iGuani 連線至 Trakt 以進行帳戶驗證、觀看歷史、進度同步、媒體庫資料、評分、清單和評論。iGuani 與 Trakt 無關聯或未經其認可。</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>
-    <string name="licenses_attributions_simkl_body">Nuvio Arc 連線至 Simkl 以進行帳戶驗證、觀看清單、觀看歷史、播放進度和記錄。電影、電視和動畫追蹤資料由 Simkl 提供。Nuvio Arc 與 Simkl 無關聯或未經其認可。</string>
+    <string name="licenses_attributions_simkl_body">iGuani 連線至 Simkl 以進行帳戶驗證、觀看清單、觀看歷史、播放進度和記錄。電影、電視和動畫追蹤資料由 Simkl 提供。iGuani 與 Simkl 無關聯或未經其認可。</string>
     <string name="licenses_attributions_premiumize_title">Premiumize</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio Arc 連線至 Premiumize 以進行帳戶驗證、雲端媒體庫存取、快取檢查和雲端播放功能。Nuvio Arc 與 Premiumize 無關聯或未經其認可。</string>
+    <string name="licenses_attributions_premiumize_body">iGuani 連線至 Premiumize 以進行帳戶驗證、雲端媒體庫存取、快取檢查和雲端播放功能。iGuani 與 Premiumize 無關聯或未經其認可。</string>
     <string name="licenses_attributions_torbox_title">TorBox</string>
-    <string name="licenses_attributions_torbox_body">Nuvio Arc 連線至 TorBox 以進行帳戶驗證、雲端媒體庫存取、快取檢查和雲端播放功能。Nuvio Arc 與 TorBox 無關聯或未經其認可。</string>
+    <string name="licenses_attributions_torbox_body">iGuani 連線至 TorBox 以進行帳戶驗證、雲端媒體庫存取、快取檢查和雲端播放功能。iGuani 與 TorBox 無關聯或未經其認可。</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio Arc 使用 MDBList 獲取評分、觀看歷史和播放追蹤。Nuvio Arc 與 MDBList 無關聯或未經其認可。</string>
+    <string name="licenses_attributions_mdblist_body">iGuani 使用 MDBList 獲取評分、觀看歷史和播放追蹤。iGuani 與 MDBList 無關聯或未經其認可。</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio Arc 使用 IntroDB API 獲取社群提供的片頭、前情提要、片尾和工作人員名單時間戳，用於跳過控制。Nuvio Arc 與 IntroDB 無關聯或未經其認可。</string>
+    <string name="licenses_attributions_introdb_body">iGuani 使用 IntroDB API 獲取社群提供的片頭、前情提要、片尾和工作人員名單時間戳，用於跳過控制。iGuani 與 IntroDB 無關聯或未經其認可。</string>
     <string name="licenses_attributions_imdb_title">IMDb 非商業資料集</string>
-    <string name="licenses_attributions_imdb_body">Nuvio Arc 使用 IMDb 非商業資料集，包括 title.ratings.tsv.gz，以獲取 IMDb 評分和投票數。資訊由 IMDb 提供 (https://www.imdb.com)。經許可使用。IMDb 資料根據 IMDb 條款僅供個人和非商業使用。</string>
+    <string name="licenses_attributions_imdb_body">iGuani 使用 IMDb 非商業資料集，包括 title.ratings.tsv.gz，以獲取 IMDb 評分和投票數。資訊由 IMDb 提供 (https://www.imdb.com)。經許可使用。IMDb 資料根據 IMDb 條款僅供個人和非商業使用。</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">用作 Android 播放引擎。基於 Apache License, Version 2.0 授權。</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -465,7 +465,7 @@
     <string name="tracking_accounts_title">帳戶</string>
     <string name="tracking_accounts_subtitle">連接並管理追蹤服務</string>
     <string name="tracking_sources_title">來源</string>
-    <string name="tracking_sources_subtitle">選擇 Nuvio Arc 從哪裡讀取您的媒體庫和觀看進度。播放記錄會同步到所有已連接的服務。</string>
+    <string name="tracking_sources_subtitle">選擇 iGuani 從哪裡讀取您的媒體庫和觀看進度。播放記錄會同步到所有已連接的服務。</string>
     <string name="tracking_trakt_features_title">Trakt 功能</string>
     <string name="tracking_trakt_features_subtitle">Trakt 專屬的歷史記錄、評論和推薦</string>
     <string name="tracking_simkl_features_title">Simkl 功能</string>
@@ -482,8 +482,8 @@
     <string name="tracking_status_connecting">正在連線</string>
     <string name="tracking_finish_connection">完成連線批准</string>
     <string name="tracking_connecting_provider">正在啟動 %1$s 連線…</string>
-    <string name="tracking_watch_progress_dialog_subtitle">選擇 Nuvio Arc 從哪裡讀取繼續播放和繼續觀看資料。所有已連接的服務仍會保持記錄。</string>
-    <string name="tracking_library_source_dialog_subtitle">選擇 Nuvio Arc 從哪裡讀取您的媒體庫。播放記錄會同步到所有已連接的服務。</string>
+    <string name="tracking_watch_progress_dialog_subtitle">選擇 iGuani 從哪裡讀取繼續播放和繼續觀看資料。所有已連接的服務仍會保持記錄。</string>
+    <string name="tracking_library_source_dialog_subtitle">選擇 iGuani 從哪裡讀取您的媒體庫。播放記錄會同步到所有已連接的服務。</string>
     <string name="tracking_trakt_progress_required">當 Trakt 為觀看進度來源時可用</string>
     <string name="trakt_name">Trakt</string>
     <string name="simkl_name">Simkl</string>
@@ -493,7 +493,7 @@
     <string name="settings_advanced_subtitle">效能、導航、快取與診斷</string>
     <string name="experience_mode_essential">基礎模式</string>
     <string name="experience_mode_advanced">進階模式</string>
-    <string name="experience_mode_choose_title">選擇您的 Nuvio Arc 使用體驗</string>
+    <string name="experience_mode_choose_title">選擇您的 iGuani 使用體驗</string>
     <string name="experience_mode_choose_subtitle">從簡潔開始或解鎖所有自訂選項。您隨時可以切換。</string>
     <string name="experience_mode_essential_card_subtitle">專注於設定、擴充套件、播放基礎、Trakt 和帳戶設定。</string>
     <string name="experience_mode_advanced_card_subtitle">完整設定、佈局控制、目錄順序、收藏、外掛和診斷。</string>
@@ -761,8 +761,8 @@
     <string name="playback_player_ask_desc">每次都選擇播放器</string>
     <string name="playback_player_auto">自動 (最適合內容)</string>
     <string name="playback_player_auto_desc">電影與電視節目使用 ExoPlayer · 動畫使用 MPV</string>
-    <string name="playback_engine_exoplayer_desc">與目前 Nuvio Arc 功能相容性最佳。</string>
-    <string name="playback_engine_mvplayer_desc">使用帶有 Nuvio Arc OSD 控制的 libmpv。實驗性功能。</string>
+    <string name="playback_engine_exoplayer_desc">與目前 iGuani 功能相容性最佳。</string>
+    <string name="playback_engine_mvplayer_desc">使用帶有 iGuani OSD 控制的 libmpv。實驗性功能。</string>
 
     <string name="video_section">影片</string>
     <string name="audio_trailer_section">預告片</string>
@@ -1439,7 +1439,7 @@
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
     <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
     <string name="trakt_library_source_title">媒體庫來源</string>
-    <string name="trakt_library_source_subtitle">選擇 Nuvio Arc 從哪裡讀取您的媒體庫</string>
+    <string name="trakt_library_source_subtitle">選擇 iGuani 從哪裡讀取您的媒體庫</string>
     <string name="trakt_library_source_dialog_title">媒體庫來源</string>
     <string name="trakt_library_source_dialog_subtitle">選擇儲存和管理媒體庫項目的位置</string>
     <string name="trakt_library_source_trakt">Trakt</string>
@@ -1477,7 +1477,7 @@
     <string name="trakt_stat_watched_hours">觀看時數</string>
     <string name="trakt_disconnect">中斷連線</string>
     <string name="trakt_disconnect_title">中斷 Trakt 連線？</string>
-    <string name="trakt_disconnect_subtitle">這將中斷您的 Trakt 帳戶與 Nuvio Arc 的連線。</string>
+    <string name="trakt_disconnect_subtitle">這將中斷您的 Trakt 帳戶與 iGuani 的連線。</string>
     <string name="trakt_login">登入</string>
     <string name="trakt_retry">重試</string>
     <string name="trakt_back">返回</string>
@@ -1707,7 +1707,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">P2P 串流</string>
-    <string name="p2p_consent_body">此串流使用點對點 (P2P) 技術。啟用 P2P 即表示您知悉並同意：\n\n\u2022 您的 IP 位址將對網路中的其他對等節點可見\n\u2022 您對所存取的內容負全部責任\n\u2022 您確認在您的司法管轄區內擁有串流此內容的合法權利\n\u2022 Nuvio Arc 不託管、散佈或控制任何 P2P 內容\n\u2022 Nuvio Arc 對您因使用 P2P 串流而產生的任何法律後果不承擔任何責任\n\n您完全自行承擔使用此功能的風險。P2P 可隨時在設定中停用。</string>
+    <string name="p2p_consent_body">此串流使用點對點 (P2P) 技術。啟用 P2P 即表示您知悉並同意：\n\n\u2022 您的 IP 位址將對網路中的其他對等節點可見\n\u2022 您對所存取的內容負全部責任\n\u2022 您確認在您的司法管轄區內擁有串流此內容的合法權利\n\u2022 iGuani 不託管、散佈或控制任何 P2P 內容\n\u2022 iGuani 對您因使用 P2P 串流而產生的任何法律後果不承擔任何責任\n\n您完全自行承擔使用此功能的風險。P2P 可隨時在設定中停用。</string>
     <string name="p2p_consent_enable">啟用 P2P</string>
     <string name="p2p_consent_cancel">取消</string>
     <string name="settings_p2p_title">P2P 串流</string>
@@ -2263,7 +2263,7 @@
     <string name="catalog_see_all_empty_title">沒有可用的項目</string>
     <string name="catalog_see_all_empty_subtitle">請嘗試其他目錄或稍後再查看</string>
 
-    <string name="layout_selection_welcome">歡迎使用 Nuvio Arc</string>
+    <string name="layout_selection_welcome">歡迎使用 iGuani</string>
     <string name="layout_selection_subtitle">選擇您的首頁畫面佈局</string>
     <string name="layout_selection_continue">繼續</string>
 
@@ -2447,7 +2447,7 @@
     <string name="cd_preview">預覽</string>
     <string name="cd_test">測試</string>
     <string name="cd_unlink">取消連結</string>
-    <string name="cd_nuvio_logo">Nuvio Arc</string>
+    <string name="cd_nuvio_logo">iGuani</string>
     <string name="cd_trakt_logo">Trakt 標誌</string>
     <string name="cd_trakt_qr">Trakt 啟用 QR</string>
     <string name="cd_imdb">IMDb</string>
@@ -2459,7 +2459,7 @@
     <string name="cd_expand">展開 %1$s</string>
     <string name="cd_collapse">摺疊 %1$s</string>
     <string name="cd_qr_login">QR 碼登入</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">iGuani</string>
 
     <string name="debug_signin_success">登入成功</string>
     <string name="debug_generate_description">除錯產生的 %1$s 項目 #%2$d</string>
@@ -2601,7 +2601,7 @@
     <string name="collections_editor_tmdb_list_helper">範例：https://www.themoviedb.org/list/8504994 或 8504994。</string>
     <string name="collections_editor_tmdb_person_id">人物 ID</string>
     <string name="collections_editor_tmdb_person_helper">範例：https://www.themoviedb.org/person/31-tom-hanks 或 31。</string>
-    <string name="collections_editor_tmdb_title_helper">顯示為列/標籤名稱。若留空，Nuvio Arc 會從來源自動建立。</string>
+    <string name="collections_editor_tmdb_title_helper">顯示為列/標籤名稱。若留空，iGuani 會從來源自動建立。</string>
     <string name="collections_editor_tmdb_quick_genres">快速類型</string>
     <string name="collections_editor_tmdb_quick_languages">快速語言</string>
     <string name="collections_editor_tmdb_quick_countries">快速國家</string>
@@ -2783,7 +2783,7 @@
     <string name="autoplay_regex_preset_no_remux_hdr">無 REMUX/HDR</string>
 
     <!-- 播放設定區段 -->
-    <string name="playback_player_internal_desc">使用 Nuvio Arc 的內建播放器</string>
+    <string name="playback_player_internal_desc">使用 iGuani 的內建播放器</string>
 
     <!-- 播放器執行時期：torrent 覆蓋層 + 音軌 -->
     <string name="player_torrent_peer_info">%1$d 個種子 · %2$d 個對等節點</string>
@@ -2884,9 +2884,9 @@
     <string name="simkl_visit">造訪 Simkl</string>
     <string name="simkl_sync_info_action">同步如何運作</string>
     <string name="simkl_sync_info_title">Simkl 同步如何運作</string>
-    <string name="simkl_sync_info_description">Nuvio Arc 每隔 %1$d 分鐘最多自動檢查一次 Simkl。透過其他應用程式或 Simkl 網站所做的變更可能需要等這麼久才會顯示。</string>
+    <string name="simkl_sync_info_description">iGuani 每隔 %1$d 分鐘最多自動檢查一次 Simkl。透過其他應用程式或 Simkl 網站所做的變更可能需要等這麼久才會顯示。</string>
     <string name="simkl_sync_info_activity">每次重新整理都會先檢查 Simkl 是否回報任何變更，並僅下載更新內容。這遵循 Simkl 的 API 規則，減少不必要的資料使用，並有助於保持服務穩定。</string>
-    <string name="simkl_sync_info_manual">在 Nuvio Arc 中所做的變更會立即傳送到 Simkl。當您希望 Nuvio Arc 更快檢查遠端變更時，可使用「立即同步」。</string>
+    <string name="simkl_sync_info_manual">在 iGuani 中所做的變更會立即傳送到 Simkl。當您希望 iGuani 更快檢查遠端變更時，可使用「立即同步」。</string>
     <string name="simkl_sync_info_library_statuses">放入 Simkl 的「暫時擱置」或「已放棄」清單的節目會從繼續觀看中隱藏。只要它們留在任一清單中，就會保持隱藏。</string>
     <string name="simkl_sync_info_docs">閱讀 Simkl 同步指南</string>
     <string name="error_open_browser_failed">無法開啟瀏覽器</string>
@@ -3298,7 +3298,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">字幕字體</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto、Montserrat、Asap Condensed 和 Noto Sans（含 Noto Sans Arabic、Hebrew、Devanagari、Bengali 和 Tamil），由 The Roboto Project Authors、The Montserrat Project Authors、The Asap Project Authors 和 The Noto Project Authors 製作。基於 SIL Open Font License, Version 1.1 授權。</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin、Emby、Silo 和 Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc 連線至您自己的 Jellyfin、Emby、Silo 或 Plex 伺服器。其名稱和標誌歸各自擁有者所有。Nuvio Arc 與 Jellyfin、Emby 或 Silo 無關聯或未經其認可。</string>
+    <string name="licenses_attributions_media_servers_body">iGuani 連線至您自己的 Jellyfin、Emby、Silo 或 Plex 伺服器。其名稱和標誌歸各自擁有者所有。iGuani 與 Jellyfin、Emby 或 Silo 無關聯或未經其認可。</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">發行組清單。基於 MIT 授權。</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3346,7 +3346,7 @@
     <string name="playback_afr_closed">收合</string>
     <string name="audio_tunneled_sub_prefer_app">「解碼器優先順序」設為「偏好應用程式解碼器」時無法使用</string>
     <string name="audio_use_system_passthrough">系統穿透</string>
-    <string name="audio_use_system_passthrough_sub">透過 Android (系統路徑) 而非 Nuvio Arc (IEC 路徑) 將 TrueHD 和 DTS-HD 傳送至接收器。視裝置和音訊設定而定，這可能會將 DTS-HD 和 DTS:X 限制為標準 DTS，或導致其無聲。僅在無損格式出現雜音、漂移或無聲時使用此選項。</string>
+    <string name="audio_use_system_passthrough_sub">透過 Android (系統路徑) 而非 iGuani (IEC 路徑) 將 TrueHD 和 DTS-HD 傳送至接收器。視裝置和音訊設定而定，這可能會將 DTS-HD 和 DTS:X 限制為標準 DTS，或導致其無聲。僅在無損格式出現雜音、漂移或無聲時使用此選項。</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD 與 DTS:X 穿透</string>
     <string name="audio_dtshd_tv_passthrough_sub">如果聲霸只顯示一般 DTS，或播放 DTS-HD、DTS:X 影片時沒有聲音，請選擇「電視穿透」。</string>
     <string name="audio_dtshd_tv_passthrough_standard">標準</string>
@@ -3459,8 +3459,8 @@
     <string name="floppy_client_name">%2$s 上的 %1$s</string>
     <string name="floppy_tracking_description">將觀看內容傳送到您自己的 Floppy 伺服器</string>
     <string name="floppy_connected_to">已連線到 %1$s</string>
-    <string name="floppy_connected_description">此個人資料中觀看的內容會傳送到 Floppy：觀看時顯示在「Now Playing」，看完的進入歷史記錄，中途停止的保留續播位置。「標記為已觀看」也會同步。在此處取消標記電影會重設它在 Floppy 中的所有觀看記錄；取消標記某一集只會撤回其最近一次播放。在較舊的 Floppy 伺服器上，只會移除 Arc 為電影新增的播放記錄。</string>
-    <string name="floppy_qr_description">用於在 Floppy 中批准 Nuvio Arc 的 QR 碼</string>
+    <string name="floppy_connected_description">此個人資料中觀看的內容會傳送到 Floppy：觀看時顯示在「Now Playing」，看完的進入歷史記錄，中途停止的保留續播位置。「標記為已觀看」也會同步。在此處取消標記電影會重設它在 Floppy 中的所有觀看記錄；取消標記某一集只會撤回其最近一次播放。在較舊的 Floppy 伺服器上，只會移除 iGuani 為電影新增的播放記錄。</string>
+    <string name="floppy_qr_description">用於在 Floppy 中批准 iGuani 的 QR 碼</string>
     <string name="floppy_address_instruction">輸入您在瀏覽器中開啟 Floppy 時使用的位址。</string>
     <string name="floppy_token_instruction">在 Floppy 中開啟 Settings、Integrations、App tokens，為這台電視建立權杖。</string>
     <string name="floppy_address_placeholder">伺服器位址，例如 192.168.1.20:8000</string>
@@ -3492,7 +3492,7 @@
     <string name="debrid_resolve_first_description">對於未註明服務的種子，會先詢問此帳戶。註明 Torbox、Premiumize、Real-Debrid 或 AllDebrid 的結果一律使用該服務。</string>
     <string name="debrid_stream_release_groups_preferred">偏好的發行組</string>
     <string name="settings_stream_badges_in_player_title">在播放器中顯示</string>
-    <string name="settings_stream_badges_in_player_description">在播放器標題下方顯示正在播放的影片與音訊標章。使用 Arc 內建標章；如果您的標章包與純文字（如 2160p 或 Atmos）相符，則使用該標章包。</string>
+    <string name="settings_stream_badges_in_player_description">在播放器標題下方顯示正在播放的影片與音訊標章。使用 iGuani 內建標章；如果您的標章包與純文字（如 2160p 或 Atmos）相符，則使用該標章包。</string>
     <string name="settings_stream_player_badges_title">播放器標章</string>
     <string name="settings_stream_player_badges_description">選擇播放器使用的標章包。</string>
     <string name="settings_stream_player_badges_same">與串流標章相同</string>
@@ -3705,7 +3705,7 @@
     <string name="assessment_grounds_strip_on">顯示器未回報 HDR10+，動態中繼資料只會讓它出錯</string>
     <string name="assessment_grounds_strip_sdr">顯示器未回報任何 HDR，此設定對它沒有任何作用</string>
     <string name="assessment_grounds_strip_off">顯示器回報了 HDR10+ - 保留動態中繼資料</string>
-    <string name="assessment_grounds_tunneling">部分裝置開啟後會出現跳轉、快轉或音訊同步問題，Arc 無法事先判斷。保持開啟前，請先在您的裝置上試一試</string>
+    <string name="assessment_grounds_tunneling">部分裝置開啟後會出現跳轉、快轉或音訊同步問題，iGuani 無法事先判斷。保持開啟前，請先在您的裝置上試一試</string>
     <string name="assessment_dv7_native">原生 DV7 穿透</string>
     <string name="assessment_dv7_convert">透過 libdovi 轉換為 DV8.1</string>
     <string name="assessment_dv7_strip">HEVC 基礎層 (HDR10)</string>
@@ -3810,7 +3810,7 @@
     <string name="subtitle_bitmap_mpv_note">MPV 不支援調整圖像字幕大小。請使用 ExoPlayer 獨立於文字調整圖像字幕大小。</string>
     <string name="subtitle_style_image_size">圖像字幕大小</string>
     <string name="v2_accent_fixed_hint">除非選擇了隨封面調整的強調色，否則使用主題色。</string>
-    <string name="about_fork_updates_subtitle">來自 GitHub 上 Nuvio Arc 發行版本的更新。</string>
+    <string name="about_fork_updates_subtitle">來自 GitHub 上 iGuani 發行版本的更新。</string>
     <string name="playback_speculative_stream_search">播放前搜尋來源</string>
     <string name="playback_speculative_stream_search_sub">瀏覽時搜尋擴充套件，以加快來源選擇。部分擴充套件可能會在搜尋時新增或抓取內容。關閉後會等到按下播放。媒體連結和提供者解析會等到選擇播放時才進行，但在一集接近結束、跳轉縮圖準備下一集時除外。</string>
     <string name="playback_source_line_badges">詳情頁面的來源標章</string>
@@ -3894,8 +3894,8 @@
     <string name="subtitle_shadow">陰影</string>
     <string name="subtitle_shadow_sub">文字後方的陰影，也可與外框一起使用。設定了背景顏色時不顯示。</string>
     <string name="subtitle_shadow_opacity">陰影不透明度</string>
-    <string name="subtitle_shadow_size_sub">2 是 Arc 一直使用的陰影</string>
-    <string name="subtitle_font_group_arc">Arc 字型</string>
+    <string name="subtitle_shadow_size_sub">2 是 iGuani 一直使用的陰影</string>
+    <string name="subtitle_font_group_arc">iGuani 字型</string>
     <string name="subtitle_font_group_yours">您的字型</string>
     <string name="subtitle_font_hold_to_remove">按住 OK 鍵即可移除</string>
     <string name="subtitle_font_import_short">新增 .ttf 或 .otf 字型</string>
@@ -4002,7 +4002,7 @@
     <string name="party_match_same">與主持人相同的檔案</string>
     <string name="party_match_likely">很可能與主持人的檔案相同</string>
     <string name="party_match_different">與主持人的檔案不同</string>
-    <string name="party_invite_text">來 Nuvio Arc 加入我的觀影派對。開啟設定，進入觀影派對，然後輸入代碼 %1$s</string>
+    <string name="party_invite_text">來 iGuani 加入我的觀影派對。開啟設定，進入觀影派對，然後輸入代碼 %1$s</string>
     <string name="party_invite_qr">用手機相機掃描，即可用簡訊傳送邀請</string>
     <string name="party_qr_iphone">iPhone</string>
     <string name="party_qr_android">Android</string>
@@ -4011,22 +4011,22 @@
     <string name="party_join_title">用代碼加入</string>
     <string name="party_stage_headline">在不同的家一起觀看。</string>
     <string name="party_stage_lead">發起派對並播放任何內容。所有人會進入同一標題並保持同步，不需要帳戶。</string>
-    <string name="party_kind_arc">Arc 派對</string>
+    <string name="party_kind_arc">iGuani 派對</string>
     <string name="party_kind_nuvio">與 Nuvio 應用程式使用者</string>
     <string name="party_experimental">實驗性</string>
     <string name="party_nuvio_headline">在 Nuvio 應用程式上與好友一起觀看。</string>
-    <string name="party_nuvio_lead">任何 Nuvio 應用程式最多 3 人：電視、手機、電腦上的 Nuvio，LG 或 Samsung 電視，或 Arc。將使用您已登入的 Nuvio 帳戶。</string>
+    <string name="party_nuvio_lead">任何 Nuvio 應用程式最多 3 人：電視、手機、電腦上的 Nuvio，LG 或 Samsung 電視，或 iGuani。將使用您已登入的 Nuvio 帳戶。</string>
     <string name="party_nuvio_server_note">與 Nuvio 應用程式自己的派對一樣，透過 Nuvio 的伺服器運作：伺服器能看到名稱、片名以及您的觀看位置。實驗性：Nuvio 變更其派對時，此功能可能會停止運作。</string>
     <string name="party_nuvio_signin_headline">登入後即可與 Nuvio 應用程式使用者一起觀看。</string>
-    <string name="party_nuvio_signin_lead">與 Nuvio 應用程式的派對經過 Nuvio 的伺服器，需要 Nuvio 帳戶。Arc 派對不需要帳戶。</string>
+    <string name="party_nuvio_signin_lead">與 Nuvio 應用程式的派對經過 Nuvio 的伺服器，需要 Nuvio 帳戶。iGuani 派對不需要帳戶。</string>
     <string name="party_nuvio_signin">登入 Nuvio</string>
-    <string name="party_nuvio_use_arc">使用 Arc 派對</string>
-    <string name="party_nuvio_friends_hint">好友邀請適用於 Arc 派對。與 Nuvio 應用程式使用者的派對，請分享代碼或 QR 碼：可在任何 Nuvio 應用程式中開啟。</string>
+    <string name="party_nuvio_use_arc">使用 iGuani 派對</string>
+    <string name="party_nuvio_friends_hint">好友邀請適用於 iGuani 派對。與 Nuvio 應用程式使用者的派對，請分享代碼或 QR 碼：可在任何 Nuvio 應用程式中開啟。</string>
     <string name="party_nuvio_seats">%1$d/%2$d 個座位</string>
     <string name="party_nuvio_qr_label">Nuvio 應用程式</string>
     <string name="party_nuvio_qr_caption">用手機掃描：在 Nuvio 應用程式中開啟派對。或在任何 Nuvio 應用程式的觀影派對中輸入代碼。</string>
     <string name="party_nuvio_waiting_title">播放內容即可開啟派對。開始後會顯示代碼。</string>
-    <string name="party_nuvio_room_note">經由 Nuvio 的伺服器。好友邀請適用於 Arc 派對。</string>
+    <string name="party_nuvio_room_note">經由 Nuvio 的伺服器。好友邀請適用於 iGuani 派對。</string>
     <string name="party_nuvio_error_not_found">沒有使用該代碼的派對。</string>
     <string name="party_nuvio_error_full">該派對已滿。</string>
     <string name="party_nuvio_error_removed">主持人已將您移出派對。</string>
@@ -4139,8 +4139,8 @@
     <string name="format_check_failed">失敗</string>
     <string name="format_check_not_tested">未檢測</string>
     <string name="format_check_why_not_tested">檢測在這個片段之前就停止了。</string>
-    <string name="format_check_why_failed">Arc 嘗試了兩次，這個片段都無法播放。</string>
-    <string name="format_check_why_mpv">主播放器無法播放，所以 Arc 自動改用 MPV。解析度很高時，軟體解碼可能吃力。</string>
+    <string name="format_check_why_failed">iGuani 嘗試了兩次，這個片段都無法播放。</string>
+    <string name="format_check_why_mpv">主播放器無法播放，所以 iGuani 自動改用 MPV。解析度很高時，軟體解碼可能吃力。</string>
     <string name="format_check_why_slow">幾秒內掉了 %1$d 格畫面，可能會卡頓。</string>
     <string name="format_check_why_showed">你回報的是：%1$s。</string>
     <string name="format_check_why_confirmed">已播放，你在電視或擴大機上也看到了。</string>
@@ -4158,7 +4158,7 @@
     <string name="format_check_choice_hide">在這台盒子上隱藏</string>
     <string name="format_check_choice_decode">由應用程式解碼</string>
     <string name="format_check_choice_leave">維持不變</string>
-    <string name="format_check_suggest_note">硬體解碼保持開啟。只有這台盒子的硬體無法處理的格式，Arc 才會改用軟體，所以其他檔案不受影響。</string>
+    <string name="format_check_suggest_note">硬體解碼保持開啟。只有這台盒子的硬體無法處理的格式，iGuani 才會改用軟體，所以其他檔案不受影響。</string>
     <string name="format_check_apply">套用</string>
     <string name="format_check_undo">復原先前的變更</string>
     <string name="format_check_not_now">稍後再說</string>
@@ -4220,11 +4220,11 @@
     <string name="format_check_note_dv5">你的設定會把 Profile 5 轉換為 8.1。</string>
     <string name="format_check_note_hdr10_plus">你的設定會移除 HDR10+ 資料。</string>
     <string name="playback_release_decoder_on_background">在背景釋放解碼器</string>
-    <string name="playback_release_decoder_on_background_sub">Nuvio Arc 轉入背景時釋放視訊解碼器。如果返回應用程式後播放因解碼器錯誤而失敗，請開啟。返回時播放器會重新載入，螢幕保護程式之後也一樣</string>
+    <string name="playback_release_decoder_on_background_sub">iGuani 轉入背景時釋放視訊解碼器。如果返回應用程式後播放因解碼器錯誤而失敗，請開啟。返回時播放器會重新載入，螢幕保護程式之後也一樣</string>
     <string name="autosync_toast_no_fit">同步失敗：這些字幕與此影片版本不符。</string>
     <string name="layout_hero_description_auto_scroll">自動捲動簡介</string>
     <string name="layout_hero_description_auto_scroll_sub">在首頁緩慢捲動較長的簡介，而不是將其截斷。</string>
-    <string name="player_dts_hd_decoding_notice">無損 DTS-HD 輸出已停止運作，因此 Nuvio Arc 正在自行解碼此內容的音訊。</string>
+    <string name="player_dts_hd_decoding_notice">無損 DTS-HD 輸出已停止運作，因此 iGuani 正在自行解碼此內容的音訊。</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">中繼資料</string>
     <string name="addon_health_ok">正常</string>
@@ -4232,10 +4232,10 @@
     <string name="addon_health_down">無法使用</string>
     <string name="addon_health_setup">需設定</string>
     <string name="plugin_trust_title">僅新增您信任的倉庫</string>
-    <string name="plugin_trust_message">倉庫中的外掛在 Arc 內執行。部分外掛擁有與應用程式本身相同的權限，可能讀取您的 debrid、Trakt 等帳戶金鑰。</string>
+    <string name="plugin_trust_message">倉庫中的外掛在 iGuani 內執行。部分外掛擁有與應用程式本身相同的權限，可能讀取您的 debrid、Trakt 等帳戶金鑰。</string>
     <string name="plugin_trust_confirm">新增倉庫</string>
     <string name="plugin_synced_title">從您的帳戶新增</string>
-    <string name="plugin_synced_message">其中的外掛在 Arc 內執行，部分可能讀取您的帳戶金鑰。請移除任何您不認得的倉庫。</string>
+    <string name="plugin_synced_message">其中的外掛在 iGuani 內執行，部分可能讀取您的帳戶金鑰。請移除任何您不認得的倉庫。</string>
     <string name="plugin_synced_off">其中的提供者會保持關閉，直到您選擇為止。</string>
     <string name="plugin_synced_ok">知道了</string>
     <string name="plugin_search_timeout_title">外掛搜尋時限</string>
@@ -4291,10 +4291,10 @@
     <string name="report_next">下一步</string>
     <string name="report_ready_title">準備傳送</string>
     <string name="report_ready_hint">資料離開您的裝置前，連結、金鑰和擴充套件位址都會被移除。</string>
-    <string name="report_item_box">您的裝置和 Arc 版本</string>
+    <string name="report_item_box">您的裝置和 iGuani 版本</string>
     <string name="report_item_playback">播放器設定和播放詳細資料</string>
     <string name="report_item_playback_hint">解碼器、音訊路徑、畫面模式、速度、緩衝</string>
-    <string name="report_item_log">Arc 記錄檔</string>
+    <string name="report_item_log">iGuani 記錄檔</string>
     <string name="report_item_log_hint">最近的播放器事件，已用同樣方式清理</string>
     <string name="report_item_title">標題和檔案名稱</string>
     <string name="report_item_note">新增備註</string>
@@ -4305,16 +4305,16 @@
     <string name="report_failed_limit">此裝置今天的報告次數已達上限。請明天再試。</string>
     <string name="report_sent_title">報告已傳送</string>
     <string name="report_sent_qr_description">您的報告 QR 碼</string>
-    <string name="report_sent_phone">用手機掃描即可新增照片或追蹤您的報告。Arc 是業餘專案，並非每份報告都會獲得回覆。</string>
-    <string name="report_sent_no_phone">感謝您的報告。Arc 是業餘專案，並非每份報告都會獲得回覆。</string>
+    <string name="report_sent_phone">用手機掃描即可新增照片或追蹤您的報告。iGuani 是業餘專案，並非每份報告都會獲得回覆。</string>
+    <string name="report_sent_no_phone">感謝您的報告。iGuani 是業餘專案，並非每份報告都會獲得回覆。</string>
     <string name="report_sent_back">返回觀看</string>
     <plurals name="report_panel_what_hint_kept">
-        <item quantity="other">選擇所有符合的情況。Arc 已保留最近 %1$d 分鐘。</item>
+        <item quantity="other">選擇所有符合的情況。iGuani 已保留最近 %1$d 分鐘。</item>
     </plurals>
     <plurals name="report_item_playback_kept">
         <item quantity="other">播放器設定和最近 %1$d 分鐘</item>
     </plurals>
-    <string name="report_settings_subtitle">說明哪裡出了問題，或您希望 Arc 做什麼</string>
+    <string name="report_settings_subtitle">說明哪裡出了問題，或您希望 iGuani 做什麼</string>
     <string name="report_group_choose">您想報告什麼？</string>
     <string name="report_group_options">選項</string>
     <string name="report_row_playback">播放問題</string>
@@ -4322,31 +4322,31 @@
     <string name="report_row_bug">有功能無法使用</string>
     <string name="report_row_bug_hint">某個畫面、按鈕、登入、同步、擴充套件或搜尋</string>
     <string name="report_row_idea">想法或建議</string>
-    <string name="report_row_idea_hint">您希望 Arc 能做的事</string>
-    <string name="report_row_crash">Arc 關閉了或當機了</string>
-    <string name="report_row_crash_hint">Arc 自己結束了，或停止回應</string>
+    <string name="report_row_idea_hint">您希望 iGuani 能做的事</string>
+    <string name="report_row_crash">iGuani 關閉了或當機了</string>
+    <string name="report_row_crash_hint">iGuani 自己結束了，或停止回應</string>
     <string name="report_recorder_title">保留最近 5 分鐘</string>
     <string name="report_recorder_hint">在記憶體中記住播放資料，讓報告能顯示發生了什麼事。在您按下「傳送」之前，不會儲存或傳送任何內容。</string>
     <string name="report_playback_dialog_message">播放影片，然後在播放器控制項中按「報告」。</string>
-    <string name="report_exit_title">上次 Arc 意外關閉了</string>
-    <string name="report_exit_low_memory">Android 關閉了 Arc，因為裝置記憶體不足。</string>
-    <string name="report_exit_crash">Android 關閉了 Arc，因為應用程式發生錯誤。</string>
-    <string name="report_exit_native">Android 關閉了 Arc，因為應用程式的底層程式碼發生錯誤。</string>
-    <string name="report_exit_not_responding">Android 關閉了 Arc，因為它停止回應。</string>
+    <string name="report_exit_title">上次 iGuani 意外關閉了</string>
+    <string name="report_exit_low_memory">Android 關閉了 iGuani，因為裝置記憶體不足。</string>
+    <string name="report_exit_crash">Android 關閉了 iGuani，因為應用程式發生錯誤。</string>
+    <string name="report_exit_native">Android 關閉了 iGuani，因為應用程式的底層程式碼發生錯誤。</string>
+    <string name="report_exit_not_responding">Android 關閉了 iGuani，因為它停止回應。</string>
     <string name="report_exit_follow">報告有助於找出原因。傳送任何內容之前，您都會先看到其中包含什麼。</string>
     <string name="report_exit_send">傳送報告</string>
     <string name="report_exit_not_now">暫時不要</string>
     <string name="report_exit_dont_ask">不再詢問</string>
     <string name="report_exit_item">Android 回報的內容</string>
-    <string name="report_exit_item_hint">Arc 為什麼關閉，以及何時關閉</string>
+    <string name="report_exit_item_hint">iGuani 為什麼關閉，以及何時關閉</string>
     <string name="report_exit_trace">系統追蹤</string>
-    <string name="report_exit_trace_hint">Arc 停止的位置，已用同樣方式清理</string>
+    <string name="report_exit_trace_hint">iGuani 停止的位置，已用同樣方式清理</string>
     <string name="report_exit_none">沒有發現最近的意外關閉。</string>
-    <string name="report_exit_cannot_tell">此裝置上的 Android 不會告訴 Arc 它為什麼關閉。</string>
+    <string name="report_exit_cannot_tell">此裝置上的 Android 不會告訴 iGuani 它為什麼關閉。</string>
     <string name="report_exit_prompt_title">意外關閉後詢問</string>
-    <string name="report_exit_prompt_hint">當 Android 意外關閉 Arc 時，在下次啟動 Arc 時提供報告。</string>
+    <string name="report_exit_prompt_hint">當 Android 意外關閉 iGuani 時，在下次啟動 iGuani 時提供報告。</string>
     <string name="report_saved_title">報告已儲存</string>
-    <string name="report_saved">已儲存，重新連線後 Arc 會傳送</string>
+    <string name="report_saved">已儲存，重新連線後 iGuani 會傳送</string>
     <string name="report_where_title">問題出在哪裡？</string>
     <string name="report_where_home">首頁和內容列</string>
     <string name="report_where_search">搜尋</string>
@@ -4358,7 +4358,7 @@
     <string name="report_where_party">觀影派對</string>
     <string name="report_where_other">其他地方</string>
     <string name="report_item_note_bug_hint">請說明出了什麼問題。幾個字就很有幫助。</string>
-    <string name="report_item_note_idea_hint">請說明您希望 Arc 做什麼。</string>
+    <string name="report_item_note_idea_hint">請說明您希望 iGuani 做什麼。</string>
     <string name="report_sent_list_title">我的報告</string>
     <string name="report_sent_list_empty">您傳送的報告會列在這裡。</string>
     <string name="report_sent_list_latest">%1$s, %2$s</string>
@@ -4369,24 +4369,24 @@
         <item quantity="other">%1$d 則新動態</item>
     </plurals>
     <string name="report_my_reports_latest">%1$s：%2$s</string>
-    <string name="report_my_reports_hint">每天檢查一次。Arc 是業餘專案，並非每份報告都會獲得回覆。</string>
+    <string name="report_my_reports_hint">每天檢查一次。iGuani 是業餘專案，並非每份報告都會獲得回覆。</string>
     <string name="report_my_reports_hint_off">檢查已關閉。開啟「檢查我的報告」即可查看報告的處理情況。</string>
     <string name="report_follow_title">檢查我的報告</string>
-    <string name="report_follow_hint">Arc 每天檢查一次您的報告是否已被閱讀或修正。只會傳送報告代碼。</string>
+    <string name="report_follow_hint">iGuani 每天檢查一次您的報告是否已被閱讀或修正。只會傳送報告代碼。</string>
     <string name="report_status_sent">已傳送</string>
     <string name="report_status_read">已讀</string>
     <string name="report_status_cause_found">已找到原因</string>
     <string name="report_status_fixed">已修正</string>
     <string name="report_status_fixed_in">已在 %1$s 中修正</string>
-    <string name="report_status_outside">非 Arc 造成</string>
+    <string name="report_status_outside">非 iGuani 造成</string>
     <string name="report_status_closed">已關閉</string>
     <string name="report_status_gone">90 天後已刪除</string>
     <string name="report_steps_sent_on">%1$s，傳送於 %2$s</string>
     <string name="report_steps_update">您目前的版本是 %1$s。修正將隨更新提供。</string>
-    <string name="report_steps_outside">原因不在 Arc：可能是來源、擴充套件、Debrid 或媒體伺服器，或裝置本身。最好的下一步是換一個來源，或查看擴充套件或服務本身的說明。</string>
+    <string name="report_steps_outside">原因不在 iGuani：可能是來源、擴充套件、Debrid 或媒體伺服器，或裝置本身。最好的下一步是換一個來源，或查看擴充套件或服務本身的說明。</string>
     <string name="report_steps_gone">報告在送達 90 天後刪除，因此這份報告已無法檢查。</string>
-    <string name="report_steps_not_followed">這份報告是在 Arc 能追蹤報告之前傳送的，因此這裡不顯示其狀態。</string>
-    <string name="report_ready_follow">Arc 每天檢查一次您的報告是否已被閱讀或修正，並在「我的報告」中顯示。</string>
+    <string name="report_steps_not_followed">這份報告是在 iGuani 能追蹤報告之前傳送的，因此這裡不顯示其狀態。</string>
+    <string name="report_ready_follow">iGuani 每天檢查一次您的報告是否已被閱讀或修正，並在「我的報告」中顯示。</string>
     <string name="report_ready_follow_off">若要追蹤這份報告，請用手機掃描下一個畫面上的代碼。</string>
     <string name="report_notice_title">您的報告有新進展</string>
     <plurals name="report_notice_many_title">
@@ -4415,13 +4415,13 @@
     <string name="display_mode_measured_off">螢幕以 %1$s Hz 運作，而非 %2$s Hz</string>
     <string name="qms_hint_title">您的電視未維持影片的幀率</string>
     <string name="qms_hint_fix">最佳解決方法：在電視上關閉 QMS</string>
-    <string name="qms_hint_fix_hint">在電視本身針對此 HDMI 輸入的設定中。Arc 無法變更。</string>
+    <string name="qms_hint_fix_hint">在電視本身針對此 HDMI 輸入的設定中。iGuani 無法變更。</string>
     <string name="qms_hint_off">關閉幀率匹配</string>
     <string name="qms_hint_keep">維持現狀</string>
     <string name="sub_prefer_addon_subtitles">優先使用擴充套件字幕</string>
     <string name="sub_prefer_addon_subtitles_desc">兩者都是你的語言時，優先選擇擴充套件提供的字幕，而非檔案內建的字幕。沒有擴充套件提供字幕時，使用檔案內建的字幕。</string>
     <string name="playback_afr_seamless_switch">切換更新率時不出現黑畫面 (QMS)</string>
-    <string name="playback_afr_seamless_switch_sub">您的電視可以在不完整切換模式的情況下變更更新率。影片開始時不會出現黑畫面，但在某些裝置上畫面會不夠流暢均勻。關閉：Arc 會完整切換模式。</string>
+    <string name="playback_afr_seamless_switch_sub">您的電視可以在不完整切換模式的情況下變更更新率。影片開始時不會出現黑畫面，但在某些裝置上畫面會不夠流暢均勻。關閉：iGuani 會完整切換模式。</string>
     <string name="playback_afr_settle_delay">更新率切換後的延遲</string>
     <string name="playback_afr_settle_delay_sub">切換更新率後影片等待電視的時間。如果透過擴大機或聲霸播放時影片開頭黑畫面或無聲，請調高。</string>
     <string name="playback_afr_settle_delay_auto">自動</string>
@@ -4429,12 +4429,12 @@
     <string name="playback_afr_settle_delay_seconds">%1$d 秒</string>
     <string name="playback_afr_allow_low_rates">允許 25 和 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">若電視支援，以 25 和 30 Hz（而非 50 和 60 Hz）播放 25 和 30 fps 的影片。</string>
-    <string name="qms_hint_body_v2">Arc 要求了 %1$s Hz，但您的螢幕正以 %2$s Hz 運作。%3$s</string>
-    <string name="qms_hint_body_qms_v2">Arc 要求了 %1$s Hz。您的電視在沒有完整切換的情況下改變了更新率 (QMS)，現在以 %2$s Hz 運作。%3$s</string>
+    <string name="qms_hint_body_v2">iGuani 要求了 %1$s Hz，但您的螢幕正以 %2$s Hz 運作。%3$s</string>
+    <string name="qms_hint_body_qms_v2">iGuani 要求了 %1$s Hz。您的電視在沒有完整切換的情況下改變了更新率 (QMS)，現在以 %2$s Hz 運作。%3$s</string>
     <string name="qms_hint_effect_repeat">您可能會大約每 %1$d 秒看到一格畫面重複。</string>
     <string name="qms_hint_effect_judder">這會呈現為持續的頓挫。</string>
-    <string name="qms_hint_mode_tip">有些機上盒和擴大機有精確電影幀率 (23.976 Hz) 的設定，通常稱為分數幀率。Arc 無法變更它。</string>
-    <string name="qms_hint_off_hint_qms">之後 Arc 不再要求與影片相符的更新率。您的電視仍可能自行變更更新率。</string>
+    <string name="qms_hint_mode_tip">有些機上盒和擴大機有精確電影幀率 (23.976 Hz) 的設定，通常稱為分數幀率。iGuani 無法變更它。</string>
+    <string name="qms_hint_off_hint_qms">之後 iGuani 不再要求與影片相符的更新率。您的電視仍可能自行變更更新率。</string>
     <string name="qms_hint_ok">確定</string>
     <string name="about_update_optimize_install_title">安裝時最佳化更新</string>
     <string name="about_update_optimize_install_subtitle">更新後首次啟動更快，但安裝期間應用程式會關閉約一分鐘。關閉此項可改用 Android 安裝程式畫面</string>

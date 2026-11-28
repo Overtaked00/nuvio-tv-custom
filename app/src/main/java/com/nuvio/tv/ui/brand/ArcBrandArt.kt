@@ -26,14 +26,14 @@ import kotlin.math.roundToInt
 /** The horizontal lockup, decoded at the size a slot needs and coloured for the active palette. */
 object ArcBrandArt {
     @DrawableRes val LockupResource = R.drawable.app_logo_wordmark
-    const val LockupWidth = 1209
-    const val LockupHeight = 314
+    // iGuani: the iGuani TV lockup (1085 x 344); the gecko tile is its left 322 px.
+    const val LockupWidth = 1085
+    const val LockupHeight = 344
     /** The symbol on its own is the left part of the lockup. */
-    const val MarkWidth = 318
+    const val MarkWidth = 322
     const val LockupAspect = LockupWidth.toFloat() / LockupHeight
     const val MarkAspect = MarkWidth.toFloat() / LockupHeight
 
-    private const val GlassSmallHeight = 112
 
     private val cache = object : LruCache<String, ImageBitmap>(12 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
@@ -53,12 +53,9 @@ object ArcBrandArt {
     fun load(context: Context, palette: ArcPalette, bucket: Int): ImageBitmap {
         cached(palette, bucket)?.let { return it }
         // Glass is a material, not a colour: it has its own art, with bolder edges for small slots.
-        val glass = palette == ArcPalette.Glass
-        val resource = when {
-            !glass -> LockupResource
-            bucket <= GlassSmallHeight -> R.drawable.app_logo_wordmark_glass_small
-            else -> R.drawable.app_logo_wordmark_glass
-        }
+        // iGuani: the logo keeps its own colours in every palette (no recolouring, no glass art).
+        val glass = true
+        val resource = LockupResource
         val source = BitmapFactory.decodeResource(context.resources, resource,
             BitmapFactory.Options().apply { inScaled = false; inPreferredConfig = Bitmap.Config.ARGB_8888 })
         val srcPixels = IntArray(source.width * source.height)

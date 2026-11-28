@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio Arc</string>
+    <string name="app_name">iGuani</string>
     <string name="tv_channel_continue_watching">Lanjutkan Menonton</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Film</string>
@@ -350,7 +350,7 @@
     <!-- AboutScreen -->
     <string name="about_title">Tentang</string>
     <string name="about_subtitle">Informasi aplikasi, pembaruan, dan tautan hukum</string>
-    <string name="about_made_with_love">Dibangun di atas karya hebat Tapframe dan teman-teman ❤️ · Nuvio Arc oleh ysosrs123</string>
+    <string name="about_made_with_love">Dibangun di atas karya hebat Tapframe dan teman-teman ❤️ · iGuani oleh ysosrs123</string>
     <string name="about_version">Versi %1$s</string>
     <string name="about_check_updates">Periksa pembaruan</string>
     <string name="about_check_updates_subtitle">Unduh rilis terbaru</string>
@@ -361,22 +361,22 @@
     <string name="about_licenses_attributions">Lisensi &amp; Atribusi</string>
     <string name="about_licenses_attributions_subtitle">Sumber data, pengakuan, dan lisensi Android</string>
     <string name="licenses_attributions_title">Lisensi &amp; Atribusi</string>
-    <string name="licenses_attributions_subtitle">Penyedia data, kredit layanan, dan lisensi pemutaran Android yang digunakan oleh Nuvio Arc.</string>
+    <string name="licenses_attributions_subtitle">Penyedia data, kredit layanan, dan lisensi pemutaran Android yang digunakan oleh iGuani.</string>
     <string name="licenses_attributions_section_app">LISENSI APLIKASI</string>
     <string name="licenses_attributions_section_data">DATA &amp; LAYANAN</string>
     <string name="licenses_attributions_section_playback">LISENSI PEMUTARAN ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio Arc (fork dari Nuvio TV)</string>
+    <string name="licenses_attributions_nuvio_title">iGuani (fork dari Nuvio TV)</string>
     <string name="licenses_attributions_nuvio_body">Versi modifikasi dari Nuvio TV. Kode sumber dan ketentuan lisensi untuk build ini tersedia di repositori fork. Nuvio TV ada di github.com/NuvioMedia/NuvioTV. Dilisensikan di bawah GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio Arc menggunakan API TMDB untuk metadata film dan TV, poster dan latar belakang, trailer, pemeran, detail produksi, koleksi, dan rekomendasi. Produk ini menggunakan API TMDB namun tidak didukung atau disertifikasi oleh TMDB.</string>
+    <string name="licenses_attributions_tmdb_body">iGuani menggunakan API TMDB untuk metadata film dan TV, poster dan latar belakang, trailer, pemeran, detail produksi, koleksi, dan rekomendasi. Produk ini menggunakan API TMDB namun tidak didukung atau disertifikasi oleh TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio Arc terhubung ke Trakt untuk autentikasi akun, riwayat tonton, sinkronisasi progres, data pustaka, rating, daftar, dan komentar. Nuvio Arc tidak berafiliasi dengan atau didukung oleh Trakt.</string>
+    <string name="licenses_attributions_trakt_body">iGuani terhubung ke Trakt untuk autentikasi akun, riwayat tonton, sinkronisasi progres, data pustaka, rating, daftar, dan komentar. iGuani tidak berafiliasi dengan atau didukung oleh Trakt.</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio Arc menggunakan MDBList untuk rating dan data penyedia skor eksternal. Nuvio Arc tidak berafiliasi dengan atau didukung oleh MDBList.</string>
+    <string name="licenses_attributions_mdblist_body">iGuani menggunakan MDBList untuk rating dan data penyedia skor eksternal. iGuani tidak berafiliasi dengan atau didukung oleh MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio Arc menggunakan API IntroDB untuk cap waktu intro, rekap, kredit, dan pratinjau dari komunitas yang digunakan oleh kontrol lewati. Nuvio Arc tidak berafiliasi dengan atau didukung oleh IntroDB.</string>
+    <string name="licenses_attributions_introdb_body">iGuani menggunakan API IntroDB untuk cap waktu intro, rekap, kredit, dan pratinjau dari komunitas yang digunakan oleh kontrol lewati. iGuani tidak berafiliasi dengan atau didukung oleh IntroDB.</string>
     <string name="licenses_attributions_imdb_title">Dataset Non-Komersial IMDb</string>
-    <string name="licenses_attributions_imdb_body">Nuvio Arc menggunakan Dataset Non-Komersial IMDb, termasuk title.ratings.tsv.gz, untuk rating dan jumlah suara IMDb. Informasi atas izin IMDb (https://www.imdb.com). Digunakan dengan izin. Data IMDb untuk penggunaan pribadi dan non-komersial sesuai ketentuan IMDb.</string>
+    <string name="licenses_attributions_imdb_body">iGuani menggunakan Dataset Non-Komersial IMDb, termasuk title.ratings.tsv.gz, untuk rating dan jumlah suara IMDb. Informasi atas izin IMDb (https://www.imdb.com). Digunakan dengan izin. Data IMDb untuk penggunaan pribadi dan non-komersial sesuai ketentuan IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Digunakan sebagai mesin pemutaran Android. Dilisensikan di bawah Apache License, Versi 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -398,7 +398,7 @@
     <string name="settings_advanced_subtitle">Performa, navigasi, cache, dan diagnostik</string>
     <string name="experience_mode_essential">Esensial</string>
     <string name="experience_mode_advanced">Lanjutan</string>
-    <string name="experience_mode_choose_title">Pilih pengalaman Nuvio Arc Anda</string>
+    <string name="experience_mode_choose_title">Pilih pengalaman iGuani Anda</string>
     <string name="experience_mode_choose_subtitle">Mulai sederhana atau buka semua kustomisasi. Anda bisa beralih kapan saja.</string>
     <string name="experience_mode_essential_card_subtitle">Pengaturan terfokus, add-on, dasar pemutaran, Trakt, dan pengaturan akun.</string>
     <string name="experience_mode_advanced_card_subtitle">Pengaturan lengkap, kontrol tata letak, urutan katalog, koleksi, plug-in, dan diagnostik.</string>
@@ -598,8 +598,8 @@
     <string name="playback_player_ask_desc">Pilih pemutar setiap kali</string>
     <string name="playback_player_auto">Otomatis (Terbaik untuk Konten)</string>
     <string name="playback_player_auto_desc">ExoPlayer untuk Film &amp; Serial TV · MPV untuk Anime</string>
-    <string name="playback_engine_exoplayer_desc">Kompatibilitas terbaik dengan fitur Nuvio Arc saat ini.</string>
-    <string name="playback_engine_mvplayer_desc">Menggunakan libmpv dengan kontrol OSD Nuvio Arc. Eksperimental.</string>
+    <string name="playback_engine_exoplayer_desc">Kompatibilitas terbaik dengan fitur iGuani saat ini.</string>
+    <string name="playback_engine_mvplayer_desc">Menggunakan libmpv dengan kontrol OSD iGuani. Eksperimental.</string>
 
     <!-- PlaybackAudioSettings -->
     <string name="audio_trailer_section">Trailer</string>
@@ -1108,7 +1108,7 @@
     <string name="trakt_stat_watched_hours">Jam Ditonton</string>
     <string name="trakt_disconnect">Putuskan</string>
     <string name="trakt_disconnect_title">Putuskan Trakt?</string>
-    <string name="trakt_disconnect_subtitle">Ini akan memutuskan akun Trakt Anda dari Nuvio Arc.</string>
+    <string name="trakt_disconnect_subtitle">Ini akan memutuskan akun Trakt Anda dari iGuani.</string>
     <string name="trakt_login">Masuk</string>
     <string name="trakt_retry">Coba Lagi</string>
     <string name="trakt_back">Kembali</string>
@@ -1293,7 +1293,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">Streaming P2P</string>
-    <string name="p2p_consent_body">Stream ini menggunakan teknologi peer-to-peer (P2P). Dengan mengaktifkan P2P, Anda mengakui dan menyetujui bahwa:\n\n\u2022 Alamat IP Anda akan terlihat oleh peer lain di jaringan\n\u2022 Anda sepenuhnya bertanggung jawab atas konten yang Anda akses\n\u2022 Anda mengonfirmasi bahwa Anda memiliki hak hukum untuk streaming konten ini di yurisdiksi Anda\n\u2022 Nuvio Arc tidak menyelenggarakan, mendistribusikan, atau mengontrol konten P2P apa pun\n\u2022 Nuvio Arc tidak bertanggung jawab atas konsekuensi hukum apa pun yang timbul dari penggunaan streaming P2P Anda\n\nAnda menggunakan fitur ini sepenuhnya atas risiko Anda sendiri. P2P dapat dinonaktifkan kapan saja di Pengaturan.</string>
+    <string name="p2p_consent_body">Stream ini menggunakan teknologi peer-to-peer (P2P). Dengan mengaktifkan P2P, Anda mengakui dan menyetujui bahwa:\n\n\u2022 Alamat IP Anda akan terlihat oleh peer lain di jaringan\n\u2022 Anda sepenuhnya bertanggung jawab atas konten yang Anda akses\n\u2022 Anda mengonfirmasi bahwa Anda memiliki hak hukum untuk streaming konten ini di yurisdiksi Anda\n\u2022 iGuani tidak menyelenggarakan, mendistribusikan, atau mengontrol konten P2P apa pun\n\u2022 iGuani tidak bertanggung jawab atas konsekuensi hukum apa pun yang timbul dari penggunaan streaming P2P Anda\n\nAnda menggunakan fitur ini sepenuhnya atas risiko Anda sendiri. P2P dapat dinonaktifkan kapan saja di Pengaturan.</string>
     <string name="p2p_consent_enable">Aktifkan P2P</string>
     <string name="p2p_consent_cancel">Batal</string>
     <string name="settings_p2p_title">Streaming P2P</string>
@@ -1721,7 +1721,7 @@
     <string name="catalog_see_all_empty_subtitle">Coba katalog lain atau periksa kembali nanti</string>
 
     <!-- LayoutSelectionScreen -->
-    <string name="layout_selection_welcome">Selamat datang di Nuvio Arc</string>
+    <string name="layout_selection_welcome">Selamat datang di iGuani</string>
     <string name="layout_selection_subtitle">Pilih tata letak layar beranda Anda</string>
     <string name="layout_selection_continue">Lanjutkan</string>
 
@@ -1936,7 +1936,7 @@
     <string name="cd_preview">Pratinjau</string>
     <string name="cd_test">Tes</string>
     <string name="cd_unlink">Putuskan Tautan</string>
-    <string name="cd_nuvio_logo">Nuvio Arc</string>
+    <string name="cd_nuvio_logo">iGuani</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">QR aktivasi Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1947,7 +1947,7 @@
     <string name="cd_expand">Luaskan %1$s</string>
     <string name="cd_collapse">Ciutkan %1$s</string>
     <string name="cd_qr_login">Kode login QR</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">iGuani</string>
 
     <!-- Debug -->
     <string name="debug_signin_success">Berhasil masuk</string>
@@ -2090,7 +2090,7 @@
     <string name="collections_editor_tmdb_list_helper">Contoh: https://www.themoviedb.org/list/8504994 atau 8504994.</string>
     <string name="collections_editor_tmdb_person_id">ID Orang</string>
     <string name="collections_editor_tmdb_person_helper">Contoh: https://www.themoviedb.org/person/31-tom-hanks atau 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Ditampilkan sebagai nama baris/tab. Jika kosong, Nuvio Arc akan membuatnya dari sumber.</string>
+    <string name="collections_editor_tmdb_title_helper">Ditampilkan sebagai nama baris/tab. Jika kosong, iGuani akan membuatnya dari sumber.</string>
     <string name="collections_editor_tmdb_quick_genres">Pintasan Genre</string>
     <string name="collections_editor_tmdb_quick_languages">Pintasan Bahasa</string>
     <string name="collections_editor_tmdb_quick_countries">Pintasan Negara</string>
@@ -2263,7 +2263,7 @@
     <string name="autoplay_regex_preset_no_remux_hdr">Tanpa REMUX/HDR</string>
 
     <!-- Playback settings sections -->
-    <string name="playback_player_internal_desc">Gunakan pemutar bawaan Nuvio Arc</string>
+    <string name="playback_player_internal_desc">Gunakan pemutar bawaan iGuani</string>
 
     <!-- Player runtime: torrent overlay + tracks -->
     <string name="player_torrent_peer_info">%1$d seed · %2$d peer</string>
@@ -2527,7 +2527,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Font subtitle</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed, dan Noto Sans (dengan Noto Sans Arabic, Hebrew, Devanagari, Bengali, dan Tamil) oleh The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors, dan The Noto Project Authors. Berlisensi SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo, dan Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc terhubung ke server Jellyfin, Emby, Silo, atau Plex milik Anda sendiri. Nama dan logonya adalah milik pemiliknya masing-masing. Nuvio Arc tidak berafiliasi dengan atau didukung oleh Jellyfin, Emby, atau Silo.</string>
+    <string name="licenses_attributions_media_servers_body">iGuani terhubung ke server Jellyfin, Emby, Silo, atau Plex milik Anda sendiri. Nama dan logonya adalah milik pemiliknya masing-masing. iGuani tidak berafiliasi dengan atau didukung oleh Jellyfin, Emby, atau Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Daftar grup rilis. Lisensi MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -2575,7 +2575,7 @@
     <string name="playback_afr_closed">Tertutup</string>
     <string name="audio_tunneled_sub_prefer_app">Tidak tersedia saat Prioritas Dekoder disetel ke Utamakan dekoder aplikasi</string>
     <string name="audio_use_system_passthrough">Passthrough Sistem</string>
-    <string name="audio_use_system_passthrough_sub">Mengirim TrueHD dan DTS-HD ke penerima AV Anda melalui Android (jalur Sistem), bukan Nuvio Arc (jalur IEC). Tergantung perangkat dan pengaturan audio Anda, ini dapat membatasi DTS-HD dan DTS:X ke DTS standar atau membuatnya tanpa suara. Gunakan hanya jika format lossless menghasilkan derau, pergeseran, atau tanpa suara.</string>
+    <string name="audio_use_system_passthrough_sub">Mengirim TrueHD dan DTS-HD ke penerima AV Anda melalui Android (jalur Sistem), bukan iGuani (jalur IEC). Tergantung perangkat dan pengaturan audio Anda, ini dapat membatasi DTS-HD dan DTS:X ke DTS standar atau membuatnya tanpa suara. Gunakan hanya jika format lossless menghasilkan derau, pergeseran, atau tanpa suara.</string>
     <string name="audio_dtshd_tv_passthrough">Passthrough DTS-HD dan DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Pilih Passthrough TV jika soundbar menampilkan DTS biasa atau tidak memutar apa pun pada film DTS-HD atau DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standar</string>
@@ -2681,8 +2681,8 @@
     <string name="floppy_client_name">%1$s di %2$s</string>
     <string name="floppy_tracking_description">Kirim tontonan Anda ke server Floppy milik Anda sendiri</string>
     <string name="floppy_connected_to">Terhubung ke %1$s</string>
-    <string name="floppy_connected_description">Yang Anda tonton di profil ini dikirim ke Floppy: “Now Playing” saat menonton, judul yang selesai ke riwayat, yang dihentikan dengan titik lanjut. “Tandai sudah ditonton” juga ikut terkirim. Membatalkan tanda film di sini mengatur ulang semua tontonannya di Floppy; untuk episode, hanya tontonan terakhir yang ditarik kembali. Di server Floppy yang lebih lama, hanya tontonan yang ditambahkan Arc ke film yang dihapus.</string>
-    <string name="floppy_qr_description">Kode QR untuk menyetujui Nuvio Arc di Floppy</string>
+    <string name="floppy_connected_description">Yang Anda tonton di profil ini dikirim ke Floppy: “Now Playing” saat menonton, judul yang selesai ke riwayat, yang dihentikan dengan titik lanjut. “Tandai sudah ditonton” juga ikut terkirim. Membatalkan tanda film di sini mengatur ulang semua tontonannya di Floppy; untuk episode, hanya tontonan terakhir yang ditarik kembali. Di server Floppy yang lebih lama, hanya tontonan yang ditambahkan iGuani ke film yang dihapus.</string>
+    <string name="floppy_qr_description">Kode QR untuk menyetujui iGuani di Floppy</string>
     <string name="floppy_address_instruction">Masukkan alamat yang Anda pakai untuk membuka Floppy di browser.</string>
     <string name="floppy_token_instruction">Di Floppy, buka Settings, Integrations, App tokens lalu buat token untuk TV ini.</string>
     <string name="floppy_address_placeholder">Alamat server, misalnya 192.168.1.20:8000</string>
@@ -2714,7 +2714,7 @@
     <string name="debrid_resolve_first_description">Ditanya lebih dulu untuk torrent yang tidak menyebut layanan. Hasil yang menyebut Torbox, Premiumize, Real-Debrid, atau AllDebrid selalu memakai layanan itu.</string>
     <string name="debrid_stream_release_groups_preferred">Grup rilis pilihan</string>
     <string name="settings_stream_badges_in_player_title">Tampilkan di pemutar</string>
-    <string name="settings_stream_badges_in_player_description">Tampilkan lencana untuk video dan audio yang diputar di bawah judul pemutar. Memakai lencana Arc sendiri, atau paket lencana Anda jika cocok dengan teks biasa, seperti 2160p atau Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Tampilkan lencana untuk video dan audio yang diputar di bawah judul pemutar. Memakai lencana iGuani sendiri, atau paket lencana Anda jika cocok dengan teks biasa, seperti 2160p atau Atmos.</string>
     <string name="trakt_watch_progress_source_mdblist">MDBList</string>
     <string name="trakt_watch_progress_mdblist_selected">Sumber progres tonton diatur ke MDBList</string>
     <string name="profile_avatar_category_local">Set seru · perangkat ini</string>
@@ -2803,11 +2803,11 @@
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Digunakan untuk efek buram latar belakang. Dibuat oleh Chris Banes. Dilindungi Apache License, Version 2.0.</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>
-    <string name="licenses_attributions_simkl_body">Nuvio Arc terhubung ke Simkl untuk autentikasi akun, daftar tontonan, riwayat tontonan, progres pemutaran, dan scrobbling. Data pelacakan film, TV, dan anime disediakan oleh Simkl. Nuvio Arc tidak berafiliasi dengan atau didukung oleh Simkl.</string>
+    <string name="licenses_attributions_simkl_body">iGuani terhubung ke Simkl untuk autentikasi akun, daftar tontonan, riwayat tontonan, progres pemutaran, dan scrobbling. Data pelacakan film, TV, dan anime disediakan oleh Simkl. iGuani tidak berafiliasi dengan atau didukung oleh Simkl.</string>
     <string name="licenses_attributions_premiumize_title">Premiumize</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio Arc terhubung ke Premiumize untuk autentikasi akun, akses pustaka cloud, pemeriksaan cache, dan fitur pemutaran cloud. Nuvio Arc tidak berafiliasi dengan atau didukung oleh Premiumize.</string>
+    <string name="licenses_attributions_premiumize_body">iGuani terhubung ke Premiumize untuk autentikasi akun, akses pustaka cloud, pemeriksaan cache, dan fitur pemutaran cloud. iGuani tidak berafiliasi dengan atau didukung oleh Premiumize.</string>
     <string name="licenses_attributions_torbox_title">TorBox</string>
-    <string name="licenses_attributions_torbox_body">Nuvio Arc terhubung ke TorBox untuk autentikasi akun, akses pustaka cloud, pemeriksaan cache, dan fitur pemutaran cloud. Nuvio Arc tidak berafiliasi dengan atau didukung oleh TorBox.</string>
+    <string name="licenses_attributions_torbox_body">iGuani terhubung ke TorBox untuk autentikasi akun, akses pustaka cloud, pemeriksaan cache, dan fitur pemutaran cloud. iGuani tidak berafiliasi dengan atau didukung oleh TorBox.</string>
     <string name="settings_content_discovery">Konten &amp; Penemuan</string>
     <string name="settings_content_discovery_subtitle">Add-on, plugin, katalog, dan sumber penemuan</string>
     <string name="settings_content_discovery_addons_subtitle">Kelola add-on, urutan katalog, dan koleksi</string>
@@ -2817,7 +2817,7 @@
     <string name="tracking_accounts_title">Akun</string>
     <string name="tracking_accounts_subtitle">Hubungkan dan kelola layanan pelacakan</string>
     <string name="tracking_sources_title">Sumber</string>
-    <string name="tracking_sources_subtitle">Pilih tempat Nuvio Arc membaca pustaka dan progres tontonan Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
+    <string name="tracking_sources_subtitle">Pilih tempat iGuani membaca pustaka dan progres tontonan Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
     <string name="tracking_trakt_features_title">Fitur Trakt</string>
     <string name="tracking_trakt_features_subtitle">Riwayat, ulasan, dan rekomendasi khusus Trakt</string>
     <string name="tracking_simkl_features_title">Fitur Simkl</string>
@@ -2834,8 +2834,8 @@
     <string name="tracking_status_connecting">Menghubungkan</string>
     <string name="tracking_finish_connection">Selesaikan persetujuan koneksi</string>
     <string name="tracking_connecting_provider">Memulai koneksi %1$s…</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Pilih layanan yang dibaca Nuvio Arc untuk melanjutkan dan Lanjutkan Menonton. Scrobbling tetap aktif untuk setiap layanan yang terhubung.</string>
-    <string name="tracking_library_source_dialog_subtitle">Pilih layanan yang dibaca Nuvio Arc untuk Pustaka Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Pilih layanan yang dibaca iGuani untuk melanjutkan dan Lanjutkan Menonton. Scrobbling tetap aktif untuk setiap layanan yang terhubung.</string>
+    <string name="tracking_library_source_dialog_subtitle">Pilih layanan yang dibaca iGuani untuk Pustaka Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
     <string name="tracking_trakt_progress_required">Tersedia saat Trakt menjadi sumber Progres Tontonan</string>
     <string name="trakt_name">Trakt</string>
     <string name="simkl_name">Simkl</string>
@@ -3536,7 +3536,7 @@
     <string name="assessment_grounds_strip_on">Layar tidak melaporkan HDR10+, jadi metadata dinamis hanya akan membingungkannya</string>
     <string name="assessment_grounds_strip_sdr">Layar tidak melaporkan HDR apa pun, jadi pengaturan ini tidak mengubah apa pun</string>
     <string name="assessment_grounds_strip_off">Layar melaporkan HDR10+ - pertahankan metadata dinamis</string>
-    <string name="assessment_grounds_tunneling">Beberapa perangkat bermasalah dengan ini pada seek, maju cepat, atau sinkron audio, dan Arc tidak bisa mengetahuinya sebelumnya. Coba di pengaturan Anda sebelum membiarkannya aktif</string>
+    <string name="assessment_grounds_tunneling">Beberapa perangkat bermasalah dengan ini pada seek, maju cepat, atau sinkron audio, dan iGuani tidak bisa mengetahuinya sebelumnya. Coba di pengaturan Anda sebelum membiarkannya aktif</string>
     <string name="assessment_dv7_native">passthrough DV7 native</string>
     <string name="assessment_dv7_convert">konversi ke DV8.1 lewat libdovi</string>
     <string name="assessment_dv7_strip">lapisan dasar HEVC (HDR10)</string>
@@ -3638,7 +3638,7 @@
     <string name="subtitle_bitmap_mpv_note">MPV tidak mendukung pengubahan ukuran subtitle gambar. Gunakan ExoPlayer untuk mengatur ukuran subtitle gambar terpisah dari teks.</string>
     <string name="subtitle_style_image_size">Ukuran subtitle gambar</string>
     <string name="v2_accent_fixed_hint">Memakai Tema Warna kecuali aksen gambar dipilih.</string>
-    <string name="about_fork_updates_subtitle">Pembaruan dari rilis Nuvio Arc di GitHub.</string>
+    <string name="about_fork_updates_subtitle">Pembaruan dari rilis iGuani di GitHub.</string>
     <string name="playback_speculative_stream_search">Cari sumber sebelum Putar</string>
     <string name="playback_speculative_stream_search_sub">Cari di addon saat menjelajah untuk mempercepat pemilihan sumber. Beberapa addon mungkin menambah atau mengambil konten selama pencarian. Nonaktif menunggu hingga Putar. Tautan media dan penguraian oleh penyedia menunggu pemilihan pemutaran, kecuali menjelang akhir episode saat thumbnail seek menyiapkan episode berikutnya.</string>
     <string name="playback_source_line_badges">Lencana sumber di halaman detail</string>
@@ -3722,8 +3722,8 @@
     <string name="subtitle_shadow">Bayangan</string>
     <string name="subtitle_shadow_sub">Bayangan di belakang teks, juga bersama garis tepi. Tidak ditampilkan jika ada warna latar belakang.</string>
     <string name="subtitle_shadow_opacity">Opasitas bayangan</string>
-    <string name="subtitle_shadow_size_sub">2 adalah bayangan yang selalu dipakai Arc</string>
-    <string name="subtitle_font_group_arc">Font Arc</string>
+    <string name="subtitle_shadow_size_sub">2 adalah bayangan yang selalu dipakai iGuani</string>
+    <string name="subtitle_font_group_arc">Font iGuani</string>
     <string name="subtitle_font_group_yours">Font Anda</string>
     <string name="subtitle_font_hold_to_remove">Tahan OK untuk menghapus</string>
     <string name="subtitle_font_import_short">Tambahkan font .ttf atau .otf</string>
@@ -3830,7 +3830,7 @@
     <string name="party_match_same">File yang sama dengan host</string>
     <string name="party_match_likely">Kemungkinan salinan milik host</string>
     <string name="party_match_different">Salinan berbeda dari host</string>
-    <string name="party_invite_text">Gabung nonton bareng saya di Nuvio Arc. Buka Pengaturan, lalu Nonton bareng, dan masukkan kode %1$s</string>
+    <string name="party_invite_text">Gabung nonton bareng saya di iGuani. Buka Pengaturan, lalu Nonton bareng, dan masukkan kode %1$s</string>
     <string name="party_invite_qr">Pindai dengan kamera ponsel untuk mengirim undangan lewat pesan</string>
     <string name="party_qr_iphone">iPhone</string>
     <string name="party_qr_android">Android</string>
@@ -3839,22 +3839,22 @@
     <string name="party_join_title">Gabung dengan kode</string>
     <string name="party_stage_headline">Nonton bareng dari rumah berbeda.</string>
     <string name="party_stage_lead">Mulai sesi dan putar apa saja. Semua orang dibawa ke judul yang sama dan tetap seirama, tanpa perlu akun.</string>
-    <string name="party_kind_arc">Sesi Arc</string>
+    <string name="party_kind_arc">Sesi iGuani</string>
     <string name="party_kind_nuvio">Dengan pengguna aplikasi Nuvio</string>
     <string name="party_experimental">Eksperimental</string>
     <string name="party_nuvio_headline">Nonton bareng teman di aplikasi Nuvio.</string>
-    <string name="party_nuvio_lead">Hingga 3 orang di aplikasi Nuvio mana pun: Nuvio di TV, ponsel, komputer, TV LG atau Samsung, atau Arc. Memakai akun Nuvio tempat Anda masuk.</string>
+    <string name="party_nuvio_lead">Hingga 3 orang di aplikasi Nuvio mana pun: Nuvio di TV, ponsel, komputer, TV LG atau Samsung, atau iGuani. Memakai akun Nuvio tempat Anda masuk.</string>
     <string name="party_nuvio_server_note">Berjalan lewat server Nuvio, seperti sesi milik aplikasi Nuvio sendiri: server melihat nama, judul, dan posisi tontonan Anda. Eksperimental: bisa berhenti berfungsi saat Nuvio mengubah sesinya.</string>
     <string name="party_nuvio_signin_headline">Masuk untuk nonton bareng pengguna aplikasi Nuvio.</string>
-    <string name="party_nuvio_signin_lead">Sesi dengan aplikasi Nuvio lewat server Nuvio dan butuh akun Nuvio. Sesi Arc bisa tanpa akun.</string>
+    <string name="party_nuvio_signin_lead">Sesi dengan aplikasi Nuvio lewat server Nuvio dan butuh akun Nuvio. Sesi iGuani bisa tanpa akun.</string>
     <string name="party_nuvio_signin">Masuk ke Nuvio</string>
-    <string name="party_nuvio_use_arc">Pakai sesi Arc</string>
-    <string name="party_nuvio_friends_hint">Undangan teman berfungsi di sesi Arc. Untuk sesi dengan pengguna aplikasi Nuvio, bagikan kode atau kode QR: bisa dibuka di aplikasi Nuvio mana pun.</string>
+    <string name="party_nuvio_use_arc">Pakai sesi iGuani</string>
+    <string name="party_nuvio_friends_hint">Undangan teman berfungsi di sesi iGuani. Untuk sesi dengan pengguna aplikasi Nuvio, bagikan kode atau kode QR: bisa dibuka di aplikasi Nuvio mana pun.</string>
     <string name="party_nuvio_seats">%1$d dari %2$d kursi</string>
     <string name="party_nuvio_qr_label">Aplikasi Nuvio</string>
     <string name="party_nuvio_qr_caption">Pindai dengan ponsel: sesi terbuka di aplikasi Nuvio. Atau ketik kode di Nonton bareng pada aplikasi Nuvio mana pun.</string>
     <string name="party_nuvio_waiting_title">Putar sesuatu untuk membuka sesi. Kode muncul saat sesi dimulai.</string>
-    <string name="party_nuvio_room_note">Lewat server Nuvio. Undangan teman berfungsi di sesi Arc.</string>
+    <string name="party_nuvio_room_note">Lewat server Nuvio. Undangan teman berfungsi di sesi iGuani.</string>
     <string name="party_nuvio_error_not_found">Tidak ada sesi dengan kode itu.</string>
     <string name="party_nuvio_error_full">Sesi itu sudah penuh.</string>
     <string name="party_nuvio_error_removed">Host mengeluarkan Anda dari sesi.</string>
@@ -3967,8 +3967,8 @@
     <string name="format_check_failed">Gagal</string>
     <string name="format_check_not_tested">Belum diuji</string>
     <string name="format_check_why_not_tested">Pengecekan berhenti sebelum klip ini.</string>
-    <string name="format_check_why_failed">Klip ini gagal diputar pada kedua percobaan Arc.</string>
-    <string name="format_check_why_mpv">Pemutar utama tidak bisa memutarnya, jadi Arc beralih ke MPV secara otomatis. Dekode software bisa kewalahan di resolusi tinggi.</string>
+    <string name="format_check_why_failed">Klip ini gagal diputar pada kedua percobaan iGuani.</string>
+    <string name="format_check_why_mpv">Pemutar utama tidak bisa memutarnya, jadi iGuani beralih ke MPV secara otomatis. Dekode software bisa kewalahan di resolusi tinggi.</string>
     <string name="format_check_why_slow">%1$d frame terlewat dalam beberapa detik, jadi kemungkinan tersendat.</string>
     <string name="format_check_why_showed">Anda melaporkan: %1$s.</string>
     <string name="format_check_why_confirmed">Terputar, dan Anda melihatnya di TV atau receiver.</string>
@@ -3986,7 +3986,7 @@
     <string name="format_check_choice_hide">Sembunyikan di perangkat ini</string>
     <string name="format_check_choice_decode">Aplikasi mendekode</string>
     <string name="format_check_choice_leave">Biarkan</string>
-    <string name="format_check_suggest_note">Dekode hardware tetap aktif. Arc hanya memakai software untuk format yang tidak bisa ditangani hardware perangkat ini, jadi file lain tidak terpengaruh.</string>
+    <string name="format_check_suggest_note">Dekode hardware tetap aktif. iGuani hanya memakai software untuk format yang tidak bisa ditangani hardware perangkat ini, jadi file lain tidak terpengaruh.</string>
     <string name="format_check_apply">Terapkan</string>
     <string name="format_check_undo">Batalkan perubahan sebelumnya</string>
     <string name="format_check_not_now">Nanti saja</string>
@@ -4047,9 +4047,9 @@
     <string name="format_check_note_dv_mode">Pengaturan Dolby Vision Anda bukan Auto.</string>
     <string name="format_check_note_dv5">Pengaturan Anda mengonversi Profile 5 ke 8.1.</string>
     <string name="format_check_note_hdr10_plus">Pengaturan Anda menghapus data HDR10+.</string>
-    <string name="playback_release_decoder_on_background_sub">Melepaskan dekoder video saat Nuvio Arc masuk ke latar belakang. Aktifkan jika pemutaran gagal dengan kesalahan dekoder setelah kembali ke aplikasi. Pemutar dimuat ulang saat kembali, juga setelah screensaver</string>
+    <string name="playback_release_decoder_on_background_sub">Melepaskan dekoder video saat iGuani masuk ke latar belakang. Aktifkan jika pemutaran gagal dengan kesalahan dekoder setelah kembali ke aplikasi. Pemutar dimuat ulang saat kembali, juga setelah screensaver</string>
     <string name="layout_hero_description_auto_scroll">Gulir deskripsi otomatis</string>
-    <string name="player_dts_hd_decoding_notice">Output DTS-HD lossless berhenti berfungsi, jadi Nuvio Arc mendekode sendiri suara judul ini.</string>
+    <string name="player_dts_hd_decoding_notice">Output DTS-HD lossless berhenti berfungsi, jadi iGuani mendekode sendiri suara judul ini.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadata</string>
     <string name="addon_health_ok">OK</string>
@@ -4057,11 +4057,11 @@
     <string name="addon_health_down">Mati</string>
     <string name="addon_health_setup">Penyiapan</string>
     <string name="appearance_launcher_artwork">Gambar launcher</string>
-    <string name="appearance_launcher_artwork_subtitle">Pilih tampilan Nuvio Arc di layar utama TV Anda</string>
+    <string name="appearance_launcher_artwork_subtitle">Pilih tampilan iGuani di layar utama TV Anda</string>
     <string name="appearance_app_icon_and_banner">Ikon aplikasi &amp; banner</string>
     <string name="appearance_app_icon_picker_title">Pilih ikon aplikasi &amp; banner</string>
     <string name="appearance_app_icon_confirmation_title">Ubah ikon aplikasi?</string>
-    <string name="appearance_app_icon_confirmation_message">Mengubah ke %1$s akan memulai ulang Nuvio Arc dengan ikon baru. Layar utama mungkin perlu beberapa detik untuk menampilkannya, dan banner TV mungkin memerlukan mulai ulang perangkat. Pilih OK untuk melanjutkan.</string>
+    <string name="appearance_app_icon_confirmation_message">Mengubah ke %1$s akan memulai ulang iGuani dengan ikon baru. Layar utama mungkin perlu beberapa detik untuk menampilkannya, dan banner TV mungkin memerlukan mulai ulang perangkat. Pilih OK untuk melanjutkan.</string>
     <string name="profile_copy_settings_label">Salin pengaturan</string>
     <string name="profile_copy_settings_setup_title">Pengaturan profil</string>
     <string name="profile_copy_settings_start_fresh">Mulai dari awal</string>
@@ -4072,10 +4072,10 @@
     <string name="profile_copy_settings_credentials_on">API key: salin yang belum ada</string>
     <string name="profile_copy_settings_created_error">Profil dibuat, tetapi pengaturan tidak dapat disalin. Anda bisa mencoba lagi dari Opsi Profil.</string>
     <string name="plugin_trust_title">Tambahkan hanya repositori yang Anda percaya</string>
-    <string name="plugin_trust_message">Plugin dari repositori berjalan di dalam Arc. Beberapa mendapat akses yang sama dengan aplikasi itu sendiri dan dapat membaca kunci debrid, Trakt, dan akun lain milik Anda.</string>
+    <string name="plugin_trust_message">Plugin dari repositori berjalan di dalam iGuani. Beberapa mendapat akses yang sama dengan aplikasi itu sendiri dan dapat membaca kunci debrid, Trakt, dan akun lain milik Anda.</string>
     <string name="plugin_trust_confirm">Tambah repositori</string>
     <string name="plugin_synced_title">Ditambahkan dari akun Anda</string>
-    <string name="plugin_synced_message">Plugin-nya berjalan di dalam Arc dan beberapa dapat membaca kunci akun Anda. Hapus repositori yang tidak Anda kenali.</string>
+    <string name="plugin_synced_message">Plugin-nya berjalan di dalam iGuani dan beberapa dapat membaca kunci akun Anda. Hapus repositori yang tidak Anda kenali.</string>
     <string name="plugin_synced_off">Penyedianya tetap nonaktif sampai Anda memilihnya.</string>
     <string name="plugin_synced_ok">Mengerti</string>
     <string name="plugin_search_timeout_title">Batas Waktu Pencarian Plugin</string>
@@ -4132,10 +4132,10 @@
     <string name="report_next">Lanjut</string>
     <string name="report_ready_title">Siap dikirim</string>
     <string name="report_ready_hint">Tautan, kunci, dan alamat addon dihapus sebelum apa pun keluar dari perangkat Anda.</string>
-    <string name="report_item_box">Perangkat Anda dan versi Arc</string>
+    <string name="report_item_box">Perangkat Anda dan versi iGuani</string>
     <string name="report_item_playback">Pengaturan pemutar dan detail pemutaran</string>
     <string name="report_item_playback_hint">Dekoder, jalur suara, mode gambar, kecepatan, buffer</string>
-    <string name="report_item_log">Log Arc</string>
+    <string name="report_item_log">Log iGuani</string>
     <string name="report_item_log_hint">Peristiwa pemutar terbaru, dibersihkan dengan cara yang sama</string>
     <string name="report_item_title">Judul dan nama berkas</string>
     <string name="report_item_note">Tambahkan catatan</string>
@@ -4146,16 +4146,16 @@
     <string name="report_failed_limit">Perangkat ini telah mencapai batas laporan hari ini. Silakan coba lagi besok.</string>
     <string name="report_sent_title">Laporan terkirim</string>
     <string name="report_sent_qr_description">Kode QR untuk laporan Anda</string>
-    <string name="report_sent_phone">Pindai dengan ponsel untuk menambahkan foto atau memantau laporan Anda. Arc adalah proyek hobi, jadi tidak semua laporan mendapat balasan.</string>
-    <string name="report_sent_no_phone">Terima kasih atas laporannya. Arc adalah proyek hobi, jadi tidak semua laporan mendapat balasan.</string>
+    <string name="report_sent_phone">Pindai dengan ponsel untuk menambahkan foto atau memantau laporan Anda. iGuani adalah proyek hobi, jadi tidak semua laporan mendapat balasan.</string>
+    <string name="report_sent_no_phone">Terima kasih atas laporannya. iGuani adalah proyek hobi, jadi tidak semua laporan mendapat balasan.</string>
     <string name="report_sent_back">Kembali menonton</string>
     <plurals name="report_panel_what_hint_kept">
-        <item quantity="other">Pilih semua yang sesuai. Arc menyimpan %1$d menit terakhir.</item>
+        <item quantity="other">Pilih semua yang sesuai. iGuani menyimpan %1$d menit terakhir.</item>
     </plurals>
     <plurals name="report_item_playback_kept">
         <item quantity="other">Pengaturan pemutar dan %1$d menit terakhir</item>
     </plurals>
-    <string name="report_settings_subtitle">Jelaskan apa yang salah atau apa yang Anda inginkan dari Arc</string>
+    <string name="report_settings_subtitle">Jelaskan apa yang salah atau apa yang Anda inginkan dari iGuani</string>
     <string name="report_group_choose">Apa yang ingin Anda laporkan?</string>
     <string name="report_group_options">Opsi</string>
     <string name="report_row_playback">Masalah pemutaran</string>
@@ -4163,31 +4163,31 @@
     <string name="report_row_bug">Ada yang tidak berfungsi</string>
     <string name="report_row_bug_hint">Layar, tombol, masuk, sinkronisasi, addon, atau pencarian</string>
     <string name="report_row_idea">Ide atau permintaan</string>
-    <string name="report_row_idea_hint">Sesuatu yang Anda inginkan dari Arc</string>
-    <string name="report_row_crash">Arc tertutup atau macet</string>
-    <string name="report_row_crash_hint">Arc mati sendiri atau berhenti merespons</string>
+    <string name="report_row_idea_hint">Sesuatu yang Anda inginkan dari iGuani</string>
+    <string name="report_row_crash">iGuani tertutup atau macet</string>
+    <string name="report_row_crash_hint">iGuani mati sendiri atau berhenti merespons</string>
     <string name="report_recorder_title">Simpan 5 menit terakhir</string>
     <string name="report_recorder_hint">Mengingat angka pemutaran di memori agar laporan menunjukkan apa yang terjadi. Tidak ada yang disimpan atau dikirim sampai Anda menekan Kirim.</string>
     <string name="report_playback_dialog_message">Putar filmnya lalu tekan Laporkan di kontrol pemutar.</string>
-    <string name="report_exit_title">Arc tertutup tiba-tiba terakhir kali</string>
-    <string name="report_exit_low_memory">Android menutup Arc karena perangkat kekurangan memori.</string>
-    <string name="report_exit_crash">Android menutup Arc karena ada kesalahan di aplikasi.</string>
-    <string name="report_exit_native">Android menutup Arc karena ada kesalahan di kode tingkat rendah aplikasi.</string>
-    <string name="report_exit_not_responding">Android menutup Arc karena berhenti merespons.</string>
+    <string name="report_exit_title">iGuani tertutup tiba-tiba terakhir kali</string>
+    <string name="report_exit_low_memory">Android menutup iGuani karena perangkat kekurangan memori.</string>
+    <string name="report_exit_crash">Android menutup iGuani karena ada kesalahan di aplikasi.</string>
+    <string name="report_exit_native">Android menutup iGuani karena ada kesalahan di kode tingkat rendah aplikasi.</string>
+    <string name="report_exit_not_responding">Android menutup iGuani karena berhenti merespons.</string>
     <string name="report_exit_follow">Laporan membantu menemukan penyebabnya. Anda akan melihat isinya sebelum apa pun dikirim.</string>
     <string name="report_exit_send">Kirim laporan</string>
     <string name="report_exit_not_now">Nanti saja</string>
     <string name="report_exit_dont_ask">Jangan tanya lagi</string>
     <string name="report_exit_item">Yang dilaporkan Android</string>
-    <string name="report_exit_item_hint">Mengapa Arc tertutup, dan kapan</string>
+    <string name="report_exit_item_hint">Mengapa iGuani tertutup, dan kapan</string>
     <string name="report_exit_trace">Jejak sistem</string>
-    <string name="report_exit_trace_hint">Di mana Arc berhenti, dibersihkan dengan cara yang sama</string>
+    <string name="report_exit_trace_hint">Di mana iGuani berhenti, dibersihkan dengan cara yang sama</string>
     <string name="report_exit_none">Tidak ada penutupan tiba-tiba baru-baru ini.</string>
-    <string name="report_exit_cannot_tell">Android di perangkat ini tidak memberi tahu Arc mengapa ia tertutup.</string>
+    <string name="report_exit_cannot_tell">Android di perangkat ini tidak memberi tahu iGuani mengapa ia tertutup.</string>
     <string name="report_exit_prompt_title">Tanya setelah penutupan tiba-tiba</string>
-    <string name="report_exit_prompt_hint">Saat Android menutup Arc secara tiba-tiba, tawarkan laporan saat Arc dibuka lagi.</string>
+    <string name="report_exit_prompt_hint">Saat Android menutup iGuani secara tiba-tiba, tawarkan laporan saat iGuani dibuka lagi.</string>
     <string name="report_saved_title">Laporan disimpan</string>
-    <string name="report_saved">Tersimpan, Arc akan mengirimnya saat Anda kembali online</string>
+    <string name="report_saved">Tersimpan, iGuani akan mengirimnya saat Anda kembali online</string>
     <string name="report_where_title">Di mana masalahnya?</string>
     <string name="report_where_home">Beranda dan baris</string>
     <string name="report_where_search">Pencarian</string>
@@ -4199,7 +4199,7 @@
     <string name="report_where_party">Nonton bareng</string>
     <string name="report_where_other">Di tempat lain</string>
     <string name="report_item_note_bug_hint">Tolong jelaskan apa yang salah. Beberapa kata saja sudah sangat membantu.</string>
-    <string name="report_item_note_idea_hint">Tolong jelaskan apa yang Anda inginkan dari Arc.</string>
+    <string name="report_item_note_idea_hint">Tolong jelaskan apa yang Anda inginkan dari iGuani.</string>
     <string name="report_sent_list_title">Laporan saya</string>
     <string name="report_sent_list_empty">Laporan yang Anda kirim akan tercantum di sini.</string>
     <string name="report_sent_list_latest">%1$s, %2$s</string>
@@ -4210,24 +4210,24 @@
         <item quantity="other">%1$d baru</item>
     </plurals>
     <string name="report_my_reports_latest">%1$s: %2$s</string>
-    <string name="report_my_reports_hint">Diperiksa sekali sehari. Arc adalah proyek hobi, jadi tidak semua laporan mendapat balasan.</string>
+    <string name="report_my_reports_hint">Diperiksa sekali sehari. iGuani adalah proyek hobi, jadi tidak semua laporan mendapat balasan.</string>
     <string name="report_my_reports_hint_off">Pemeriksaan nonaktif. Aktifkan Periksa laporan saya untuk melihat apa yang terjadi pada laporan Anda.</string>
     <string name="report_follow_title">Periksa laporan saya</string>
-    <string name="report_follow_hint">Sekali sehari Arc memeriksa apakah laporan Anda sudah dibaca atau diperbaiki. Hanya kode laporan yang dikirim.</string>
+    <string name="report_follow_hint">Sekali sehari iGuani memeriksa apakah laporan Anda sudah dibaca atau diperbaiki. Hanya kode laporan yang dikirim.</string>
     <string name="report_status_sent">Terkirim</string>
     <string name="report_status_read">Dibaca</string>
     <string name="report_status_cause_found">Penyebab ditemukan</string>
     <string name="report_status_fixed">Diperbaiki</string>
     <string name="report_status_fixed_in">Diperbaiki di %1$s</string>
-    <string name="report_status_outside">Bukan karena Arc</string>
+    <string name="report_status_outside">Bukan karena iGuani</string>
     <string name="report_status_closed">Ditutup</string>
     <string name="report_status_gone">Dihapus setelah 90 hari</string>
     <string name="report_steps_sent_on">%1$s, dikirim %2$s</string>
     <string name="report_steps_update">Anda memakai %1$s. Perbaikannya datang bersama pembaruan.</string>
-    <string name="report_steps_outside">Penyebabnya di luar Arc: sumber, addon, server debrid atau media, atau perangkat itu sendiri. Langkah terbaik berikutnya adalah sumber lain, atau bantuan dari addon atau layanan itu sendiri.</string>
+    <string name="report_steps_outside">Penyebabnya di luar iGuani: sumber, addon, server debrid atau media, atau perangkat itu sendiri. Langkah terbaik berikutnya adalah sumber lain, atau bantuan dari addon atau layanan itu sendiri.</string>
     <string name="report_steps_gone">Laporan dihapus 90 hari setelah diterima, jadi laporan ini tidak bisa diperiksa lagi.</string>
-    <string name="report_steps_not_followed">Laporan ini dikirim sebelum Arc bisa memantau laporan, jadi statusnya tidak ditampilkan di sini.</string>
-    <string name="report_ready_follow">Arc memeriksa sekali sehari apakah laporan Anda sudah dibaca atau diperbaiki, dan menampilkannya di Laporan saya.</string>
+    <string name="report_steps_not_followed">Laporan ini dikirim sebelum iGuani bisa memantau laporan, jadi statusnya tidak ditampilkan di sini.</string>
+    <string name="report_ready_follow">iGuani memeriksa sekali sehari apakah laporan Anda sudah dibaca atau diperbaiki, dan menampilkannya di Laporan saya.</string>
     <string name="report_ready_follow_off">Untuk memantau laporan ini, pindai kode di layar berikutnya dengan ponsel Anda.</string>
     <string name="report_notice_title">Ada kabar baru untuk laporan Anda</string>
     <plurals name="report_notice_many_title">
@@ -4256,13 +4256,13 @@
     <string name="display_mode_measured_off">Layar berjalan pada %1$s Hz, bukan %2$s Hz</string>
     <string name="qms_hint_title">TV Anda tidak mengikuti frame rate film</string>
     <string name="qms_hint_fix">Solusi terbaik: matikan QMS di TV</string>
-    <string name="qms_hint_fix_hint">Di pengaturan TV itu sendiri untuk input HDMI ini. Arc tidak dapat mengubahnya.</string>
+    <string name="qms_hint_fix_hint">Di pengaturan TV itu sendiri untuk input HDMI ini. iGuani tidak dapat mengubahnya.</string>
     <string name="qms_hint_off">Matikan pencocokan frame rate</string>
     <string name="qms_hint_keep">Biarkan apa adanya</string>
     <string name="sub_prefer_addon_subtitles">Subtitle addon dulu</string>
     <string name="sub_prefer_addon_subtitles_desc">Pilih subtitle dari addon daripada subtitle bawaan file jika keduanya dalam bahasa Anda. Subtitle bawaan file dipakai jika tidak ada addon yang punya.</string>
     <string name="playback_afr_seamless_switch">Ganti refresh rate tanpa layar hitam (QMS)</string>
-    <string name="playback_afr_seamless_switch_sub">TV Anda bisa mengganti refresh rate tanpa pergantian mode penuh. Film mulai tanpa layar hitam, tetapi di beberapa perangkat gambarnya kurang mulus. Mati: Arc melakukan pergantian mode penuh.</string>
+    <string name="playback_afr_seamless_switch_sub">TV Anda bisa mengganti refresh rate tanpa pergantian mode penuh. Film mulai tanpa layar hitam, tetapi di beberapa perangkat gambarnya kurang mulus. Mati: iGuani melakukan pergantian mode penuh.</string>
     <string name="playback_afr_settle_delay">Jeda setelah refresh rate berubah</string>
     <string name="playback_afr_settle_delay_sub">Berapa lama film menunggu TV setelah refresh rate berubah. Naikkan jika film dimulai hitam atau tanpa suara melalui receiver atau soundbar.</string>
     <string name="playback_afr_settle_delay_auto">Otomatis</string>
@@ -4270,12 +4270,12 @@
     <string name="playback_afr_settle_delay_seconds">%1$d dtk</string>
     <string name="playback_afr_allow_low_rates">Izinkan 25 dan 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Memutar video 25 dan 30 fps pada 25 dan 30 Hz, bukan 50 dan 60 Hz, jika TV mendukungnya.</string>
-    <string name="qms_hint_body_v2">Arc meminta %1$s Hz, tetapi layar Anda berjalan pada %2$s Hz. %3$s</string>
-    <string name="qms_hint_body_qms_v2">Arc meminta %1$s Hz. TV Anda mengganti refresh rate tanpa peralihan penuh (QMS) dan berjalan pada %2$s Hz. %3$s</string>
+    <string name="qms_hint_body_v2">iGuani meminta %1$s Hz, tetapi layar Anda berjalan pada %2$s Hz. %3$s</string>
+    <string name="qms_hint_body_qms_v2">iGuani meminta %1$s Hz. TV Anda mengganti refresh rate tanpa peralihan penuh (QMS) dan berjalan pada %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Anda mungkin melihat satu bingkai berulang kira-kira setiap %1$d detik.</string>
     <string name="qms_hint_effect_judder">Ini terlihat sebagai patah-patah yang teratur.</string>
-    <string name="qms_hint_mode_tip">Beberapa box dan receiver punya setelan untuk frame rate film yang tepat (23,976 Hz), sering disebut frame rate pecahan. Arc tidak bisa mengubahnya.</string>
-    <string name="qms_hint_off_hint_qms">Arc lalu berhenti meminta frame rate film. TV Anda tetap bisa mengganti refresh rate sendiri.</string>
+    <string name="qms_hint_mode_tip">Beberapa box dan receiver punya setelan untuk frame rate film yang tepat (23,976 Hz), sering disebut frame rate pecahan. iGuani tidak bisa mengubahnya.</string>
+    <string name="qms_hint_off_hint_qms">iGuani lalu berhenti meminta frame rate film. TV Anda tetap bisa mengganti refresh rate sendiri.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Optimalkan pembaruan saat pemasangan</string>
     <string name="about_update_optimize_install_subtitle">Peluncuran pertama lebih cepat setelah pembaruan, tetapi aplikasi tertutup sekitar satu menit selama pemasangan. Matikan untuk memakai layar pemasang Android</string>
@@ -4311,9 +4311,9 @@
     <string name="simkl_visit">Kunjungi Simkl</string>
     <string name="simkl_sync_info_action">Cara kerja sinkronisasi</string>
     <string name="simkl_sync_info_title">Cara kerja sinkronisasi Simkl</string>
-    <string name="simkl_sync_info_description">Nuvio Arc otomatis memeriksa Simkl paling banyak sekali setiap %1$d menit. Perubahan yang dibuat melalui aplikasi lain atau situs Simkl mungkin memerlukan waktu selama itu untuk muncul.</string>
+    <string name="simkl_sync_info_description">iGuani otomatis memeriksa Simkl paling banyak sekali setiap %1$d menit. Perubahan yang dibuat melalui aplikasi lain atau situs Simkl mungkin memerlukan waktu selama itu untuk muncul.</string>
     <string name="simkl_sync_info_activity">Setiap penyegaran terlebih dahulu memeriksa apakah Simkl melaporkan perubahan dan hanya mengunduh pembaruannya. Ini mengikuti aturan API Simkl, mengurangi penggunaan data yang tidak perlu, dan membantu menjaga stabilitas layanan.</string>
-    <string name="simkl_sync_info_manual">Perubahan yang dibuat di Nuvio Arc langsung dikirim ke Simkl. Gunakan Sinkronkan sekarang kapan pun Anda ingin Nuvio Arc memeriksa perubahan jarak jauh lebih cepat.</string>
+    <string name="simkl_sync_info_manual">Perubahan yang dibuat di iGuani langsung dikirim ke Simkl. Gunakan Sinkronkan sekarang kapan pun Anda ingin iGuani memeriksa perubahan jarak jauh lebih cepat.</string>
     <string name="simkl_sync_info_library_statuses">Acara yang ditempatkan di daftar Ditunda atau Dihentikan Simkl disembunyikan dari Lanjutkan Menonton. Acara tersebut tetap tersembunyi selama berada di salah satu daftar itu.</string>
     <string name="simkl_sync_info_docs">Baca panduan sinkronisasi Simkl</string>
     <string name="error_open_browser_failed">Gagal membuka browser</string>

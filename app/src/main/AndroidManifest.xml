@@ -37,7 +37,7 @@
     <application
         android:name=".NuvioApplication"
         android:allowBackup="false"
-        android:banner="@mipmap/banner"
+        android:banner="@drawable/iguani_banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:largeHeap="true"
@@ -101,7 +101,7 @@
 
         <activity
             android:name=".launcher.AppIconDefault"
-            android:banner="@mipmap/banner"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="true"
             android:exported="true"
@@ -118,11 +118,11 @@
 
         <activity
             android:name=".launcher.AppIconArcticBlue"
-            android:banner="@mipmap/banner_arctic_blue"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_arctic_blue"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -135,11 +135,11 @@
 
         <activity
             android:name=".launcher.AppIconEmerald"
-            android:banner="@mipmap/banner_emerald"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -152,11 +152,11 @@
 
         <activity
             android:name=".launcher.AppIconRoseGold"
-            android:banner="@mipmap/banner_rose_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -169,11 +169,11 @@
 
         <activity
             android:name=".launcher.AppIconCopper"
-            android:banner="@mipmap/banner_copper"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_copper"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -186,11 +186,11 @@
 
         <activity
             android:name=".launcher.AppIconGraphite"
-            android:banner="@mipmap/banner_graphite"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_graphite"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -203,11 +203,11 @@
 
         <activity
             android:name=".launcher.AppIconGold"
-            android:banner="@mipmap/banner_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -220,11 +220,11 @@
 
         <activity
             android:name=".launcher.AppIconJade"
-            android:banner="@mipmap/banner_jade"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_jade"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -237,11 +237,11 @@
 
         <activity
             android:name=".launcher.AppIconGlass"
-            android:banner="@mipmap/banner_glass"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_glass"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -254,11 +254,11 @@
 
         <activity
             android:name=".launcher.AppIconCrimson"
-            android:banner="@mipmap/banner_crimson"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_crimson"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -271,11 +271,11 @@
 
         <activity
             android:name=".launcher.AppIconOcean"
-            android:banner="@mipmap/banner_ocean"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_ocean"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -288,11 +288,11 @@
 
         <activity
             android:name=".launcher.AppIconViolet"
-            android:banner="@mipmap/banner_violet"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_violet"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -305,11 +305,11 @@
 
         <activity
             android:name=".launcher.AppIconEmeraldGreen"
-            android:banner="@mipmap/banner_emerald_green"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald_green"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -322,11 +322,11 @@
 
         <activity
             android:name=".launcher.AppIconAmber"
-            android:banner="@mipmap/banner_amber"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_amber"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -339,11 +339,11 @@
 
         <activity
             android:name=".launcher.AppIconRose"
-            android:banner="@mipmap/banner_rose"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -356,11 +356,11 @@
 
         <activity
             android:name=".launcher.AppIconWhite"
-            android:banner="@mipmap/banner_white"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_white"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -373,7 +373,7 @@
 
         <activity
             android:name=".launcher.AppIconCardOriginal"
-            android:banner="@mipmap/banner_card_original"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -390,11 +390,11 @@
 
         <activity
             android:name=".launcher.AppIconCardArcticBlue"
-            android:banner="@mipmap/banner_card_arctic_blue"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_arctic_blue"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -407,11 +407,11 @@
 
         <activity
             android:name=".launcher.AppIconCardEmerald"
-            android:banner="@mipmap/banner_card_emerald"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -424,11 +424,11 @@
 
         <activity
             android:name=".launcher.AppIconCardRoseGold"
-            android:banner="@mipmap/banner_card_rose_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -441,11 +441,11 @@
 
         <activity
             android:name=".launcher.AppIconCardCopper"
-            android:banner="@mipmap/banner_card_copper"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_copper"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -458,11 +458,11 @@
 
         <activity
             android:name=".launcher.AppIconCardGraphite"
-            android:banner="@mipmap/banner_card_graphite"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_graphite"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -475,11 +475,11 @@
 
         <activity
             android:name=".launcher.AppIconCardGold"
-            android:banner="@mipmap/banner_card_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -492,11 +492,11 @@
 
         <activity
             android:name=".launcher.AppIconCardJade"
-            android:banner="@mipmap/banner_card_jade"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_jade"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -509,11 +509,11 @@
 
         <activity
             android:name=".launcher.AppIconCardGlass"
-            android:banner="@mipmap/banner_card_glass"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_glass"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -526,11 +526,11 @@
 
         <activity
             android:name=".launcher.AppIconCardCrimson"
-            android:banner="@mipmap/banner_card_crimson"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_crimson"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -543,11 +543,11 @@
 
         <activity
             android:name=".launcher.AppIconCardOcean"
-            android:banner="@mipmap/banner_card_ocean"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_ocean"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -560,11 +560,11 @@
 
         <activity
             android:name=".launcher.AppIconCardViolet"
-            android:banner="@mipmap/banner_card_violet"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_violet"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -577,11 +577,11 @@
 
         <activity
             android:name=".launcher.AppIconCardEmeraldGreen"
-            android:banner="@mipmap/banner_card_emerald_green"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald_green"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -594,11 +594,11 @@
 
         <activity
             android:name=".launcher.AppIconCardAmber"
-            android:banner="@mipmap/banner_card_amber"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_amber"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -611,11 +611,11 @@
 
         <activity
             android:name=".launcher.AppIconCardRose"
-            android:banner="@mipmap/banner_card_rose"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -628,11 +628,11 @@
 
         <activity
             android:name=".launcher.AppIconCardWhite"
-            android:banner="@mipmap/banner_card_white"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_white"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -645,7 +645,7 @@
 
         <activity
             android:name=".launcher.AppIconCardClearOriginal"
-            android:banner="@mipmap/banner_card_clear_original"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -662,11 +662,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearArcticBlue"
-            android:banner="@mipmap/banner_card_clear_arctic_blue"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_arctic_blue"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -679,11 +679,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearEmerald"
-            android:banner="@mipmap/banner_card_clear_emerald"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -696,11 +696,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearRoseGold"
-            android:banner="@mipmap/banner_card_clear_rose_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -713,11 +713,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearCopper"
-            android:banner="@mipmap/banner_card_clear_copper"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_copper"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -730,11 +730,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearGraphite"
-            android:banner="@mipmap/banner_card_clear_graphite"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_graphite"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -747,11 +747,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearGold"
-            android:banner="@mipmap/banner_card_clear_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -764,11 +764,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearJade"
-            android:banner="@mipmap/banner_card_clear_jade"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_jade"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -781,11 +781,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearGlass"
-            android:banner="@mipmap/banner_card_clear_glass"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_glass"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -798,11 +798,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearCrimson"
-            android:banner="@mipmap/banner_card_clear_crimson"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_crimson"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -815,11 +815,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearOcean"
-            android:banner="@mipmap/banner_card_clear_ocean"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_ocean"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -832,11 +832,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearViolet"
-            android:banner="@mipmap/banner_card_clear_violet"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_violet"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -849,11 +849,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearEmeraldGreen"
-            android:banner="@mipmap/banner_card_clear_emerald_green"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald_green"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -866,11 +866,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearAmber"
-            android:banner="@mipmap/banner_card_clear_amber"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_amber"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -883,11 +883,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearRose"
-            android:banner="@mipmap/banner_card_clear_rose"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -900,11 +900,11 @@
 
         <activity
             android:name=".launcher.AppIconCardClearWhite"
-            android:banner="@mipmap/banner_card_clear_white"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_white"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -917,7 +917,7 @@
 
         <activity
             android:name=".launcher.AppIconLetteringOriginal"
-            android:banner="@mipmap/banner_lettering_original"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -934,11 +934,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringArcticBlue"
-            android:banner="@mipmap/banner_lettering_arctic_blue"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_arctic_blue"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -951,11 +951,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringEmerald"
-            android:banner="@mipmap/banner_lettering_emerald"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -968,11 +968,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringRoseGold"
-            android:banner="@mipmap/banner_lettering_rose_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -985,11 +985,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringCopper"
-            android:banner="@mipmap/banner_lettering_copper"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_copper"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -1002,11 +1002,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringGraphite"
-            android:banner="@mipmap/banner_lettering_graphite"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_graphite"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -1019,11 +1019,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringGold"
-            android:banner="@mipmap/banner_lettering_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -1036,11 +1036,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringJade"
-            android:banner="@mipmap/banner_lettering_jade"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_jade"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -1053,11 +1053,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringGlass"
-            android:banner="@mipmap/banner_lettering_glass"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_glass"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -1070,11 +1070,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringCrimson"
-            android:banner="@mipmap/banner_lettering_crimson"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_crimson"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -1087,11 +1087,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringOcean"
-            android:banner="@mipmap/banner_lettering_ocean"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_ocean"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -1104,11 +1104,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringViolet"
-            android:banner="@mipmap/banner_lettering_violet"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_violet"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -1121,11 +1121,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringEmeraldGreen"
-            android:banner="@mipmap/banner_lettering_emerald_green"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald_green"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -1138,11 +1138,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringAmber"
-            android:banner="@mipmap/banner_lettering_amber"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_amber"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -1155,11 +1155,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringRose"
-            android:banner="@mipmap/banner_lettering_rose"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -1172,11 +1172,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringWhite"
-            android:banner="@mipmap/banner_lettering_white"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_white"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -1189,7 +1189,7 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearOriginal"
-            android:banner="@mipmap/banner_lettering_clear_original"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -1206,11 +1206,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearArcticBlue"
-            android:banner="@mipmap/banner_lettering_clear_arctic_blue"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_arctic_blue"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -1223,11 +1223,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearEmerald"
-            android:banner="@mipmap/banner_lettering_clear_emerald"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -1240,11 +1240,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearRoseGold"
-            android:banner="@mipmap/banner_lettering_clear_rose_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -1257,11 +1257,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearCopper"
-            android:banner="@mipmap/banner_lettering_clear_copper"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_copper"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -1274,11 +1274,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearGraphite"
-            android:banner="@mipmap/banner_lettering_clear_graphite"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_graphite"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -1291,11 +1291,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearGold"
-            android:banner="@mipmap/banner_lettering_clear_gold"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_gold"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -1308,11 +1308,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearJade"
-            android:banner="@mipmap/banner_lettering_clear_jade"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_jade"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -1325,11 +1325,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearGlass"
-            android:banner="@mipmap/banner_lettering_clear_glass"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_glass"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -1342,11 +1342,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearCrimson"
-            android:banner="@mipmap/banner_lettering_clear_crimson"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_crimson"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -1359,11 +1359,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearOcean"
-            android:banner="@mipmap/banner_lettering_clear_ocean"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_ocean"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -1376,11 +1376,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearViolet"
-            android:banner="@mipmap/banner_lettering_clear_violet"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_violet"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -1393,11 +1393,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearEmeraldGreen"
-            android:banner="@mipmap/banner_lettering_clear_emerald_green"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_emerald_green"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -1410,11 +1410,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearAmber"
-            android:banner="@mipmap/banner_lettering_clear_amber"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_amber"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -1427,11 +1427,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearRose"
-            android:banner="@mipmap/banner_lettering_clear_rose"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_rose"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -1444,11 +1444,11 @@
 
         <activity
             android:name=".launcher.AppIconLetteringClearWhite"
-            android:banner="@mipmap/banner_lettering_clear_white"
+            android:banner="@drawable/iguani_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_white"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">

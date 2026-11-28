@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio Arc</string>
+    <string name="app_name">iGuani</string>
     <string name="tv_channel_continue_watching">İzlemeye Devam Et</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Filmler</string>
@@ -372,7 +372,7 @@
     <string name="appearance_settings_style">Ayarlar Stili</string>
     <string name="appearance_settings_style_subtitle">Ayar ekranlarının nasıl görüneceğini seç</string>
     <string name="appearance_launcher_artwork">Başlatıcı Görseli</string>
-    <string name="appearance_launcher_artwork_subtitle">Nuvio Arc\'nun TV ana ekranında nasıl görüneceğini seçin</string>
+    <string name="appearance_launcher_artwork_subtitle">iGuani\'nun TV ana ekranında nasıl görüneceğini seçin</string>
     <string name="ambient_mode_title">Ortam Modu</string>
     <string name="ambient_mode_enabled_subtitle">Kumanda girişi olmadan geçen bir sürenin ardından ekranı arka plan görselleriyle doldurun</string>
     <string name="ambient_mode_timeout">Şu Süreden Sonra Başlat</string>
@@ -391,7 +391,7 @@
     <string name="appearance_app_icon_picker_title">Uygulama Simgesi ve Afiş Seçin</string>
     <string name="appearance_app_icon_picker_subtitle">Her stil, uyumlu bir kare simge ve TV afişi içerir</string>
     <string name="appearance_app_icon_confirmation_title">Uygulama Simgesi Değiştirilsin mi?</string>
-    <string name="appearance_app_icon_confirmation_message">%1$s stiline geçmek Nuvio Arc\'ı yeni simgeyle yeniden başlatır. Ana ekranın bunu göstermesi birkaç saniye sürebilir ve TV afişinin güncellenmesi için cihazın yeniden başlatılması gerekebilir. Devam etmek için Tamam\'ı seçin.</string>
+    <string name="appearance_app_icon_confirmation_message">%1$s stiline geçmek iGuani\'ı yeni simgeyle yeniden başlatır. Ana ekranın bunu göstermesi birkaç saniye sürebilir ve TV afişinin güncellenmesi için cihazın yeniden başlatılması gerekebilir. Devam etmek için Tamam\'ı seçin.</string>
     <string name="appearance_app_icon_change_failed">Simge ve afiş değiştirilemedi. Lütfen tekrar deneyin.</string>
     <string name="appearance_app_icon_original">Orijinal</string>
     <string name="appearance_app_icon_arctic_blue">Kutup Mavisi</string>
@@ -412,7 +412,7 @@
     <!-- AboutScreen -->
     <string name="about_title">Hakkında</string>
     <string name="about_subtitle">Uygulama bilgileri, güncellemeler ve yasal bağlantılar</string>
-    <string name="about_made_with_love">Tapframe ve arkadaşlarının harika çalışması üzerine kuruldu ❤️ · Nuvio Arc: ysosrs123</string>
+    <string name="about_made_with_love">Tapframe ve arkadaşlarının harika çalışması üzerine kuruldu ❤️ · iGuani: ysosrs123</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_update_banner_title">Otomatik güncelleme bildirimi</string>
     <string name="about_update_banner_subtitle">Yeni sürüm çıktığında bildirim göster</string>
@@ -433,31 +433,31 @@
     <string name="about_licenses_attributions">Lisanslar ve Atıflar</string>
     <string name="about_licenses_attributions_subtitle">Veri kaynakları, teşekkürler ve Android lisansları</string>
     <string name="licenses_attributions_title">Lisanslar ve Atıflar</string>
-    <string name="licenses_attributions_subtitle">Nuvio Arc tarafından kullanılan veri sağlayıcıları, hizmet kredileri ve Android oynatma lisansları.</string>
+    <string name="licenses_attributions_subtitle">iGuani tarafından kullanılan veri sağlayıcıları, hizmet kredileri ve Android oynatma lisansları.</string>
     <string name="licenses_attributions_section_app">UYGULAMA LİSANSI</string>
     <string name="licenses_attributions_section_data">VERİ VE HİZMETLER</string>
     <string name="licenses_attributions_section_playback">ANDROID OYNATMA LİSANSLARI</string>
     <string name="licenses_attributions_section_ui">ARAYÜZ KÜTÜPHANELERİ</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Arka plan bulanıklık efektleri için kullanılır. Chris Banes tarafından oluşturulmuştur. Apache License, Version 2.0 altında lisanslanmıştır.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio Arc (Nuvio TV fork\'u)</string>
+    <string name="licenses_attributions_nuvio_title">iGuani (Nuvio TV fork\'u)</string>
     <string name="licenses_attributions_nuvio_body">Nuvio TV\'nin değiştirilmiş bir sürümüdür. Bu derlemenin kaynak kodu ve lisans koşulları fork\'un deposunda mevcuttur. Nuvio TV\'nin adresi: github.com/NuvioMedia/NuvioTV. GNU General Public License v3.0 altında lisanslanmıştır.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio Arc, film ve dizi meta verileri, görseller, fragmanlar, oyuncular, yapım detayları, koleksiyonlar ve öneriler için TMDB API\'sini kullanır. Bu ürün TMDB API\'sini kullanır ancak TMDB tarafından onaylanmamıştır veya sertifikalandırılmamıştır.</string>
+    <string name="licenses_attributions_tmdb_body">iGuani, film ve dizi meta verileri, görseller, fragmanlar, oyuncular, yapım detayları, koleksiyonlar ve öneriler için TMDB API\'sini kullanır. Bu ürün TMDB API\'sini kullanır ancak TMDB tarafından onaylanmamıştır veya sertifikalandırılmamıştır.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio Arc, hesap doğrulama, izleme geçmişi, ilerleme senkronizasyonu, kütüphane verileri, puanlar, listeler ve yorumlar için Trakt\'a bağlanır. Nuvio Arc Trakt ile bağlantılı veya onaylanmış değildir.</string>
+    <string name="licenses_attributions_trakt_body">iGuani, hesap doğrulama, izleme geçmişi, ilerleme senkronizasyonu, kütüphane verileri, puanlar, listeler ve yorumlar için Trakt\'a bağlanır. iGuani Trakt ile bağlantılı veya onaylanmış değildir.</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>
-    <string name="licenses_attributions_simkl_body">Nuvio Arc; hesap doğrulama, izleme listeleri, izleme geçmişi, oynatma ilerlemesi ve scrobbling için Simkl\'a bağlanır. Film, dizi ve anime takip verileri Simkl tarafından sağlanır. Nuvio Arc, Simkl ile bağlantılı veya onaylanmış değildir.</string>
+    <string name="licenses_attributions_simkl_body">iGuani; hesap doğrulama, izleme listeleri, izleme geçmişi, oynatma ilerlemesi ve scrobbling için Simkl\'a bağlanır. Film, dizi ve anime takip verileri Simkl tarafından sağlanır. iGuani, Simkl ile bağlantılı veya onaylanmış değildir.</string>
     <string name="licenses_attributions_premiumize_title">Premiumize</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio Arc; hesap doğrulama, bulut kütüphanesine erişim, önbellek kontrolü ve bulut oynatma özellikleri için Premiumize\'a bağlanır. Nuvio Arc\'nun Premiumize ile herhangi bir ortaklığı veya resmi bağı yoktur.</string>
+    <string name="licenses_attributions_premiumize_body">iGuani; hesap doğrulama, bulut kütüphanesine erişim, önbellek kontrolü ve bulut oynatma özellikleri için Premiumize\'a bağlanır. iGuani\'nun Premiumize ile herhangi bir ortaklığı veya resmi bağı yoktur.</string>
     <string name="licenses_attributions_torbox_title">TorBox</string>
-    <string name="licenses_attributions_torbox_body">Nuvio Arc; hesap doğrulama, bulut kütüphanesine erişim, önbellek kontrolü ve bulut oynatma özellikleri için TorBox\'a bağlanır. Nuvio Arc\'nun TorBox ile herhangi bir ortaklığı veya resmi bağı yoktur.</string>
+    <string name="licenses_attributions_torbox_body">iGuani; hesap doğrulama, bulut kütüphanesine erişim, önbellek kontrolü ve bulut oynatma özellikleri için TorBox\'a bağlanır. iGuani\'nun TorBox ile herhangi bir ortaklığı veya resmi bağı yoktur.</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio Arc, puanlar, izleme geçmişi ve oynatma takibi için MDBList\'i kullanır. Nuvio Arc MDBList ile bağlantılı veya onaylanmış değildir.</string>
+    <string name="licenses_attributions_mdblist_body">iGuani, puanlar, izleme geçmişi ve oynatma takibi için MDBList\'i kullanır. iGuani MDBList ile bağlantılı veya onaylanmış değildir.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio Arc, atlatma kontrolleri için topluluk tarafından sağlanan intro, özet, jenerik ve önizleme zaman damgaları için IntroDB API\'sini kullanır. Nuvio Arc IntroDB ile bağlantılı veya onaylanmış değildir.</string>
+    <string name="licenses_attributions_introdb_body">iGuani, atlatma kontrolleri için topluluk tarafından sağlanan intro, özet, jenerik ve önizleme zaman damgaları için IntroDB API\'sini kullanır. iGuani IntroDB ile bağlantılı veya onaylanmış değildir.</string>
     <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Nuvio Arc, IMDb Non-Commercial Datasets (title.ratings.tsv.gz dahil) kullanarak IMDb puanları ve oy sayılarını gösterir. Bilgiler IMDb\'nin izniyle sunulmaktadır (https://www.imdb.com). IMDb verileri yalnızca kişisel ve ticari olmayan kullanım içindir.</string>
+    <string name="licenses_attributions_imdb_body">iGuani, IMDb Non-Commercial Datasets (title.ratings.tsv.gz dahil) kullanarak IMDb puanları ve oy sayılarını gösterir. Bilgiler IMDb\'nin izniyle sunulmaktadır (https://www.imdb.com). IMDb verileri yalnızca kişisel ve ticari olmayan kullanım içindir.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Android oynatma motoru olarak kullanılır. Apache License, Version 2.0 altında lisanslanmıştır.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -482,7 +482,7 @@
     <string name="tracking_accounts_title">Hesaplar</string>
     <string name="tracking_accounts_subtitle">Takip servislerini bağla ve yönet</string>
     <string name="tracking_sources_title">Kaynaklar</string>
-    <string name="tracking_sources_subtitle">Nuvio Arc\'nun kütüphane ve izleme ilerlemesini nereden okuyacağını seç. Oynatma, bağlı tüm servislere scrobble edilir.</string>
+    <string name="tracking_sources_subtitle">iGuani\'nun kütüphane ve izleme ilerlemesini nereden okuyacağını seç. Oynatma, bağlı tüm servislere scrobble edilir.</string>
     <string name="tracking_trakt_features_title">Trakt özellikleri</string>
     <string name="tracking_trakt_features_subtitle">Trakt\'a özel geçmiş, incelemeler ve öneriler</string>
     <string name="tracking_simkl_features_title">Simkl özellikleri</string>
@@ -499,8 +499,8 @@
     <string name="tracking_status_connecting">Bağlanıyor</string>
     <string name="tracking_finish_connection">Bağlantı onayını tamamla</string>
     <string name="tracking_connecting_provider">%1$s bağlantısı başlatılıyor…</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Nuvio Arc\'nun devam etme ve İzlemeye Devam Et için okuyacağı servisi seç. Scrobbling bağlı tüm servislerde açık kalır.</string>
-    <string name="tracking_library_source_dialog_subtitle">Nuvio Arc\'nun Kütüphane için okuyacağı servisi seç. Oynatma, bağlı tüm servislere scrobble edilir.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">iGuani\'nun devam etme ve İzlemeye Devam Et için okuyacağı servisi seç. Scrobbling bağlı tüm servislerde açık kalır.</string>
+    <string name="tracking_library_source_dialog_subtitle">iGuani\'nun Kütüphane için okuyacağı servisi seç. Oynatma, bağlı tüm servislere scrobble edilir.</string>
     <string name="tracking_trakt_progress_required">İzleme İlerlemesi kaynağı Trakt olduğunda kullanılabilir</string>
     <string name="trakt_name">Trakt</string>
     <string name="simkl_name">Simkl</string>
@@ -512,7 +512,7 @@
     <!-- ExperienceMode -->
     <string name="experience_mode_essential">Basit</string>
     <string name="experience_mode_advanced">Gelişmiş</string>
-    <string name="experience_mode_choose_title">Nuvio Arc deneyimini seç</string>
+    <string name="experience_mode_choose_title">iGuani deneyimini seç</string>
     <string name="experience_mode_choose_subtitle">Basit başla veya tüm özelleştirmeleri aç. İstediğin zaman değiştirebilirsin.</string>
     <string name="experience_mode_essential_card_subtitle">Odaklı kurulum, eklentiler, oynatma temelleri, Trakt ve hesap ayarları.</string>
     <string name="experience_mode_advanced_card_subtitle">Tam ayarlar, düzen kontrolleri, katalog sırası, koleksiyonlar, uzantılar ve teşhis.</string>
@@ -806,8 +806,8 @@
     <string name="playback_player_ask_desc">Her seferinde hangi oynatıcının kullanılacağını seçin</string>
     <string name="playback_player_auto">Otomatik (İçerik için en iyisi)</string>
     <string name="playback_player_auto_desc">Filmler ve Diziler için ExoPlayer · Anime için MPV</string>
-    <string name="playback_engine_exoplayer_desc">Nuvio Arc\'nun mevcut özellikleriyle en uyumlu seçenek.</string>
-    <string name="playback_engine_mvplayer_desc">Nuvio Arc ekran kontrolleriyle libmpv kullanır. Deneysel.</string>
+    <string name="playback_engine_exoplayer_desc">iGuani\'nun mevcut özellikleriyle en uyumlu seçenek.</string>
+    <string name="playback_engine_mvplayer_desc">iGuani ekran kontrolleriyle libmpv kullanır. Deneysel.</string>
 
     <string name="video_section">Video</string>
     <string name="playback_true_black_letterbox">Gerçek siyah bantlar</string>
@@ -1553,7 +1553,7 @@
     <string name="trakt_stat_watched_hours">İzlenen Saat</string>
     <string name="trakt_disconnect">Bağlantıyı Kes</string>
     <string name="trakt_disconnect_title">Trakt bağlantısı kesilsin mi?</string>
-    <string name="trakt_disconnect_subtitle">Bu işlem Trakt hesabınızın Nuvio Arc ile bağlantısını kesecektir.</string>
+    <string name="trakt_disconnect_subtitle">Bu işlem Trakt hesabınızın iGuani ile bağlantısını kesecektir.</string>
     <string name="trakt_login">Giriş Yap</string>
     <string name="trakt_retry">Tekrar Dene</string>
     <string name="trakt_back">Geri</string>
@@ -1786,7 +1786,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">P2P Yayın</string>
-    <string name="p2p_consent_body">Bu yayın eşler arası (P2P) teknolojisini kullanmaktadır. P2P\'yi etkinleştirerek şunları kabul etmiş olursunuz:\n\n\u2022 IP adresiniz ağdaki diğer kullanıcılara görünür hale gelecektir\n\u2022 Eriştiğiniz içerikten yalnızca siz sorumlusunuz\n\u2022 Bulunduğunuz yerde bu içeriği yasal olarak izleme hakkınız olduğunu onaylayıyorsunuz\n\u2022 Nuvio Arc hiçbir P2P içeriği barındırmaz, dağıtmaz veya kontrol etmez\n\u2022 Nuvio Arc, P2P yayını kullanımınızdan doğabilecek hukuki sonuçlardan sorumlu değildir\n\nBu özelliği tamamen kendi riskinizle kullanırsınız. P2P, istediğiniz zaman Ayarlar\'dan kapatılabilir.</string>
+    <string name="p2p_consent_body">Bu yayın eşler arası (P2P) teknolojisini kullanmaktadır. P2P\'yi etkinleştirerek şunları kabul etmiş olursunuz:\n\n\u2022 IP adresiniz ağdaki diğer kullanıcılara görünür hale gelecektir\n\u2022 Eriştiğiniz içerikten yalnızca siz sorumlusunuz\n\u2022 Bulunduğunuz yerde bu içeriği yasal olarak izleme hakkınız olduğunu onaylayıyorsunuz\n\u2022 iGuani hiçbir P2P içeriği barındırmaz, dağıtmaz veya kontrol etmez\n\u2022 iGuani, P2P yayını kullanımınızdan doğabilecek hukuki sonuçlardan sorumlu değildir\n\nBu özelliği tamamen kendi riskinizle kullanırsınız. P2P, istediğiniz zaman Ayarlar\'dan kapatılabilir.</string>
     <string name="p2p_consent_enable">P2P\'yi Etkinleştir</string>
     <string name="p2p_consent_cancel">İptal</string>
     <string name="settings_p2p_title">P2P Yayın</string>
@@ -2351,7 +2351,7 @@
     <string name="catalog_see_all_empty_subtitle">Daha sonra başka bir alt alan türünü denemek de faydalı olacaktır</string>
 
     <!-- LayoutSelectionScreen -->
-    <string name="layout_selection_welcome">Nuvio Arc\'ya Hoş Geldiniz</string>
+    <string name="layout_selection_welcome">iGuani\'ya Hoş Geldiniz</string>
     <string name="layout_selection_subtitle">Ana sayfa düzeninizi seçin</string>
     <string name="layout_selection_continue">Devam Et</string>
 
@@ -2808,7 +2808,7 @@
     <string name="cd_trailer_controls">Fragman kontrolleri</string>
     <string name="cd_seek_bar">İlerleme çubuğu</string>
     <string name="cd_unlink">Bağlantıyı kes</string>
-    <string name="cd_nuvio_logo">Nuvio Arc</string>
+    <string name="cd_nuvio_logo">iGuani</string>
     <string name="cd_trakt_logo">Trakt logosu</string>
     <string name="cd_trakt_qr">Trakt etkinleştirme QR kodu</string>
     <string name="cd_simkl_qr">Simkl etkinleştirme QR kodu</string>
@@ -2822,7 +2822,7 @@
     <string name="cd_expand">%1$s öğesini genişlet</string>
     <string name="cd_collapse">%1$s öğesini daralt</string>
     <string name="cd_qr_login">QR giriş kodu</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">iGuani</string>
 
     <!-- Debug -->
     <string name="debug_signin_success">Giriş başarılı</string>
@@ -2968,7 +2968,7 @@
     <string name="collections_editor_tmdb_list_helper">Örnek: https://www.themoviedb.org/list/8504994 veya 8504994.</string>
     <string name="collections_editor_tmdb_person_id">Kişi ID</string>
     <string name="collections_editor_tmdb_person_helper">Örnek: https://www.themoviedb.org/person/31-tom-hanks veya 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Satır/sekme adı olarak gösterilir. Boş bırakırsanız, Nuvio Arc kaynaktan otomatik olarak oluşturur.</string>
+    <string name="collections_editor_tmdb_title_helper">Satır/sekme adı olarak gösterilir. Boş bırakırsanız, iGuani kaynaktan otomatik olarak oluşturur.</string>
     <string name="collections_editor_tmdb_quick_genres">Hızlı Türler</string>
     <string name="collections_editor_tmdb_quick_languages">Hızlı Diller</string>
     <string name="collections_editor_tmdb_quick_countries">Hızlı Ülkeler</string>
@@ -3158,7 +3158,7 @@
     <string name="autoplay_regex_preset_no_remux_hdr">REMUX/HDR olmasın</string>
 
     <!-- Playback settings sections -->
-    <string name="playback_player_internal_desc">Nuvio Arc\'nin dahili oynatıcısını kullan</string>
+    <string name="playback_player_internal_desc">iGuani\'nin dahili oynatıcısını kullan</string>
 
     <!-- Player runtime: torrent overlay + tracks -->
     <string name="player_torrent_peer_info">%1$d seed · %2$d peer</string>
@@ -3265,9 +3265,9 @@
     <string name="simkl_visit">Simkl\'ı ziyaret et</string>
     <string name="simkl_sync_info_action">Eşitleme nasıl çalışır</string>
     <string name="simkl_sync_info_title">Simkl eşitlemesi nasıl çalışır</string>
-    <string name="simkl_sync_info_description">Nuvio Arc, Simkl\'ı en fazla her %1$d dakikada bir otomatik kontrol eder. Başka bir uygulama veya Simkl sitesinden yapılan değişikliklerin görünmesi bu kadar sürebilir.</string>
+    <string name="simkl_sync_info_description">iGuani, Simkl\'ı en fazla her %1$d dakikada bir otomatik kontrol eder. Başka bir uygulama veya Simkl sitesinden yapılan değişikliklerin görünmesi bu kadar sürebilir.</string>
     <string name="simkl_sync_info_activity">Her yenilemede önce Simkl\'da değişiklik olup olmadığı kontrol edilir ve yalnızca güncellemeler indirilir. Bu, Simkl\'ın API kurallarına uyar, gereksiz veri kullanımını azaltır ve servisin stabil kalmasına yardımcı olur.</string>
-    <string name="simkl_sync_info_manual">Nuvio Arc\'da yaptığın değişiklikler hemen Simkl\'a gönderilir. Uzak değişiklikleri daha erken kontrol ettirmek istediğinde Şimdi eşitle\'ye bas.</string>
+    <string name="simkl_sync_info_manual">iGuani\'da yaptığın değişiklikler hemen Simkl\'a gönderilir. Uzak değişiklikleri daha erken kontrol ettirmek istediğinde Şimdi eşitle\'ye bas.</string>
     <string name="simkl_sync_info_library_statuses">Simkl\'daki Beklemede veya Bırakıldı listelerine koyulan diziler İzlemeye Devam Et\'te gizlenir. Bu listelerde kaldıkları sürece gizli kalırlar.</string>
     <string name="simkl_sync_info_docs">Simkl eşitleme rehberini oku</string>
     <string name="error_open_browser_failed">Tarayıcı açılamadı</string>
@@ -3410,7 +3410,7 @@
     <string name="autosync_label_synced">Otomatik eşitlendi</string>
 
     <string name="playback_release_decoder_on_background">Dekoderi arka planda serbest bırak</string>
-    <string name="playback_release_decoder_on_background_sub">Nuvio Arc arka plana geçtiğinde video dekoderini serbest bırakır. Uygulamaya geri döndükten sonra oynatma dekoder hatası veriyorsa açın. Oynatıcı geri dönüldüğünde ve ekran koruyucudan sonra yeniden yüklenir</string>
+    <string name="playback_release_decoder_on_background_sub">iGuani arka plana geçtiğinde video dekoderini serbest bırakır. Uygulamaya geri döndükten sonra oynatma dekoder hatası veriyorsa açın. Oynatıcı geri dönüldüğünde ve ekran koruyucudan sonra yeniden yüklenir</string>
     <string name="autosync_toast_no_fit">Eşitleme başarısız: Bu altyazı videonun bu sürümüyle uyuşmuyor.</string>
 
     <!-- Nuvio-test additions -->
@@ -3453,7 +3453,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Altyazı yazı tipleri</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed ve Noto Sans (Noto Sans Arabic, Hebrew, Devanagari, Bengali ve Tamil ile birlikte), The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors ve The Noto Project Authors tarafından. SIL Open Font License, Version 1.1 altında lisanslanmıştır.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo ve Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc, kendi Jellyfin, Emby, Silo veya Plex sunucunuza bağlanır. Adları ve logoları sahiplerine aittir. Nuvio Arc; Jellyfin, Emby veya Silo ile bağlantılı veya onaylanmış değildir.</string>
+    <string name="licenses_attributions_media_servers_body">iGuani, kendi Jellyfin, Emby, Silo veya Plex sunucunuza bağlanır. Adları ve logoları sahiplerine aittir. iGuani; Jellyfin, Emby veya Silo ile bağlantılı veya onaylanmış değildir.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Paylaşım grubu listeleri. MIT lisansı.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3501,7 +3501,7 @@
     <string name="playback_afr_closed">Kapalı</string>
     <string name="audio_tunneled_sub_prefer_app">Decoder Önceliği, Uygulama kod çözücülerini tercih et olarak ayarlıyken kullanılamaz</string>
     <string name="audio_use_system_passthrough">Sistem Ses Geçidi</string>
-    <string name="audio_use_system_passthrough_sub">TrueHD ve DTS-HD\'yi alıcınıza Nuvio Arc (IEC yolu) yerine Android üzerinden (Sistem yolu) gönderir. Cihazınıza ve ses kurulumunuza bağlı olarak bu, DTS-HD ve DTS:X\'i standart DTS ile sınırlayabilir veya sessiz bırakabilir. Yalnızca kayıpsız formatlarda gürültü, kayma veya sessizlik oluyorsa kullanın.</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD ve DTS-HD\'yi alıcınıza iGuani (IEC yolu) yerine Android üzerinden (Sistem yolu) gönderir. Cihazınıza ve ses kurulumunuza bağlı olarak bu, DTS-HD ve DTS:X\'i standart DTS ile sınırlayabilir veya sessiz bırakabilir. Yalnızca kayıpsız formatlarda gürültü, kayma veya sessizlik oluyorsa kullanın.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD ve DTS:X Ses Geçidi</string>
     <string name="audio_dtshd_tv_passthrough_sub">Ses çubuğunuz düz DTS gösteriyorsa veya DTS-HD ya da DTS:X filmlerde hiç ses vermiyorsa TV Ses Geçidi seçeneğini seçin.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standart</string>
@@ -3614,8 +3614,8 @@
     <string name="floppy_client_name">%1$s (%2$s)</string>
     <string name="floppy_tracking_description">İzlediklerinizi kendi Floppy sunucunuza gönderin</string>
     <string name="floppy_connected_to">%1$s adresine bağlı</string>
-    <string name="floppy_connected_description">Bu profilde izledikleriniz Floppy\'ye gider: izlerken “Now Playing” kartına, bitenler geçmişinize, durdurulanlar devam noktasıyla. “İzlendi olarak işaretle” de aktarılır. Burada bir filmin işaretini kaldırmak Floppy\'deki tüm izlemelerini sıfırlar; bir bölümde ise yalnızca son izleme geri alınır. Daha eski bir Floppy sunucusunda yalnızca Arc\'ın bir filme eklediği izlemeler silinir.</string>
-    <string name="floppy_qr_description">Nuvio Arc\'ı Floppy\'de onaylamak için QR kodu</string>
+    <string name="floppy_connected_description">Bu profilde izledikleriniz Floppy\'ye gider: izlerken “Now Playing” kartına, bitenler geçmişinize, durdurulanlar devam noktasıyla. “İzlendi olarak işaretle” de aktarılır. Burada bir filmin işaretini kaldırmak Floppy\'deki tüm izlemelerini sıfırlar; bir bölümde ise yalnızca son izleme geri alınır. Daha eski bir Floppy sunucusunda yalnızca iGuani\'ın bir filme eklediği izlemeler silinir.</string>
+    <string name="floppy_qr_description">iGuani\'ı Floppy\'de onaylamak için QR kodu</string>
     <string name="floppy_address_instruction">Floppy\'yi tarayıcınızda açtığınız adresi girin.</string>
     <string name="floppy_token_instruction">Floppy\'de Settings, Integrations, App tokens bölümünü açın ve bu TV için bir token oluşturun.</string>
     <string name="floppy_address_placeholder">Sunucu adresi, örneğin 192.168.1.20:8000</string>
@@ -3647,7 +3647,7 @@
     <string name="debrid_resolve_first_description">Hizmet belirtmeyen torrentlerde ilk olarak buna sorulur. Torbox, Premiumize, Real-Debrid veya AllDebrid belirten sonuçlar her zaman o hizmeti kullanır.</string>
     <string name="debrid_stream_release_groups_preferred">Tercih edilen paylaşım grupları</string>
     <string name="settings_stream_badges_in_player_title">Oynatıcıda göster</string>
-    <string name="settings_stream_badges_in_player_description">Oynatılan video ve ses rozetlerini oynatıcıdaki başlığın altında gösterir. Arc rozetlerini veya düz metinle eşleşiyorsa (2160p ya da Atmos gibi) rozet paketinizi kullanır.</string>
+    <string name="settings_stream_badges_in_player_description">Oynatılan video ve ses rozetlerini oynatıcıdaki başlığın altında gösterir. iGuani rozetlerini veya düz metinle eşleşiyorsa (2160p ya da Atmos gibi) rozet paketinizi kullanır.</string>
     <string name="settings_stream_player_badges_title">Oynatıcı rozetleri</string>
     <string name="settings_stream_player_badges_description">Oynatıcının kullanacağı rozet paketini seçin.</string>
     <string name="settings_stream_player_badges_same">Yayın rozetleriyle aynı</string>
@@ -3852,7 +3852,7 @@
     <string name="assessment_grounds_strip_on">Ekran HDR10+ bildirmiyor, bu yüzden dinamik meta veri ekranı yalnızca şaşırtabilir</string>
     <string name="assessment_grounds_strip_sdr">Ekran hiçbir HDR bildirmiyor, bu yüzden bu ayar onda hiçbir şeyi değiştirmez</string>
     <string name="assessment_grounds_strip_off">Ekran HDR10+ bildiriyor - dinamik meta veriyi koruyun</string>
-    <string name="assessment_grounds_tunneling">Bazı cihazlarda bununla ileri sarma, hızlı ileri alma veya ses senkronu sorunları çıkıyor ve Arc bunu önceden bilemiyor. Açık tutmadan önce kendi kurulumunuzda deneyin</string>
+    <string name="assessment_grounds_tunneling">Bazı cihazlarda bununla ileri sarma, hızlı ileri alma veya ses senkronu sorunları çıkıyor ve iGuani bunu önceden bilemiyor. Açık tutmadan önce kendi kurulumunuzda deneyin</string>
     <string name="assessment_dv7_native">yerel DV7 doğrudan aktarım</string>
     <string name="assessment_dv7_convert">libdovi ile DV8.1\'e dönüştür</string>
     <string name="assessment_dv7_strip">HEVC temel katmanı (HDR10)</string>
@@ -3954,7 +3954,7 @@
     <string name="subtitle_bitmap_mpv_note">MPV görüntü altyazıların yeniden boyutlandırılmasını desteklemez. Görüntü altyazı boyutunu metinden bağımsız ayarlamak için ExoPlayer kullanın.</string>
     <string name="subtitle_style_image_size">Görüntü altyazı boyutu</string>
     <string name="v2_accent_fixed_hint">Görsel vurgusu seçilmedikçe Renk Teması kullanılır.</string>
-    <string name="about_fork_updates_subtitle">GitHub\'daki Nuvio Arc sürümlerinden güncellemeler.</string>
+    <string name="about_fork_updates_subtitle">GitHub\'daki iGuani sürümlerinden güncellemeler.</string>
     <string name="playback_speculative_stream_search">Oynat\'tan önce kaynak ara</string>
     <string name="playback_speculative_stream_search_sub">Kaynak seçimini hızlandırmak için gezinirken eklentilerde arama yapar. Bazı eklentiler arama sırasında içerik ekleyebilir veya çekebilir. Kapalıyken Oynat\'a kadar bekler. Medya bağlantıları ve sağlayıcı çözümlemesi oynatma seçimini bekler; yalnızca bölüm sonuna yakın, sarma küçük resimleri sonrakini hazırlarken beklemez.</string>
     <string name="playback_source_line_badges">Detay sayfasında kaynak etiketleri</string>
@@ -4038,8 +4038,8 @@
     <string name="subtitle_shadow">Gölge</string>
     <string name="subtitle_shadow_sub">Metnin arkasında gölge, dış çizgiyle birlikte de olur. Arka plan rengi varken gösterilmez.</string>
     <string name="subtitle_shadow_opacity">Gölge opaklığı</string>
-    <string name="subtitle_shadow_size_sub">2, Arc\'ın hep kullandığı gölgedir</string>
-    <string name="subtitle_font_group_arc">Arc yazı tipleri</string>
+    <string name="subtitle_shadow_size_sub">2, iGuani\'ın hep kullandığı gölgedir</string>
+    <string name="subtitle_font_group_arc">iGuani yazı tipleri</string>
     <string name="subtitle_font_group_yours">Yazı tipleriniz</string>
     <string name="subtitle_font_hold_to_remove">Kaldırmak için OK tuşunu basılı tutun</string>
     <string name="subtitle_font_import_short">.ttf veya .otf yazı tipi ekleyin</string>
@@ -4146,7 +4146,7 @@
     <string name="party_match_same">Ev sahibiyle aynı dosya</string>
     <string name="party_match_likely">Muhtemelen ev sahibinin kopyası</string>
     <string name="party_match_different">Ev sahibininkinden farklı kopya</string>
-    <string name="party_invite_text">Nuvio Arc\'daki izleme partime katıl. Ayarlar\'ı, sonra İzleme partisi\'ni aç ve şu kodu gir: %1$s</string>
+    <string name="party_invite_text">iGuani\'daki izleme partime katıl. Ayarlar\'ı, sonra İzleme partisi\'ni aç ve şu kodu gir: %1$s</string>
     <string name="party_invite_qr">Daveti mesajla göndermek için telefonun kamerasıyla tarayın</string>
     <string name="party_qr_iphone">iPhone</string>
     <string name="party_qr_android">Android</string>
@@ -4155,22 +4155,22 @@
     <string name="party_join_title">Kodla katıl</string>
     <string name="party_stage_headline">Farklı evlerden birlikte izleyin.</string>
     <string name="party_stage_lead">Bir parti başlatın ve istediğinizi oynatın. Herkes aynı içeriğe geçer ve senkron kalır, hesap gerekmez.</string>
-    <string name="party_kind_arc">Arc partisi</string>
+    <string name="party_kind_arc">iGuani partisi</string>
     <string name="party_kind_nuvio">Nuvio uygulaması kullanıcılarıyla</string>
     <string name="party_experimental">Deneysel</string>
     <string name="party_nuvio_headline">Nuvio uygulamalarında arkadaşlarınızla izleyin.</string>
-    <string name="party_nuvio_lead">Herhangi bir Nuvio uygulamasında en fazla 3 kişi: TV, telefon veya bilgisayarda Nuvio, LG ya da Samsung TV veya Arc. Nuvio girişinizi kullanır.</string>
+    <string name="party_nuvio_lead">Herhangi bir Nuvio uygulamasında en fazla 3 kişi: TV, telefon veya bilgisayarda Nuvio, LG ya da Samsung TV veya iGuani. Nuvio girişinizi kullanır.</string>
     <string name="party_nuvio_server_note">Nuvio uygulamalarının kendi partileri gibi Nuvio\'nun sunucusu üzerinden çalışır: adları, içeriği ve nerede olduğunuzu görür. Deneysel: Nuvio partisini değiştirdiğinde çalışmayı durdurabilir.</string>
     <string name="party_nuvio_signin_headline">Nuvio uygulaması kullanıcılarıyla izlemek için giriş yapın.</string>
-    <string name="party_nuvio_signin_lead">Nuvio uygulamalarıyla partiler Nuvio\'nun sunucusundan geçer ve Nuvio hesabı gerektirir. Arc partileri hesapsız çalışır.</string>
+    <string name="party_nuvio_signin_lead">Nuvio uygulamalarıyla partiler Nuvio\'nun sunucusundan geçer ve Nuvio hesabı gerektirir. iGuani partileri hesapsız çalışır.</string>
     <string name="party_nuvio_signin">Nuvio\'ya giriş yap</string>
-    <string name="party_nuvio_use_arc">Arc partisi kullan</string>
-    <string name="party_nuvio_friends_hint">Arkadaş davetleri Arc partilerinde çalışır. Nuvio uygulaması kullanıcılarıyla bir parti için kodu veya QR kodunu paylaşın: her Nuvio uygulamasında açılır.</string>
+    <string name="party_nuvio_use_arc">iGuani partisi kullan</string>
+    <string name="party_nuvio_friends_hint">Arkadaş davetleri iGuani partilerinde çalışır. Nuvio uygulaması kullanıcılarıyla bir parti için kodu veya QR kodunu paylaşın: her Nuvio uygulamasında açılır.</string>
     <string name="party_nuvio_seats">%1$d / %2$d koltuk</string>
     <string name="party_nuvio_qr_label">Nuvio uygulaması</string>
     <string name="party_nuvio_qr_caption">Telefonla tarayın: parti Nuvio uygulamasında açılır. Ya da herhangi bir Nuvio uygulamasında İzleme partisi\'ne kodu yazın.</string>
     <string name="party_nuvio_waiting_title">Partiyi açmak için bir şey oynatın. Başladığında kod görünür.</string>
-    <string name="party_nuvio_room_note">Nuvio\'nun sunucusu üzerinden. Arkadaş davetleri Arc partilerinde çalışır.</string>
+    <string name="party_nuvio_room_note">Nuvio\'nun sunucusu üzerinden. Arkadaş davetleri iGuani partilerinde çalışır.</string>
     <string name="party_nuvio_error_not_found">Bu koda sahip bir parti yok.</string>
     <string name="party_nuvio_error_full">Bu parti dolu.</string>
     <string name="party_nuvio_error_removed">Ev sahibi sizi partiden çıkardı.</string>
@@ -4283,8 +4283,8 @@
     <string name="format_check_failed">Başarısız</string>
     <string name="format_check_not_tested">Test edilmedi</string>
     <string name="format_check_why_not_tested">Kontrol bu klipten önce durdu.</string>
-    <string name="format_check_why_failed">Bu klip, Arc\'ın iki denemesinde de oynatılamadı.</string>
-    <string name="format_check_why_mpv">Ana oynatıcı oynatamadı, bu yüzden Arc kendiliğinden MPV\'ye geçti. Yazılımla kod çözme yüksek çözünürlüklerde zorlanabilir.</string>
+    <string name="format_check_why_failed">Bu klip, iGuani\'ın iki denemesinde de oynatılamadı.</string>
+    <string name="format_check_why_mpv">Ana oynatıcı oynatamadı, bu yüzden iGuani kendiliğinden MPV\'ye geçti. Yazılımla kod çözme yüksek çözünürlüklerde zorlanabilir.</string>
     <string name="format_check_why_slow">Birkaç saniyede %1$d kare atlandı, takılma bekleyin.</string>
     <string name="format_check_why_showed">Bildirdiğiniz durum: %1$s.</string>
     <string name="format_check_why_confirmed">Oynatıldı ve televizyonunuzda ya da alıcınızda gördünüz.</string>
@@ -4302,7 +4302,7 @@
     <string name="format_check_choice_hide">Bu cihazda gizle</string>
     <string name="format_check_choice_decode">Uygulama çözer</string>
     <string name="format_check_choice_leave">Olduğu gibi bırak</string>
-    <string name="format_check_suggest_note">Donanımla kod çözme açık kalır. Arc yazılımı yalnızca bu cihazın donanımının işleyemediği biçimler için kullanır, bu yüzden diğer dosyalar etkilenmez.</string>
+    <string name="format_check_suggest_note">Donanımla kod çözme açık kalır. iGuani yazılımı yalnızca bu cihazın donanımının işleyemediği biçimler için kullanır, bu yüzden diğer dosyalar etkilenmez.</string>
     <string name="format_check_apply">Uygula</string>
     <string name="format_check_undo">Önceki değişiklikleri geri al</string>
     <string name="format_check_not_now">Şimdi değil</string>
@@ -4365,7 +4365,7 @@
     <string name="format_check_note_hdr10_plus">Ayarlarınız HDR10+ verilerini kaldırıyor.</string>
     <string name="layout_hero_description_auto_scroll">Açıklamaları otomatik kaydır</string>
     <string name="layout_hero_description_auto_scroll_sub">Uzun açıklamaları kesmek yerine ana ekranda yavaşça kaydırır.</string>
-    <string name="player_dts_hd_decoding_notice">Kayıpsız DTS-HD çıkışı çalışmayı durdurdu, bu nedenle bu içeriğin sesinin kodunu Nuvio Arc kendisi çözüyor.</string>
+    <string name="player_dts_hd_decoding_notice">Kayıpsız DTS-HD çıkışı çalışmayı durdurdu, bu nedenle bu içeriğin sesinin kodunu iGuani kendisi çözüyor.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Meta veriler</string>
     <string name="addon_health_ok">Tamam</string>
@@ -4373,10 +4373,10 @@
     <string name="addon_health_down">Çalışmıyor</string>
     <string name="addon_health_setup">Kurulum</string>
     <string name="plugin_trust_title">Yalnızca güvendiğiniz depoları ekleyin</string>
-    <string name="plugin_trust_message">Bir depodaki uzantılar Arc içinde çalışır. Bazıları uygulamanın kendisiyle aynı erişime sahiptir ve debrid, Trakt ve diğer hesap anahtarlarınızı okuyabilir.</string>
+    <string name="plugin_trust_message">Bir depodaki uzantılar iGuani içinde çalışır. Bazıları uygulamanın kendisiyle aynı erişime sahiptir ve debrid, Trakt ve diğer hesap anahtarlarınızı okuyabilir.</string>
     <string name="plugin_trust_confirm">Depo ekle</string>
     <string name="plugin_synced_title">Hesabınızdan eklendi</string>
-    <string name="plugin_synced_message">Bu depolardaki uzantılar Arc içinde çalışır ve bazıları hesap anahtarlarınızı okuyabilir. Tanımadığınız depoları kaldırın.</string>
+    <string name="plugin_synced_message">Bu depolardaki uzantılar iGuani içinde çalışır ve bazıları hesap anahtarlarınızı okuyabilir. Tanımadığınız depoları kaldırın.</string>
     <string name="plugin_synced_off">Sağlayıcıları siz seçene kadar kapalı kalır.</string>
     <string name="plugin_synced_ok">Anladım</string>
     <string name="plugin_search_timeout_title">Uzantı Arama Süre Sınırı</string>
@@ -4432,10 +4432,10 @@
     <string name="report_next">İleri</string>
     <string name="report_ready_title">Göndermeye hazır</string>
     <string name="report_ready_hint">Bağlantılar, anahtarlar ve eklenti adresleri, hiçbir şey cihazından çıkmadan önce kaldırılır.</string>
-    <string name="report_item_box">Cihazın ve Arc sürümü</string>
+    <string name="report_item_box">Cihazın ve iGuani sürümü</string>
     <string name="report_item_playback">Oynatıcı ayarları ve oynatma ayrıntıları</string>
     <string name="report_item_playback_hint">Decoder, ses yolu, görüntü modu, hız, arabellek</string>
-    <string name="report_item_log">Arc günlüğü</string>
+    <string name="report_item_log">iGuani günlüğü</string>
     <string name="report_item_log_hint">Son oynatıcı olayları, aynı şekilde temizlenmiş</string>
     <string name="report_item_title">Başlık ve dosya adı</string>
     <string name="report_item_note">Not ekle</string>
@@ -4446,16 +4446,16 @@
     <string name="report_failed_limit">Bu cihaz bugünkü rapor sınırına ulaştı. Lütfen yarın tekrar dene.</string>
     <string name="report_sent_title">Rapor gönderildi</string>
     <string name="report_sent_qr_description">Raporun için QR kod</string>
-    <string name="report_sent_phone">Fotoğraf eklemek veya raporunu takip etmek için telefonunla tara. Arc bir hobi projesi, bu yüzden her rapora yanıt verilemiyor.</string>
-    <string name="report_sent_no_phone">Rapor için teşekkürler. Arc bir hobi projesi, bu yüzden her rapora yanıt verilemiyor.</string>
+    <string name="report_sent_phone">Fotoğraf eklemek veya raporunu takip etmek için telefonunla tara. iGuani bir hobi projesi, bu yüzden her rapora yanıt verilemiyor.</string>
+    <string name="report_sent_no_phone">Rapor için teşekkürler. iGuani bir hobi projesi, bu yüzden her rapora yanıt verilemiyor.</string>
     <string name="report_sent_back">İzlemeye dön</string>
     <plurals name="report_panel_what_hint_kept">
-        <item quantity="other">Uygun olanların hepsini seç. Arc son %1$d dakikayı sakladı.</item>
+        <item quantity="other">Uygun olanların hepsini seç. iGuani son %1$d dakikayı sakladı.</item>
     </plurals>
     <plurals name="report_item_playback_kept">
         <item quantity="other">Oynatıcı ayarları ve son %1$d dakika</item>
     </plurals>
-    <string name="report_settings_subtitle">Neyin ters gittiğini veya Arc\'ın ne yapmasını istediğini anlat</string>
+    <string name="report_settings_subtitle">Neyin ters gittiğini veya iGuani\'ın ne yapmasını istediğini anlat</string>
     <string name="report_group_choose">Ne bildirmek istiyorsun?</string>
     <string name="report_group_options">Seçenekler</string>
     <string name="report_row_playback">Oynatma sorunu</string>
@@ -4463,31 +4463,31 @@
     <string name="report_row_bug">Bir şey çalışmıyor</string>
     <string name="report_row_bug_hint">Bir ekran, düğme, oturum açma, senkronizasyon, eklentiler veya arama</string>
     <string name="report_row_idea">Fikir veya istek</string>
-    <string name="report_row_idea_hint">Arc\'ın yapmasını istediğin bir şey</string>
-    <string name="report_row_crash">Arc kapandı veya dondu</string>
-    <string name="report_row_crash_hint">Arc kendiliğinden kapandı veya yanıt vermeyi bıraktı</string>
+    <string name="report_row_idea_hint">iGuani\'ın yapmasını istediğin bir şey</string>
+    <string name="report_row_crash">iGuani kapandı veya dondu</string>
+    <string name="report_row_crash_hint">iGuani kendiliğinden kapandı veya yanıt vermeyi bıraktı</string>
     <string name="report_recorder_title">Son 5 dakikayı sakla</string>
     <string name="report_recorder_hint">Oynatma değerlerini bellekte tutar, böylece rapor ne olduğunu gösterir. Gönder\'e basana kadar hiçbir şey kaydedilmez veya gönderilmez.</string>
     <string name="report_playback_dialog_message">Filmi oynat ve oynatıcı kontrollerinde Bildir\'e bas.</string>
-    <string name="report_exit_title">Arc geçen sefer beklenmedik şekilde kapandı</string>
-    <string name="report_exit_low_memory">Android, cihazın belleği yetmediği için Arc\'ı kapattı.</string>
-    <string name="report_exit_crash">Android, uygulamadaki bir hata nedeniyle Arc\'ı kapattı.</string>
-    <string name="report_exit_native">Android, uygulamanın düşük seviyeli kodundaki bir hata nedeniyle Arc\'ı kapattı.</string>
-    <string name="report_exit_not_responding">Android, yanıt vermeyi bıraktığı için Arc\'ı kapattı.</string>
+    <string name="report_exit_title">iGuani geçen sefer beklenmedik şekilde kapandı</string>
+    <string name="report_exit_low_memory">Android, cihazın belleği yetmediği için iGuani\'ı kapattı.</string>
+    <string name="report_exit_crash">Android, uygulamadaki bir hata nedeniyle iGuani\'ı kapattı.</string>
+    <string name="report_exit_native">Android, uygulamanın düşük seviyeli kodundaki bir hata nedeniyle iGuani\'ı kapattı.</string>
+    <string name="report_exit_not_responding">Android, yanıt vermeyi bıraktığı için iGuani\'ı kapattı.</string>
     <string name="report_exit_follow">Rapor nedeni bulmaya yardımcı olur. Bir şey gönderilmeden önce neler içerdiğini göreceksin.</string>
     <string name="report_exit_send">Rapor gönder</string>
     <string name="report_exit_not_now">Şimdi değil</string>
     <string name="report_exit_dont_ask">Bir daha sorma</string>
     <string name="report_exit_item">Android\'in bildirdikleri</string>
-    <string name="report_exit_item_hint">Arc neden ve ne zaman kapandı</string>
+    <string name="report_exit_item_hint">iGuani neden ve ne zaman kapandı</string>
     <string name="report_exit_trace">Sistem izi</string>
-    <string name="report_exit_trace_hint">Arc\'ın durduğu yer, aynı şekilde temizlenmiş</string>
+    <string name="report_exit_trace_hint">iGuani\'ın durduğu yer, aynı şekilde temizlenmiş</string>
     <string name="report_exit_none">Yakın zamanda beklenmedik bir kapanma bulunamadı.</string>
-    <string name="report_exit_cannot_tell">Bu cihazdaki Android, Arc\'a neden kapandığını söylemiyor.</string>
+    <string name="report_exit_cannot_tell">Bu cihazdaki Android, iGuani\'a neden kapandığını söylemiyor.</string>
     <string name="report_exit_prompt_title">Beklenmedik kapanmadan sonra sor</string>
-    <string name="report_exit_prompt_hint">Android Arc\'ı beklenmedik şekilde kapatırsa, Arc bir sonraki açılışında rapor öner.</string>
+    <string name="report_exit_prompt_hint">Android iGuani\'ı beklenmedik şekilde kapatırsa, iGuani bir sonraki açılışında rapor öner.</string>
     <string name="report_saved_title">Rapor kaydedildi</string>
-    <string name="report_saved">Kaydedildi, tekrar çevrimiçi olunca Arc gönderecek</string>
+    <string name="report_saved">Kaydedildi, tekrar çevrimiçi olunca iGuani gönderecek</string>
     <string name="report_where_title">Sorun nerede?</string>
     <string name="report_where_home">Ana Menü ve satırlar</string>
     <string name="report_where_search">Arama</string>
@@ -4499,7 +4499,7 @@
     <string name="report_where_party">İzleme partisi</string>
     <string name="report_where_other">Başka bir yerde</string>
     <string name="report_item_note_bug_hint">Neyin ters gittiğini yaz. Birkaç kelime en çok yardımcı olur.</string>
-    <string name="report_item_note_idea_hint">Arc\'ın ne yapmasını istediğini yaz.</string>
+    <string name="report_item_note_idea_hint">iGuani\'ın ne yapmasını istediğini yaz.</string>
     <string name="report_sent_list_title">Raporlarım</string>
     <string name="report_sent_list_empty">Gönderdiğin raporlar burada listelenir.</string>
     <string name="report_sent_list_latest">%1$s, %2$s</string>
@@ -4511,24 +4511,24 @@
         <item quantity="other">%1$d yeni</item>
     </plurals>
     <string name="report_my_reports_latest">%1$s: %2$s</string>
-    <string name="report_my_reports_hint">Günde bir kez kontrol edilir. Arc bir hobi projesi, bu yüzden her rapora yanıt verilemiyor.</string>
+    <string name="report_my_reports_hint">Günde bir kez kontrol edilir. iGuani bir hobi projesi, bu yüzden her rapora yanıt verilemiyor.</string>
     <string name="report_my_reports_hint_off">Kontrol kapalı. Raporlarına ne olduğunu görmek için Raporlarımı kontrol et seçeneğini aç.</string>
     <string name="report_follow_title">Raporlarımı kontrol et</string>
-    <string name="report_follow_hint">Arc günde bir kez raporlarının okunup okunmadığına veya düzeltilip düzeltilmediğine bakar. Yalnızca rapor kodları gönderilir.</string>
+    <string name="report_follow_hint">iGuani günde bir kez raporlarının okunup okunmadığına veya düzeltilip düzeltilmediğine bakar. Yalnızca rapor kodları gönderilir.</string>
     <string name="report_status_sent">Gönderildi</string>
     <string name="report_status_read">Okundu</string>
     <string name="report_status_cause_found">Neden bulundu</string>
     <string name="report_status_fixed">Düzeltildi</string>
     <string name="report_status_fixed_in">%1$s sürümünde düzeltildi</string>
-    <string name="report_status_outside">Arc kaynaklı değil</string>
+    <string name="report_status_outside">iGuani kaynaklı değil</string>
     <string name="report_status_closed">Kapatıldı</string>
     <string name="report_status_gone">90 gün sonra silindi</string>
     <string name="report_steps_sent_on">%1$s, %2$s tarihinde gönderildi</string>
     <string name="report_steps_update">Sende %1$s var. Düzeltme güncellemeyle gelecek.</string>
-    <string name="report_steps_outside">Neden Arc dışında: kaynak, eklenti, debrid veya medya sunucusu ya da cihazın kendisi. En iyi sonraki adım başka bir kaynak ya da eklentinin veya hizmetin kendi yardımı.</string>
+    <string name="report_steps_outside">Neden iGuani dışında: kaynak, eklenti, debrid veya medya sunucusu ya da cihazın kendisi. En iyi sonraki adım başka bir kaynak ya da eklentinin veya hizmetin kendi yardımı.</string>
     <string name="report_steps_gone">Raporlar ulaştıktan 90 gün sonra silinir, bu yüzden bu rapor artık kontrol edilemez.</string>
-    <string name="report_steps_not_followed">Bu rapor, Arc raporları takip edemeden önce gönderildi, bu yüzden durumu burada gösterilmiyor.</string>
-    <string name="report_ready_follow">Arc günde bir kez raporunun okunup okunmadığını veya düzeltilip düzeltilmediğini kontrol eder ve bunu Raporlarım bölümünde gösterir.</string>
+    <string name="report_steps_not_followed">Bu rapor, iGuani raporları takip edemeden önce gönderildi, bu yüzden durumu burada gösterilmiyor.</string>
+    <string name="report_ready_follow">iGuani günde bir kez raporunun okunup okunmadığını veya düzeltilip düzeltilmediğini kontrol eder ve bunu Raporlarım bölümünde gösterir.</string>
     <string name="report_ready_follow_off">Bu raporu takip etmek için sonraki ekrandaki kodu telefonunla tara.</string>
     <string name="report_notice_title">Raporunda yenilik var</string>
     <plurals name="report_notice_many_title">
@@ -4560,13 +4560,13 @@
     <string name="display_mode_measured_off">Ekran %1$s Hz hızında çalışıyor, %2$s Hz değil</string>
     <string name="qms_hint_title">TV\'niz filmin kare hızını korumuyor</string>
     <string name="qms_hint_fix">En iyi çözüm: TV\'de QMS\'yi kapatın</string>
-    <string name="qms_hint_fix_hint">TV\'nin bu HDMI girişine ait kendi ayarlarında. Arc bunu değiştiremez.</string>
+    <string name="qms_hint_fix_hint">TV\'nin bu HDMI girişine ait kendi ayarlarında. iGuani bunu değiştiremez.</string>
     <string name="qms_hint_off">Kare hızı eşleştirmeyi kapat</string>
     <string name="qms_hint_keep">Olduğu gibi bırak</string>
     <string name="sub_prefer_addon_subtitles">Önce eklenti altyazıları</string>
     <string name="sub_prefer_addon_subtitles_desc">İkisi de sizin dilinizdeyse dosyanın kendi altyazısı yerine eklenti altyazısını seçer. Hiçbir eklentide yoksa dosyanın kendi altyazısı kullanılır.</string>
     <string name="playback_afr_seamless_switch">Siyah ekran olmadan yenileme hızını değiştir (QMS)</string>
-    <string name="playback_afr_seamless_switch_sub">TV\'niz tam mod değişimi olmadan yenileme hızını değiştirebilir. Filmler siyah ekran olmadan başlar, ancak bazı cihazlarda görüntü daha az düzgün akar. Kapalı: Arc tam mod değişimi yapar.</string>
+    <string name="playback_afr_seamless_switch_sub">TV\'niz tam mod değişimi olmadan yenileme hızını değiştirebilir. Filmler siyah ekran olmadan başlar, ancak bazı cihazlarda görüntü daha az düzgün akar. Kapalı: iGuani tam mod değişimi yapar.</string>
     <string name="playback_afr_settle_delay">Yenileme hızı değişiminden sonra gecikme</string>
     <string name="playback_afr_settle_delay_sub">Yenileme hızı değiştikten sonra filmin televizyonu ne kadar bekleyeceği. Filmler bir alıcı veya ses çubuğu üzerinden siyah ekranla ya da sessiz başlıyorsa artırın.</string>
     <string name="playback_afr_settle_delay_auto">Otomatik</string>
@@ -4574,12 +4574,12 @@
     <string name="playback_afr_settle_delay_seconds">%1$d sn</string>
     <string name="playback_afr_allow_low_rates">25 ve 30 Hz\'e izin ver</string>
     <string name="playback_afr_allow_low_rates_sub">25 ve 30 fps videoları, TV destekliyorsa 50 ve 60 Hz yerine 25 ve 30 Hz\'de oynatır.</string>
-    <string name="qms_hint_body_v2">Arc %1$s Hz istedi, ancak ekranınız %2$s Hz\'de çalışıyor. %3$s</string>
-    <string name="qms_hint_body_qms_v2">Arc %1$s Hz istedi. Televizyonunuz tam geçiş yapmadan yenileme hızını değiştirdi (QMS) ve %2$s Hz\'de çalışıyor. %3$s</string>
+    <string name="qms_hint_body_v2">iGuani %1$s Hz istedi, ancak ekranınız %2$s Hz\'de çalışıyor. %3$s</string>
+    <string name="qms_hint_body_qms_v2">iGuani %1$s Hz istedi. Televizyonunuz tam geçiş yapmadan yenileme hızını değiştirdi (QMS) ve %2$s Hz\'de çalışıyor. %3$s</string>
     <string name="qms_hint_effect_repeat">Yaklaşık her %1$d saniyede bir kare tekrarlanabilir.</string>
     <string name="qms_hint_effect_judder">Bu, düzenli bir takılma olarak görünür.</string>
-    <string name="qms_hint_mode_tip">Bazı kutular ve alıcılarda tam film kare hızları (23,976 Hz) için, genellikle kesirli kare hızı denen bir ayar vardır. Arc bunu değiştiremez.</string>
-    <string name="qms_hint_off_hint_qms">Arc bu durumda filmin kare hızını istemeyi bırakır. Televizyonunuz yine de yenileme hızını kendisi değiştirebilir.</string>
+    <string name="qms_hint_mode_tip">Bazı kutular ve alıcılarda tam film kare hızları (23,976 Hz) için, genellikle kesirli kare hızı denen bir ayar vardır. iGuani bunu değiştiremez.</string>
+    <string name="qms_hint_off_hint_qms">iGuani bu durumda filmin kare hızını istemeyi bırakır. Televizyonunuz yine de yenileme hızını kendisi değiştirebilir.</string>
     <string name="qms_hint_ok">Tamam</string>
     <string name="about_update_optimize_install_title">Güncellemeleri kurulum sırasında optimize et</string>
     <string name="about_update_optimize_install_subtitle">Güncellemeden sonra ilk açılış daha hızlı olur, ancak uygulama kurulum sırasında yaklaşık bir dakika kapanır. Bunun yerine Android yükleyici ekranını kullanmak için kapatın</string>
