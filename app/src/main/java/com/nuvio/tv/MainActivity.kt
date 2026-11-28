@@ -492,6 +492,8 @@ open class MainActivity : ComponentActivity() {
         val launchEpisode = intent?.getIntExtra("episode", -1)?.takeIf { it >= 0 }
         val launchEpisodeTitle = intent?.getStringExtra("episodeTitle")
         captureDeepLinkIntent(intent)
+        com.nuvio.tv.iguani.Iguani.init(this)
+        com.nuvio.tv.iguani.Iguani.loadTheme()
 
         setContent { InstallGentlePrefetchScheduler(); LauncherOnlySemantics(rememberLauncherOnlyAccessibility().value) {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
@@ -1034,6 +1036,9 @@ open class MainActivity : ComponentActivity() {
                                 androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
                                 NuvioNavHost(navController, startDestination, hideBuiltInHeaders = hideHeaders)
                                 FormatCheckHost(navController)
+                                // iGuani: seasonal theme effects (snow / fireworks) over Home and service pages
+                                val iguaniRoute by navController.currentBackStackEntryAsState()
+                                com.nuvio.tv.iguani.IguaniThemeEffects(iguaniRoute?.destination?.route)
                                 }
                             }
                         }
