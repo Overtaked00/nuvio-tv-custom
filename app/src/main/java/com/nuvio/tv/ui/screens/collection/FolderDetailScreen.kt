@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -1321,7 +1323,7 @@ private fun BigRankNumber(text: String, color: androidx.compose.ui.graphics.Colo
  * iGuani: the service page's pill bar (Browse + up to 5 categories). It stays on screen, so the
  * highlight never gets lost; resting on a pill for a moment shows its content below.
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun IguaniPillBar(
     uiState: FolderDetailUiState,
@@ -1344,27 +1346,48 @@ private fun IguaniPillBar(
         if (target < 0) { if (!isBrowsing) onShowBrowse() } else if (isBrowsing || target != currentTab) onShowTab(target)
     }
     val selectedPos = if (browsing) 0 else (pills.indexOfFirst { it.index == uiState.selectedTabIndex } + 1).coerceAtLeast(0)
-    TabRow(
-        selectedTabIndex = selectedPos,
-        indicator = { _, _ -> },
-        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs)
+    // A row that slides sideways: every pill stays reachable with Right/Left even when it is off screen
+    // (a fixed tab row left the last pills unreachable, so Right dropped down into the shows).
+    val requesters = remember(pills.size) { List(pills.size + 1) { FocusRequester() } }
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRestorer { requesters.getOrNull(selectedPos) ?: FocusRequester.Default }
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        var browseFocused by remember { mutableStateOf(false) }
-        Tab(
-            selected = browsing,
-            onFocus = { focusedPill = -1 },
-            onClick = { focusedPill = -1; onShowBrowse() },
-            modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
-        ) { PillTabLabel("Browse", selected = browsing, focused = browseFocused, brand = brand) }
-        pills.forEach { (index, tab) ->
-            var pillFocused by remember { mutableStateOf(false) }
-            val selected = !browsing && index == uiState.selectedTabIndex
-            Tab(
-                selected = selected,
-                onFocus = { focusedPill = index },
-                onClick = { focusedPill = index; onShowTab(index) },
-                modifier = Modifier.onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
-            ) { PillTabLabel(customTabLabel(tab.label), selected = selected, focused = pillFocused, brand = brand) }
+        IguaniPill("Browse", selected = browsing, brand = brand, requester = requesters[0],
+            onFocus = { focusedPill = -1 }, onClick = { focusedPill = -1; onShowBrowse() })
+        pills.forEachIndexed { pos, (index, tab) ->
+            IguaniPill(customTabLabel(tab.label), selected = !browsing && index == uiState.selectedTabIndex, brand = brand,
+                requester = requesters[pos + 1], onFocus = { focusedPill = index }, onClick = { focusedPill = index; onShowTab(index) })
         }
     }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun IguaniPill(
+    label: String,
+    selected: Boolean,
+    brand: androidx.compose.ui.graphics.Color?,
+    requester: FocusRequester,
+    onFocus: () -> Unit,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    androidx.tv.material3.Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .focusRequester(requester)
+            .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() },
+        shape = androidx.tv.material3.ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+        colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+            pressedContainerColor = androidx.compose.ui.graphics.Color.Transparent
+        ),
+        scale = androidx.tv.material3.ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
+    ) { PillTabLabel(label, selected = selected, focused = focused, brand = brand) }
 }
