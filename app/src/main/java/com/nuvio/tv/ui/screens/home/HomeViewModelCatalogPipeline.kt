@@ -63,7 +63,7 @@ internal fun HomeViewModel.observeCollectionsPipeline() {
             .collectLatest { collections ->
                 // Deduplicate by collection ID (keep last occurrence) to prevent
                 // duplicate LazyColumn keys when users import overlapping collections.
-                collectionsCache = collections.associateBy { it.id }.values.toList()
+                collectionsCache = collections.associateBy { it.id }.values.map { com.nuvio.tv.iguani.Iguani.reorder(it) }
                 rebuildCatalogOrder(addonsCache)
                 scheduleUpdateCatalogRows()
             }

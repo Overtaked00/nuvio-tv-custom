@@ -299,7 +299,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val catalogTypeSuffixEnabled: Flow<Boolean> = profileFlow { prefs ->
-        prefs[catalogTypeSuffixEnabledKey] ?: true
+        prefs[catalogTypeSuffixEnabledKey] ?: false   // iGuani: "Trending Movies", not "Trending Movies - Movie"
     }
 
     val classicFocusGradientEnabled: Flow<Boolean> = profileFlow { prefs ->
@@ -307,7 +307,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val focusedPosterBackdropExpandEnabled: Flow<Boolean> = profileFlow { prefs ->
-        prefs[focusedPosterBackdropExpandEnabledKey] ?: true
+        prefs[focusedPosterBackdropExpandEnabledKey] ?: false   // iGuani: off by default
     }
 
     val focusedPosterBackdropExpandDelaySeconds: Flow<Int> = profileFlow { prefs ->

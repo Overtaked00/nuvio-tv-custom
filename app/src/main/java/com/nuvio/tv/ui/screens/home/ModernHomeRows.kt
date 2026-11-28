@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.home
 
+import coil3.gif.repeatCount
+
 import androidx.compose.ui.unit.Constraints
 import com.nuvio.tv.ui.v2.components.v2FocusDrawsOwnEdge
 import kotlin.math.roundToInt
@@ -2247,6 +2249,7 @@ private fun FocusGifOverlay(
     val gifModel = remember(context, focusGifUrl, requestWidthPx, requestHeightPx) {
         ImageRequest.Builder(context)
             .data(focusGifUrl)
+            .repeatCount(0)   // iGuani: tile logo animation plays once, then rests on the logo
             .memoryCacheKey("${focusGifUrl}_${requestWidthPx}x${requestHeightPx}")
             .size(width = requestWidthPx, height = requestHeightPx)
             .build()
