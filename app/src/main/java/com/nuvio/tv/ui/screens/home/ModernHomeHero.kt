@@ -178,7 +178,9 @@ internal fun ModernHeroMediaLayer(
                         alpha = 1f - transitionProgressState.value
                     },
                 contentScale = ContentScale.Crop,
-                alignment = Alignment.TopEnd
+                // iGuani: our service pictures are the slideshow's first frame; line them up like the video
+                // (centred) so the switch from picture to slideshow doesn't jump sideways.
+                alignment = if ((model as? coil3.request.ImageRequest)?.data?.toString()?.contains("nuvio-tiles") == true) Alignment.Center else Alignment.TopEnd
             )
         }
         if (shouldPlay) {
