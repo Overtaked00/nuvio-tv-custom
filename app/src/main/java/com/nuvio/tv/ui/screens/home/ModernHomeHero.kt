@@ -195,7 +195,7 @@ internal fun ModernHeroMediaLayer(
                     onFirstFrameRendered = onFirstFrameRendered,
                     muted = mutedVal,
                     cropToFill = true,
-                    overscanZoom = MODERN_TRAILER_OVERSCAN_ZOOM,
+                    overscanZoom = if (trailerUrlVal?.contains("nuvio-tiles") == true) 1f else MODERN_TRAILER_OVERSCAN_ZOOM,
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {

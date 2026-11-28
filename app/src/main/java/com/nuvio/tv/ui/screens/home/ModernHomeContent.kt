@@ -892,8 +892,10 @@ fun ModernHomeContent(
                 shouldPlayCollectionHeroVideoState
             ) {
                 derivedStateOf {
+                    // iGuani: only real trailers take over the screen; a service tile's video plays
+                    // behind the rows, so the rows never suddenly disappear.
                     fullScreenBackdrop &&
-                        (shouldPlayCatalogHeroTrailerState.value || shouldPlayCollectionHeroVideoState.value) &&
+                        shouldPlayCatalogHeroTrailerState.value && !shouldPlayCollectionHeroVideoState.value &&
                         heroTrailerFirstFrameRendered
                 }
             }
