@@ -6,6 +6,8 @@
 
 package com.nuvio.tv.ui.components
 
+import coil3.gif.repeatCount
+
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.contentTextDirection
 
@@ -344,7 +346,11 @@ private fun FolderCard(
                     label = "gifFadeIn"
                 )
                 AsyncImage(
-                    model = focusGifUrl,
+                    // iGuani: play the tile animation once, then rest on its last frame (the logo)
+                    model = coil3.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                        .data(focusGifUrl)
+                        .repeatCount(0)
+                        .build(),
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxSize()

@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.home
 
+import coil3.gif.repeatCount
+
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.view.KeyEvent as AndroidKeyEvent
@@ -1441,6 +1443,7 @@ private fun ModernCarouselCard(
                         val gifModel = remember(context, focusGifUrl, requestWidthPx, requestHeightPx) {
                             ImageRequest.Builder(context)
                                 .data(focusGifUrl)
+                                .repeatCount(0)   // iGuani: tile logo animation plays once, then rests on the logo
                                 .memoryCacheKey("${focusGifUrl}_${requestWidthPx}x${requestHeightPx}")
                                 .size(width = requestWidthPx, height = requestHeightPx)
                                 .build()
