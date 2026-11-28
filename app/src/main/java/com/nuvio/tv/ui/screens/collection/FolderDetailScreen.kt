@@ -34,6 +34,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -1228,18 +1231,7 @@ private fun TopTenRow(
             itemsIndexed(catalogRow.items.take(10), key = { i, it -> "${it.id}_$i" }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        text = "${index + 1}",
-                        style = androidx.compose.ui.text.TextStyle(
-                            fontSize = 150.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                            letterSpacing = (-10).sp,
-                            drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f)
-                        ),
-                        color = numberStroke,
-                        maxLines = 1,
-                        modifier = Modifier.padding(bottom = 0.dp).offset(x = 16.dp)
-                    )
+                    BigRankNumber(text = "${index + 1}", color = numberStroke, modifier = Modifier.offset(x = 16.dp))
                     val shape = RoundedCornerShape(10.dp)
                     Card(
                         onClick = { onItemClick(item.id, item.apiType, catalogRow.addonBaseUrl) },
@@ -1272,5 +1264,42 @@ private fun TopTenRow(
                 }
             }
         }
+    }
+}
+
+
+/**
+ * iGuani: an outlined rank number drawn as ONE merged shape, so digits built from overlapping
+ * pieces (3, 4, 1...) show a clean outline with no lines inside.
+ */
+@Composable
+private fun BigRankNumber(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val textPx = with(density) { 150.sp.toPx() }
+    val strokePx = with(density) { 2.5.dp.toPx() }
+    val paint = remember(textPx) {
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = textPx
+            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)
+            letterSpacing = -0.06f
+        }
+    }
+    val outline = remember(text, textPx) {
+        val raw = android.graphics.Path()
+        paint.getTextPath(text, 0, text.length, 0f, 0f, raw)
+        val merged = android.graphics.Path()
+        merged.op(raw, android.graphics.Path.Op.UNION)          // join overlapping pieces into one shape
+        val bounds = android.graphics.RectF(); merged.computeBounds(bounds, true)
+        merged.offset(-bounds.left + strokePx, -bounds.top + strokePx)
+        Triple(merged, bounds.width() + strokePx * 2, bounds.height() + strokePx * 2)
+    }
+    val (path, w, h) = outline
+    androidx.compose.foundation.Canvas(modifier = modifier.size(with(density) { w.toDp() }, with(density) { h.toDp() })) {
+        drawContext.canvas.nativeCanvas.drawPath(path, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = strokePx
+            strokeJoin = android.graphics.Paint.Join.ROUND
+            this.color = color.toArgb()
+        })
     }
 }
