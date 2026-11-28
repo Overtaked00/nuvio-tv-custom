@@ -6,7 +6,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,10 +30,18 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -169,6 +181,9 @@ fun FolderDetailScreen(
             scrollToTopTrigger = scrollToTopTrigger
         )
     } else {
+        LaunchedEffect(folder.id) { com.nuvio.tv.iguani.Iguani.recordOpen(folder.id) }
+        Box(modifier = Modifier.fillMaxSize().background(serviceBackground(folder.id) ?: androidx.compose.ui.graphics.Color.Transparent)) {
+        if (folder.id.startsWith("svc-")) com.nuvio.tv.iguani.IguaniServiceBackground()
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -205,24 +220,67 @@ fun FolderDetailScreen(
                     }
                 )
                 FolderViewMode.ROWS -> {
+                    // iGuani: one header and one pill bar that stay on screen. Moving across the pills
+                    // switches the content below after a short pause (no click needed); Down goes into it.
+                    var browsing by remember(folder.id) { mutableStateOf(true) }
+                    // Once a pill has been used, the rows/grid below must not pull the highlight down
+                    // to a show by themselves (that made Right on a pill drop onto a poster).
+                    var pillUsed by remember(folder.id) { mutableStateOf(false) }
                     FolderHeader(folder = folder)
-                    RowsContent(
+                    IguaniPillBar(
                         uiState = uiState,
-                        focusState = rowsFocusState,
-                        onNavigateToDetail = onNavigateToDetail,
-                        isItemWatched = isItemWatched,
-                        onLoadMoreCatalog = viewModel::loadMoreForCatalog,
-                        onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
-                            viewModel.saveRowsFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
-                        },
-                        onItemFocus = viewModel::onItemFocused,
-                        onItemLongPress = { item, addonBaseUrl ->
-                            viewModel.posterOptions.show(item, addonBaseUrl)
-                        }
+                        folder = folder,
+                        browsing = browsing,
+                        onShowBrowse = { pillUsed = true; browsing = true },
+                        onShowTab = { index -> pillUsed = true; viewModel.selectTab(index); browsing = false }
                     )
+                    if (browsing) {
+                        RowsContent(
+                            folder = null,
+                            brandFolderId = folder.id,
+                            autoFocus = !pillUsed,
+                            uiState = uiState,
+                            focusState = rowsFocusState,
+                            onNavigateToDetail = onNavigateToDetail,
+                            isItemWatched = isItemWatched,
+                            onLoadMoreCatalog = viewModel::loadMoreForCatalog,
+                            onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
+                                viewModel.saveRowsFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
+                            },
+                            onItemFocus = viewModel::onItemFocused,
+                            onItemLongPress = { item, addonBaseUrl ->
+                                viewModel.posterOptions.show(item, addonBaseUrl)
+                            }
+                        )
+                    } else {
+                        BackHandler { browsing = true }
+                        TabbedGridContent(
+                            uiState = uiState,
+                            folder = folder,
+                            showHeader = false,
+                            autoFocus = !pillUsed,
+                            tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
+                            onSelectTab = viewModel::selectTab,
+                            onNavigateToDetail = onNavigateToDetail,
+                            isItemWatched = isItemWatched,
+                            onLoadMore = { viewModel.loadMoreItems(uiState.selectedTabIndex) },
+                            onSaveFocusState = { verticalIndex, verticalOffset, focusedItemKey ->
+                                viewModel.saveTabFocusState(
+                                    tabIndex = uiState.selectedTabIndex,
+                                    verticalScrollIndex = verticalIndex,
+                                    verticalScrollOffset = verticalOffset,
+                                    focusedItemKey = focusedItemKey
+                                )
+                            },
+                            onItemLongPress = { item, addonBaseUrl ->
+                                viewModel.posterOptions.show(item, addonBaseUrl)
+                            }
+                        )
+                    }
                 }
                 FolderViewMode.FOLLOW_LAYOUT -> {} // handled above
             }
+        }
         }
     }
 
@@ -236,8 +294,113 @@ fun FolderDetailScreen(
     )
 }
 
+/** Nuvio Custom: one fixed-size pill tab. Selected = filled with the service colour, focused = white ring. */
+@Composable
+private fun PillTabLabel(label: String, selected: Boolean, focused: Boolean, brand: androidx.compose.ui.graphics.Color?) {
+    val accent = brand ?: NuvioTheme.colors.FocusRing
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = Modifier
+            .width(190.dp)
+            .height(46.dp)
+            .clip(shape)
+            .background(if (selected) accent else androidx.compose.ui.graphics.Color.Transparent)
+            .border(
+                width = 2.dp,
+                color = when {
+                    focused -> androidx.compose.ui.graphics.Color.White
+                    selected -> accent
+                    else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f)
+                },
+                shape = shape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected && accent.luminance() > 0.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 14.dp)
+        )
+    }
+}
+
+/** Nuvio Custom: page background per streaming service (Netflix near-black, Crunchyroll black, ...). */
+private fun serviceBackground(folderId: String?): androidx.compose.ui.graphics.Color? = when (folderId) {
+    "svc-netflix" -> androidx.compose.ui.graphics.Color(0xFF141414)
+    "svc-crunchyroll", "svc-max", "svc-apple", "svc-peacock" -> androidx.compose.ui.graphics.Color(0xFF000000)
+    "svc-disney" -> androidx.compose.ui.graphics.Color(0xFF1A1D29)
+    "svc-prime" -> androidx.compose.ui.graphics.Color(0xFF0F171E)
+    "svc-hulu" -> androidx.compose.ui.graphics.Color(0xFF0B0C0F)
+    "svc-paramount" -> androidx.compose.ui.graphics.Color(0xFF0C1A3A)
+    else -> null
+}
+
+private fun isContinueWatchingTab(label: String) = label.startsWith("Continue Watching", ignoreCase = true)
+
+/** iGuani: Top 10 rows get big rank numbers and are never pills. */
+internal fun isTopTenTab(label: String) = label.startsWith("Top 10", ignoreCase = true)
+
+/**
+ * iGuani: each row's own id. Several rows can come from ONE list filtered by genre (Kitsu Action /
+ * Fantasy / Romance / Comedy); keyed by the list alone they shared one scroll position and focus memory,
+ * so moving in one row moved the others too.
+ */
+private fun iguaniRowKey(row: com.nuvio.tv.domain.model.CatalogRow, tab: FolderTab): String = row.key() + "|" + tab.label
+
+/** iGuani: a Top 10 row, recognised by its list id too (works even before the addon's names load). */
+private fun FolderTab.isTopTen(): Boolean = isTopTenTab(label) ||
+    ((source as? com.nuvio.tv.domain.model.AddonCatalogCollectionSource)?.catalogId?.contains("top10", ignoreCase = true) == true)
+
+/** iGuani: at most this many category pills per service (the first category rows of the folder). */
+private const val MAX_PILLS = 5
+
+/** Nuvio Custom: brand colour for streaming-service pages (folder ids from the Streaming Services collection). */
+private fun serviceBrandColor(folderId: String?): androidx.compose.ui.graphics.Color? = when (folderId) {
+    "svc-netflix" -> androidx.compose.ui.graphics.Color(0xFFE50914)
+    "svc-hulu" -> androidx.compose.ui.graphics.Color(0xFF1CE783)
+    "svc-disney" -> androidx.compose.ui.graphics.Color(0xFF2F8BFF)
+    "svc-max" -> androidx.compose.ui.graphics.Color(0xFF6E5BFF)
+    "svc-prime" -> androidx.compose.ui.graphics.Color(0xFF1FA2FF)
+    "svc-apple" -> androidx.compose.ui.graphics.Color(0xFFF5F5F7)
+    "svc-paramount" -> androidx.compose.ui.graphics.Color(0xFF3D7BFF)
+    "svc-crunchyroll" -> androidx.compose.ui.graphics.Color(0xFFF47521)
+    "svc-peacock" -> androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+    else -> null
+}
+
+/** Nuvio Custom: short tab names ("Continue Watching · Netflix" -> "Continue Watching"). */
+private fun customTabLabel(label: String): String = when {
+    label.startsWith("Continue Watching", ignoreCase = true) -> "Continue Watching"
+    label.startsWith("Current Season", ignoreCase = true) -> "This Season"
+    label.startsWith("Upcoming Season", ignoreCase = true) -> "Next Season"
+    label.contains(" · ") -> label.substringAfterLast(" · ").trim()       // "Popular Anime · Action" -> "Action"
+    else -> label.substringBefore(" - ").trim().ifEmpty { label }
+}
+
 @Composable
 private fun FolderHeader(folder: com.nuvio.tv.domain.model.CollectionFolder) {
+    // iGuani: a streaming service shows only its clean logo (e.g. the red NETFLIX wordmark).
+    if (!folder.titleLogoUrl.isNullOrBlank()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.sm)
+                .height(56.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            AsyncImage(
+                model = folder.titleLogoUrl,
+                contentDescription = folder.title,
+                modifier = Modifier.height(56.dp).widthIn(max = 360.dp),
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.CenterStart
+            )
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -292,68 +455,54 @@ private fun TabbedGridContent(
     onLoadMore: () -> Unit = {},
     isItemWatched: (MetaPreview) -> Boolean = { false },
     onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
-    scoutAction: (@Composable () -> Unit)? = null
+    scoutAction: (@Composable () -> Unit)? = null,
+    onBrowse: (() -> Unit)? = null,
+    showHeader: Boolean = true,
+    autoFocus: Boolean = true
 ) {
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
+    val browseOffset = if (onBrowse != null) 1 else 0
+    val brand = serviceBrandColor(folder.id)
     var gridHasFocus by remember { mutableStateOf(false) }
     var gridScrollToTopTrigger by remember { mutableIntStateOf(0) }
 
     // Grid Back: focus on grid -> move focus to active tab (grid stays scrolled).
-    BackHandler(enabled = gridHasFocus && uiState.tabs.size > 1) {
+    BackHandler(enabled = showHeader && gridHasFocus && uiState.tabs.size > 1) {
         tabFocusRequesters.getOrNull(uiState.selectedTabIndex)?.let { runCatching { it.requestFocus() } }
     }
 
+    if (showHeader) {
+    FolderHeader(folder = folder)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        if (!folder.coverImageUrl.isNullOrBlank()) {
-            val iconWidth: androidx.compose.ui.unit.Dp
-            val iconHeight: androidx.compose.ui.unit.Dp
-            when (folder.tileShape) {
-                com.nuvio.tv.domain.model.PosterShape.POSTER -> { iconWidth = NuvioTheme.spacing.xxl; iconHeight = NuvioTheme.spacing.xxxl }
-                com.nuvio.tv.domain.model.PosterShape.LANDSCAPE -> { iconWidth = 64.dp; iconHeight = 36.dp }
-                com.nuvio.tv.domain.model.PosterShape.SQUARE -> { iconWidth = NuvioTheme.spacing.xxxl; iconHeight = NuvioTheme.spacing.xxxl }
-            }
-            AsyncImage(
-                model = folder.coverImageUrl,
-                contentDescription = null,
-                modifier = Modifier
-                    .width(iconWidth)
-                    .height(iconHeight)
-                    .clip(RoundedCornerShape(NuvioTheme.radii.sm)),
-                contentScale = ContentScale.FillBounds
-            )
-        } else if (!folder.coverEmoji.isNullOrBlank()) {
-            Text(
-                text = folder.coverEmoji,
-                style = MaterialTheme.typography.headlineLarge
-            )
-        }
-        Text(
-            text = folder.title,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                textDirection = folder.title.contentTextDirection()
-            ),
-            color = NuvioTheme.colors.TextPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 300.dp)
-        )
         scoutAction?.invoke()
 
-        if (uiState.tabs.size > 1) {
+        if (uiState.tabs.size > 1 || onBrowse != null) {
             TabRow(
-                selectedTabIndex = uiState.selectedTabIndex,
+                selectedTabIndex = uiState.selectedTabIndex + browseOffset,
+                indicator = { _, _ -> },
                 modifier = Modifier
                     .focusRestorer {
                         tabFocusRequesters.getOrNull(uiState.selectedTabIndex) ?: FocusRequester.Default
                     }
             ) {
+                if (onBrowse != null) {
+                    var browseFocused by remember { mutableStateOf(false) }
+                    Tab(
+                        selected = false, onFocus = {}, onClick = { onBrowse() },
+                        modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
+                    ) { PillTabLabel("Browse", selected = false, focused = browseFocused, brand = brand) }
+                }
+                val pillIndexes = uiState.tabs.withIndex()
+                    .filter { (_, t) -> t.isAllTab || (!isContinueWatchingTab(t.label) && !t.isTopTen()) }
+                    .map { it.index }.let { if (onBrowse != null) it.take(MAX_PILLS) else it }.toSet()
                 uiState.tabs.forEachIndexed { index, tab ->
+                    if (index !in pillIndexes) return@forEachIndexed
+                    var pillFocused by remember { mutableStateOf(false) }
                     Tab(
                         selected = index == uiState.selectedTabIndex,
                         onFocus = { onSelectTab(index) },
@@ -361,36 +510,22 @@ private fun TabbedGridContent(
                             onSelectTab(index)
                             gridScrollToTopTrigger++
                         },
-                        modifier = if (index < tabFocusRequesters.size) {
+                        modifier = (if (index < tabFocusRequesters.size) {
                             Modifier.focusRequester(tabFocusRequesters[index])
-                        } else Modifier
+                        } else Modifier).onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm),
-                            horizontalAlignment = Alignment.Start
-                        ) {
-                            Text(
-                                text = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else tab.label,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            if (uiState.catalogTypeSuffixEnabled && tab.typeLabel.isNotBlank()) {
-                                val localizedType = when {
-                                    tab.isAllTab -> stringResource(R.string.collections_tab_combined)
-                                    tab.rawType.lowercase() == "movie" -> stringResource(R.string.type_movie)
-                                    tab.rawType.lowercase() == "series" -> stringResource(R.string.type_series)
-                                    else -> tab.typeLabel
-                                }
-                                Text(
-                                    text = localizedType,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = NuvioTheme.colors.TextTertiary
-                                )
-                            }
-                        }
+                        PillTabLabel(
+                            label = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else customTabLabel(tab.label),
+                            selected = index == uiState.selectedTabIndex,
+                            focused = pillFocused,
+                            brand = brand
+                        )
                     }
                 }
             }
         }
+    }
+
     }
 
     val currentTab = uiState.tabs.getOrNull(uiState.selectedTabIndex)
@@ -456,6 +591,7 @@ private fun TabbedGridContent(
             }
 
             LaunchedEffect(items, tabFocusState.hasSavedFocus, tabFocusState.focusedItemKey) {
+                if (!autoFocus) return@LaunchedEffect
                 val targetKey = tabFocusState.focusedItemKey ?: return@LaunchedEffect
                 if (!tabFocusState.hasSavedFocus) return@LaunchedEffect
                 val requester = itemFocusRequesters[targetKey] ?: return@LaunchedEffect
@@ -592,6 +728,10 @@ private fun TabbedGridContent(
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun RowsContent(
+    folder: com.nuvio.tv.domain.model.CollectionFolder? = null,
+    brandFolderId: String? = folder?.id,
+    autoFocus: Boolean = true,
+    onOpenTab: ((Int) -> Unit)? = null,
     uiState: FolderDetailUiState,
     focusState: HomeScreenFocusState,
     onNavigateToDetail: (String, String, String) -> Unit,
@@ -660,7 +800,7 @@ private fun RowsContent(
             currentSourceTabs.forEach { tab ->
                 val row = tab.catalogRow
                 if (row != null) {
-                    val rowKey = row.key()
+                    val rowKey = iguaniRowKey(row, tab)
                     val focusedIdx = rowFocusedItemIndex[rowKey] ?: 0
                     val itemId = row.items.getOrNull(focusedIdx)?.id ?: ""
                     itemKeys[rowKey] = itemId
@@ -688,7 +828,7 @@ private fun RowsContent(
                 sourceTabs.forEach { tab ->
                     val row = tab.catalogRow
                     if (row != null) {
-                        val rowKey = row.key()
+                        val rowKey = iguaniRowKey(row, tab)
                         if (rowKey == savedRowKey) {
                             val itemIdx = if (savedItemKey != null) {
                                 row.items.indexOfFirst { it.id == savedItemKey }.coerceAtLeast(0)
@@ -716,6 +856,46 @@ private fun RowsContent(
     }
 
     val loadMoreLabel = stringResource(R.string.action_load_more)
+
+    // Nuvio Custom: folder header with a tab bar. "Browse" (these rows) is selected; another tab
+    // opens that category as a grid (onOpenTab). Without onOpenTab a tab scrolls to its row.
+    if (folder != null) {
+        FolderHeader(folder = folder)
+        if (sourceTabs.isNotEmpty()) {
+            val brand = serviceBrandColor(folder.id)
+            TabRow(
+                selectedTabIndex = 0,
+                indicator = { _, _ -> },
+                modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs)
+            ) {
+                var browseFocused by remember { mutableStateOf(false) }
+                Tab(
+                    selected = true, onFocus = {}, onClick = {},
+                    modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
+                ) { PillTabLabel("Browse", selected = true, focused = browseFocused, brand = brand) }
+                val pillTabs = sourceTabs.filter { !isContinueWatchingTab(it.label) && !it.isTopTen() }.take(MAX_PILLS)
+                sourceTabs.forEachIndexed { index, tab ->
+                    if (tab !in pillTabs) return@forEachIndexed
+                    var pillFocused by remember { mutableStateOf(false) }
+                    Tab(
+                        selected = false,
+                        onFocus = {},
+                        onClick = {
+                            val open = onOpenTab
+                            if (open != null) {
+                                open(uiState.tabs.indexOf(tab).coerceAtLeast(0))
+                            } else {
+                                folderScope.launch { columnListState.animateScrollToItem(index) }
+                            }
+                        },
+                        modifier = Modifier.onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
+                    ) {
+                        PillTabLabel(customTabLabel(tab.label), selected = false, focused = pillFocused, brand = brand)
+                    }
+                }
+            }
+        }
+    }
 
     LazyColumn(
         state = columnListState,
@@ -778,7 +958,7 @@ private fun RowsContent(
             // Compute rowKey early so we can use it as item key for focus restoration
             val catalogRow = tab.catalogRow
             val rowKey = if (catalogRow != null) {
-                catalogRow.key()
+                iguaniRowKey(catalogRow, tab)
             } else {
                 "row_${index}_${tab.label}"
             }
@@ -837,6 +1017,27 @@ private fun RowsContent(
                             }
                         }
                     }
+                    catalogRow != null && tab.isTopTen() -> {
+                        TopTenRow(
+                            title = when {
+                                isTopTenTab(tab.label) -> tab.label
+                                isTopTenTab(catalogRow.catalogName) -> catalogRow.catalogName
+                                catalogRow.catalogId == "anime-top10" -> "Top 10 Trending Anime"
+                                catalogRow.catalogId == "anime-top10-movies" -> "Top 10 Trending Anime Movies"
+                                catalogRow.catalogId.contains("movie", ignoreCase = true) -> "Top 10 Movies"
+                                else -> "Top 10 Shows"
+                            },
+                            catalogRow = catalogRow,
+                            brand = serviceBrandColor(brandFolderId) ?: NuvioTheme.colors.FocusRing,
+                            entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
+                            onItemFocused = { itemIndex ->
+                                currentFocusedRowKey.value = rowKey
+                                rowFocusedItemIndex[rowKey] = itemIndex
+                            },
+                            onItemClick = onNavigateToDetail,
+                            onItemLongPress = onItemLongPress
+                        )
+                    }
                     catalogRow != null -> {
                         val listState = rowStates.getOrPut(rowKey) {
                             LazyListState(
@@ -845,7 +1046,9 @@ private fun RowsContent(
                         }
                         val rowFocusRequester = rowFocusRequesters.getOrPut(rowKey) { FocusRequester() }
                         CatalogRowSection(
-                            catalogRow = catalogRow,
+                            // iGuani: genre rows are titled by their genre ("Action"), not the list's name
+                            catalogRow = if (tab.label.contains(" · ") && !tab.label.startsWith("Current Season") &&
+                                !tab.label.startsWith("Upcoming Season")) catalogRow.copy(catalogName = customTabLabel(tab.label)) else catalogRow,
                             onItemClick = onNavigateToDetail,
                             onItemLongPress = onItemLongPress,
                             posterCardStyle = posterCardStyle,
@@ -874,6 +1077,7 @@ private fun RowsContent(
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
                             enableRowFocusRestorer = true,
                             focusedItemIndex = when {
+                                !autoFocus -> -1
                                 focusState.hasSavedFocus && focusState.focusedRowKey == rowKey ->
                                     focusState.focusedItemIndex
                                 !focusState.hasSavedFocus && index == 0 -> 0
@@ -1025,4 +1229,193 @@ private fun FollowLayoutContent(
             blockLeftOnFirstExpandedItem = true
         )
     }
+}
+
+
+/**
+ * iGuani: a Top 10 row — big outlined rank numbers behind each poster, like the streaming apps.
+ * The title's source note (e.g. "Disney+ official") comes from the addon's row name.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TopTenRow(
+    title: String,
+    catalogRow: com.nuvio.tv.domain.model.CatalogRow,
+    brand: androidx.compose.ui.graphics.Color,
+    entryFocusRequester: FocusRequester,
+    onItemFocused: (Int) -> Unit,
+    onItemClick: (String, String, String) -> Unit,
+    onItemLongPress: (MetaPreview, String) -> Unit
+) {
+    val numberStroke = if (brand.luminance() > 0.7f) androidx.compose.ui.graphics.Color(0xFF8E8E93) else brand
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            color = NuvioTheme.colors.TextPrimary,
+            modifier = Modifier.padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.md)
+        )
+        androidx.compose.foundation.lazy.LazyRow(
+            contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xxxl),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            itemsIndexed(catalogRow.items.take(10), key = { i, it -> "${it.id}_$i" }) { index, item ->
+                var focused by remember { mutableStateOf(false) }
+                Column {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    BigRankNumber(text = "${index + 1}", color = numberStroke, modifier = Modifier.offset(x = 16.dp))
+                    val shape = RoundedCornerShape(10.dp)
+                    Card(
+                        onClick = { onItemClick(item.id, item.apiType, catalogRow.addonBaseUrl) },
+                        onLongClick = { onItemLongPress(item, catalogRow.addonBaseUrl) },
+                        modifier = Modifier
+                            .width(120.dp)
+                            .height(180.dp)
+                            .then(if (index == 0) Modifier.focusRequester(entryFocusRequester) else Modifier)
+                            .onFocusChanged {
+                                focused = it.isFocused
+                                if (it.isFocused) onItemFocused(index)
+                            },
+                        shape = CardDefaults.shape(shape = shape),
+                        scale = CardDefaults.scale(focusedScale = 1.02f),
+                        border = CardDefaults.border(
+                            focusedBorder = androidx.tv.material3.Border(
+                                border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)),
+                                shape = shape
+                            )
+                        ),
+                        colors = CardDefaults.colors(containerColor = NuvioTheme.colors.BackgroundCard)
+                    ) {
+                        AsyncImage(
+                            model = item.poster,
+                            contentDescription = item.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                }
+                // the show's name under the poster, lined up with it (the number sits to its left)
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.End).width(120.dp).padding(top = 6.dp)
+                )
+                }
+            }
+        }
+    }
+}
+
+
+/**
+ * iGuani: an outlined rank number drawn as ONE merged shape, so digits built from overlapping
+ * pieces (3, 4, 1...) show a clean outline with no lines inside.
+ */
+@Composable
+private fun BigRankNumber(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val textPx = with(density) { 150.sp.toPx() }
+    val strokePx = with(density) { 2.5.dp.toPx() }
+    val paint = remember(textPx) {
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = textPx
+            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)
+            letterSpacing = -0.06f
+        }
+    }
+    val outline = remember(text, textPx) {
+        val raw = android.graphics.Path()
+        paint.getTextPath(text, 0, text.length, 0f, 0f, raw)
+        val merged = android.graphics.Path()
+        merged.op(raw, android.graphics.Path.Op.UNION)          // join overlapping pieces into one shape
+        val bounds = android.graphics.RectF(); merged.computeBounds(bounds, true)
+        merged.offset(-bounds.left + strokePx, -bounds.top + strokePx)
+        Triple(merged, bounds.width() + strokePx * 2, bounds.height() + strokePx * 2)
+    }
+    val (path, w, h) = outline
+    androidx.compose.foundation.Canvas(modifier = modifier.size(with(density) { w.toDp() }, with(density) { h.toDp() })) {
+        drawContext.canvas.nativeCanvas.drawPath(path, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = strokePx
+            strokeJoin = android.graphics.Paint.Join.ROUND
+            this.color = color.toArgb()
+        })
+    }
+}
+
+
+/**
+ * iGuani: the service page's pill bar (Browse + up to 5 categories). It stays on screen, so the
+ * highlight never gets lost; resting on a pill for a moment shows its content below.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun IguaniPillBar(
+    uiState: FolderDetailUiState,
+    folder: com.nuvio.tv.domain.model.CollectionFolder,
+    browsing: Boolean,
+    onShowBrowse: () -> Unit,
+    onShowTab: (Int) -> Unit
+) {
+    val brand = serviceBrandColor(folder.id)
+    val pills = uiState.tabs.withIndex().filter { (_, t) ->
+        !t.isAllTab && !isContinueWatchingTab(t.label) && !t.isTopTen() &&
+            !(!t.isLoading && t.error == null && t.catalogRow != null && t.catalogRow.items.isEmpty())
+    }.take(MAX_PILLS)
+    var focusedPill by remember(folder.id) { mutableStateOf<Int?>(null) }   // -1 = Browse, else a tab index
+    val isBrowsing by rememberUpdatedState(browsing)
+    val currentTab by rememberUpdatedState(uiState.selectedTabIndex)
+    LaunchedEffect(focusedPill) {
+        val target = focusedPill ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(350)
+        if (target < 0) { if (!isBrowsing) onShowBrowse() } else if (isBrowsing || target != currentTab) onShowTab(target)
+    }
+    val selectedPos = if (browsing) 0 else (pills.indexOfFirst { it.index == uiState.selectedTabIndex } + 1).coerceAtLeast(0)
+    // A row that slides sideways: every pill stays reachable with Right/Left even when it is off screen
+    // (a fixed tab row left the last pills unreachable, so Right dropped down into the shows).
+    val requesters = remember(pills.size) { List(pills.size + 1) { FocusRequester() } }
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRestorer { requesters.getOrNull(selectedPos) ?: FocusRequester.Default }
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        IguaniPill("Browse", selected = browsing, brand = brand, requester = requesters[0],
+            onFocus = { focusedPill = -1 }, onClick = { focusedPill = -1; onShowBrowse() })
+        pills.forEachIndexed { pos, (index, tab) ->
+            IguaniPill(customTabLabel(tab.label), selected = !browsing && index == uiState.selectedTabIndex, brand = brand,
+                requester = requesters[pos + 1], onFocus = { focusedPill = index }, onClick = { focusedPill = index; onShowTab(index) })
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun IguaniPill(
+    label: String,
+    selected: Boolean,
+    brand: androidx.compose.ui.graphics.Color?,
+    requester: FocusRequester,
+    onFocus: () -> Unit,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    androidx.tv.material3.Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .focusRequester(requester)
+            .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() },
+        shape = androidx.tv.material3.ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+        colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+            pressedContainerColor = androidx.compose.ui.graphics.Color.Transparent
+        ),
+        scale = androidx.tv.material3.ClickableSurfaceDefaults.scale(focusedScale = 1.04f)
+    ) { PillTabLabel(label, selected = selected, focused = focused, brand = brand) }
 }
