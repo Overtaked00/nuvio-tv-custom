@@ -210,30 +210,40 @@ fun FolderDetailScreen(
                     }
                 )
                 FolderViewMode.ROWS -> {
-                    // Nuvio Custom: "Browse" shows the rows; any other tab opens that category as a grid.
+                    // iGuani: one header and one pill bar that stay on screen. Moving across the pills
+                    // switches the content below after a short pause (no click needed); Down goes into it.
                     var browsing by remember(folder.id) { mutableStateOf(true) }
+                    FolderHeader(folder = folder)
+                    IguaniPillBar(
+                        uiState = uiState,
+                        folder = folder,
+                        browsing = browsing,
+                        onShowBrowse = { browsing = true },
+                        onShowTab = { index -> viewModel.selectTab(index); browsing = false }
+                    )
                     if (browsing) {
                         RowsContent(
-                        folder = folder,
-                        onOpenTab = { index -> viewModel.selectTab(index); browsing = false },
-                        uiState = uiState,
-                        focusState = rowsFocusState,
-                        onNavigateToDetail = onNavigateToDetail,
-                        isItemWatched = isItemWatched,
-                        onLoadMoreCatalog = viewModel::loadMoreForCatalog,
-                        onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
-                            viewModel.saveRowsFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
-                        },
-                        onItemFocus = viewModel::onItemFocused,
-                        onItemLongPress = { item, addonBaseUrl ->
-                            viewModel.posterOptions.show(item, addonBaseUrl)
-                        }
-                    )
+                            folder = null,
+                            brandFolderId = folder.id,
+                            uiState = uiState,
+                            focusState = rowsFocusState,
+                            onNavigateToDetail = onNavigateToDetail,
+                            isItemWatched = isItemWatched,
+                            onLoadMoreCatalog = viewModel::loadMoreForCatalog,
+                            onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
+                                viewModel.saveRowsFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
+                            },
+                            onItemFocus = viewModel::onItemFocused,
+                            onItemLongPress = { item, addonBaseUrl ->
+                                viewModel.posterOptions.show(item, addonBaseUrl)
+                            }
+                        )
                     } else {
                         BackHandler { browsing = true }
                         TabbedGridContent(
                             uiState = uiState,
                             folder = folder,
+                            showHeader = false,
                             tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
                             onSelectTab = viewModel::selectTab,
                             onNavigateToDetail = onNavigateToDetail,
@@ -249,8 +259,7 @@ fun FolderDetailScreen(
                             },
                             onItemLongPress = { item, addonBaseUrl ->
                                 viewModel.posterOptions.show(item, addonBaseUrl)
-                            },
-                            onBrowse = { browsing = true }
+                            }
                         )
                     }
                 }
@@ -431,7 +440,8 @@ private fun TabbedGridContent(
     onLoadMore: () -> Unit = {},
     isItemWatched: (MetaPreview) -> Boolean = { false },
     onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
-    onBrowse: (() -> Unit)? = null
+    onBrowse: (() -> Unit)? = null,
+    showHeader: Boolean = true
 ) {
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
     val browseOffset = if (onBrowse != null) 1 else 0
@@ -440,10 +450,11 @@ private fun TabbedGridContent(
     var gridScrollToTopTrigger by remember { mutableIntStateOf(0) }
 
     // Grid Back: focus on grid -> move focus to active tab (grid stays scrolled).
-    BackHandler(enabled = gridHasFocus && uiState.tabs.size > 1) {
+    BackHandler(enabled = showHeader && gridHasFocus && uiState.tabs.size > 1) {
         tabFocusRequesters.getOrNull(uiState.selectedTabIndex)?.let { runCatching { it.requestFocus() } }
     }
 
+    if (showHeader) {
     FolderHeader(folder = folder)
     Row(
         modifier = Modifier
@@ -494,6 +505,8 @@ private fun TabbedGridContent(
                 }
             }
         }
+    }
+
     }
 
     val currentTab = uiState.tabs.getOrNull(uiState.selectedTabIndex)
@@ -700,6 +713,7 @@ private fun TabbedGridContent(
 @Composable
 private fun RowsContent(
     folder: com.nuvio.tv.domain.model.CollectionFolder? = null,
+    brandFolderId: String? = folder?.id,
     onOpenTab: ((Int) -> Unit)? = null,
     uiState: FolderDetailUiState,
     focusState: HomeScreenFocusState,
@@ -990,7 +1004,7 @@ private fun RowsContent(
                         TopTenRow(
                             title = if (isTopTenTab(tab.label)) tab.label else "Top 10",
                             catalogRow = catalogRow,
-                            brand = serviceBrandColor(folder?.id) ?: NuvioTheme.colors.FocusRing,
+                            brand = serviceBrandColor(brandFolderId) ?: NuvioTheme.colors.FocusRing,
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
                             onItemFocused = { itemIndex ->
                                 currentFocusedRowKey.value = rowKey
@@ -1299,5 +1313,58 @@ private fun BigRankNumber(text: String, color: androidx.compose.ui.graphics.Colo
             strokeJoin = android.graphics.Paint.Join.ROUND
             this.color = color.toArgb()
         })
+    }
+}
+
+
+/**
+ * iGuani: the service page's pill bar (Browse + up to 5 categories). It stays on screen, so the
+ * highlight never gets lost; resting on a pill for a moment shows its content below.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun IguaniPillBar(
+    uiState: FolderDetailUiState,
+    folder: com.nuvio.tv.domain.model.CollectionFolder,
+    browsing: Boolean,
+    onShowBrowse: () -> Unit,
+    onShowTab: (Int) -> Unit
+) {
+    val brand = serviceBrandColor(folder.id)
+    val pills = uiState.tabs.withIndex().filter { (_, t) ->
+        !t.isAllTab && !isContinueWatchingTab(t.label) && !t.isTopTen() &&
+            !(!t.isLoading && t.error == null && t.catalogRow != null && t.catalogRow.items.isEmpty())
+    }.take(MAX_PILLS)
+    var focusedPill by remember(folder.id) { mutableStateOf<Int?>(null) }   // -1 = Browse, else a tab index
+    val isBrowsing by rememberUpdatedState(browsing)
+    val currentTab by rememberUpdatedState(uiState.selectedTabIndex)
+    LaunchedEffect(focusedPill) {
+        val target = focusedPill ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(350)
+        if (target < 0) { if (!isBrowsing) onShowBrowse() } else if (isBrowsing || target != currentTab) onShowTab(target)
+    }
+    val selectedPos = if (browsing) 0 else (pills.indexOfFirst { it.index == uiState.selectedTabIndex } + 1).coerceAtLeast(0)
+    TabRow(
+        selectedTabIndex = selectedPos,
+        indicator = { _, _ -> },
+        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs)
+    ) {
+        var browseFocused by remember { mutableStateOf(false) }
+        Tab(
+            selected = browsing,
+            onFocus = { focusedPill = -1 },
+            onClick = { focusedPill = -1; onShowBrowse() },
+            modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
+        ) { PillTabLabel("Browse", selected = browsing, focused = browseFocused, brand = brand) }
+        pills.forEach { (index, tab) ->
+            var pillFocused by remember { mutableStateOf(false) }
+            val selected = !browsing && index == uiState.selectedTabIndex
+            Tab(
+                selected = selected,
+                onFocus = { focusedPill = index },
+                onClick = { focusedPill = index; onShowTab(index) },
+                modifier = Modifier.onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
+            ) { PillTabLabel(customTabLabel(tab.label), selected = selected, focused = pillFocused, brand = brand) }
+        }
     }
 }
