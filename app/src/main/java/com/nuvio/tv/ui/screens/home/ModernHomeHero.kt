@@ -223,13 +223,14 @@ internal fun ModernHeroGradientLayer(
             }
             .drawWithCache {
                 val fullScreen = isFullScreen()
-                val horizontalFadeEndX = size.width * if (fullScreen) 0.65f else 0.45f
+                // iGuani: the picture shows across the whole width; only a soft shade sits behind the logo
+                // and text on the left (like the design mock), instead of a solid dark block.
+                val horizontalFadeEndX = size.width * if (fullScreen) 0.58f else 0.45f
                 val colorStops = if (fullScreen) {
                     arrayOf(
-                        0.0f to bgColor,
-                        0.22f to bgColor.copy(alpha = 0.90f),
-                        0.46f to bgColor.copy(alpha = 0.80f),
-                        0.76f to bgColor.copy(alpha = 0.42f),
+                        0.0f to bgColor.copy(alpha = 0.85f),
+                        0.30f to bgColor.copy(alpha = 0.60f),
+                        0.62f to bgColor.copy(alpha = 0.25f),
                         1.0f to Color.Transparent
                     )
                 } else {
