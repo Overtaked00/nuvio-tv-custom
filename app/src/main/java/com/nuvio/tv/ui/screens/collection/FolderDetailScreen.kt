@@ -1012,7 +1012,14 @@ private fun RowsContent(
                     }
                     catalogRow != null && tab.isTopTen() -> {
                         TopTenRow(
-                            title = if (isTopTenTab(tab.label)) tab.label else "Top 10",
+                            title = when {
+                                isTopTenTab(tab.label) -> tab.label
+                                isTopTenTab(catalogRow.catalogName) -> catalogRow.catalogName
+                                catalogRow.catalogId == "anime-top10" -> "Top 10 Trending Anime"
+                                catalogRow.catalogId == "anime-top10-movies" -> "Top 10 Trending Anime Movies"
+                                catalogRow.catalogId.contains("movie", ignoreCase = true) -> "Top 10 Movies"
+                                else -> "Top 10 Shows"
+                            },
                             catalogRow = catalogRow,
                             brand = serviceBrandColor(brandFolderId) ?: NuvioTheme.colors.FocusRing,
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
@@ -1253,6 +1260,7 @@ private fun TopTenRow(
         ) {
             itemsIndexed(catalogRow.items.take(10), key = { i, it -> "${it.id}_$i" }) { index, item ->
                 var focused by remember { mutableStateOf(false) }
+                Column {
                 Row(verticalAlignment = Alignment.Bottom) {
                     BigRankNumber(text = "${index + 1}", color = numberStroke, modifier = Modifier.offset(x = 16.dp))
                     val shape = RoundedCornerShape(10.dp)
@@ -1284,6 +1292,16 @@ private fun TopTenRow(
                             contentScale = ContentScale.Crop
                         )
                     }
+                }
+                // the show's name under the poster, lined up with it (the number sits to its left)
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.End).width(120.dp).padding(top = 6.dp)
+                )
                 }
             }
         }
