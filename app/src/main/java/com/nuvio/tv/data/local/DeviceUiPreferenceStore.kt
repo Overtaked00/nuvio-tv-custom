@@ -39,7 +39,7 @@ internal object DeviceUiPreferenceCodec {
 
     fun decode(p: Preferences) = DeviceUiPreferences(
         interfaceExperience = InterfaceExperience.entries.firstOrNull { it.name == p[experience] }
-            ?: InterfaceExperience.NUVIO_V2,
+            ?: InterfaceExperience.ORIGINAL_NUVIO, // iGuani default
         uiScaleMode = UiScaleMode.entries.firstOrNull { it.name == p[scaleMode] } ?: UiScaleMode.AUTOMATIC,
         manualUiScalePercent = (p[manualScale] ?: 100).coerceIn(75, 115),
         autoScaleFineTunePercent = (p[fineTune] ?: 0).coerceIn(-10, 10),

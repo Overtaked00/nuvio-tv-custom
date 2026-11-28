@@ -28,7 +28,7 @@ data class V2AppearancePreferences(
     val settingsPresentation: SettingsPresentation = SettingsPresentation.GLASS,
     val settingsBackground: SettingsBackground = SettingsBackground.POSTERS,
     val playerChromeStyle: PlayerChromeStyle = PlayerChromeStyle.INVISIBLE,
-    val introAnimationEnabled: Boolean = true,
+    val introAnimationEnabled: Boolean = false, // iGuani: no Arc intro animation by default
     val introSoundEnabled: Boolean = true,
     val glassPreset: GlassPreset = GlassPreset.BALANCED,
     val glassTransparencyPercent: Int = glassPreset.transparencyPercent,
@@ -47,7 +47,7 @@ data class V2AppearancePreferences(
 
 /** Device-local, excluded from profile sync. Unset installations use Nuvio v2; explicit choices are retained. */
 data class DeviceUiPreferences(
-    val interfaceExperience: InterfaceExperience = InterfaceExperience.NUVIO_V2,
+    val interfaceExperience: InterfaceExperience = InterfaceExperience.ORIGINAL_NUVIO, // iGuani: Nuvio's own look by default
     val uiScaleMode: UiScaleMode = UiScaleMode.AUTOMATIC,
     val manualUiScalePercent: Int = 100,
     val autoScaleFineTunePercent: Int = 0,

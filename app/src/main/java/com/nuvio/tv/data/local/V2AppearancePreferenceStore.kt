@@ -57,7 +57,7 @@ object V2AppearancePreferenceStore {
             settingsBackground = SettingsBackground.entries.firstOrNull { it.name == p[background] } ?: SettingsBackground.POSTERS,
             settingsPresentation = SettingsPresentation.entries.firstOrNull { it.name == p[settings] } ?: SettingsPresentation.GLASS,
             playerChromeStyle = PlayerChromeStyle.entries.firstOrNull { it.name == p[player] } ?: PlayerChromeStyle.INVISIBLE,
-            introAnimationEnabled = p[intro] ?: true,
+            introAnimationEnabled = p[intro] ?: false, // iGuani default
             introSoundEnabled = p[introSound] ?: true,
             glassPreset = preset,
             glassTransparencyPercent = (p[transparency] ?: preset.transparencyPercent).coerceIn(0, 100),
