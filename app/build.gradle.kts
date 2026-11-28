@@ -305,8 +305,9 @@ android {
         abi {
             isEnable = !buildingAppBundle
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-            isUniversalApk = true
+            // iGuani: only the two we use (Fire TV = armeabi-v7a, Mac emulator = arm64-v8a) -> faster builds
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = false
         }
     }
 
