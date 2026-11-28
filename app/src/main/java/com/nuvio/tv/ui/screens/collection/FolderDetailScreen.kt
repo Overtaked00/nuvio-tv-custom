@@ -347,6 +347,25 @@ private fun customTabLabel(label: String): String = when {
 
 @Composable
 private fun FolderHeader(folder: com.nuvio.tv.domain.model.CollectionFolder) {
+    // iGuani: a streaming service shows only its clean logo (e.g. the red NETFLIX wordmark).
+    if (!folder.titleLogoUrl.isNullOrBlank()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.sm)
+                .height(56.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            AsyncImage(
+                model = folder.titleLogoUrl,
+                contentDescription = folder.title,
+                modifier = Modifier.height(56.dp).widthIn(max = 360.dp),
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.CenterStart
+            )
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -414,47 +433,13 @@ private fun TabbedGridContent(
         tabFocusRequesters.getOrNull(uiState.selectedTabIndex)?.let { runCatching { it.requestFocus() } }
     }
 
+    FolderHeader(folder = folder)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        if (!folder.coverImageUrl.isNullOrBlank()) {
-            val iconWidth: androidx.compose.ui.unit.Dp
-            val iconHeight: androidx.compose.ui.unit.Dp
-            when (folder.tileShape) {
-                com.nuvio.tv.domain.model.PosterShape.POSTER -> { iconWidth = NuvioTheme.spacing.xxl; iconHeight = NuvioTheme.spacing.xxxl }
-                com.nuvio.tv.domain.model.PosterShape.LANDSCAPE -> { iconWidth = 64.dp; iconHeight = 36.dp }
-                com.nuvio.tv.domain.model.PosterShape.SQUARE -> { iconWidth = NuvioTheme.spacing.xxxl; iconHeight = NuvioTheme.spacing.xxxl }
-            }
-            AsyncImage(
-                model = folder.coverImageUrl,
-                contentDescription = null,
-                modifier = Modifier
-                    .width(iconWidth)
-                    .height(iconHeight)
-                    .clip(RoundedCornerShape(NuvioTheme.radii.sm)),
-                contentScale = ContentScale.FillBounds
-            )
-        } else if (!folder.coverEmoji.isNullOrBlank()) {
-            Text(
-                text = folder.coverEmoji,
-                style = MaterialTheme.typography.headlineLarge
-            )
-        }
-        Text(
-            text = folder.title,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                textDirection = folder.title.contentTextDirection()
-            ),
-            color = NuvioTheme.colors.TextPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 300.dp)
-        )
-
         if (uiState.tabs.size > 1 || onBrowse != null) {
             TabRow(
                 selectedTabIndex = uiState.selectedTabIndex + browseOffset,
