@@ -215,18 +215,22 @@ fun FolderDetailScreen(
                     // iGuani: one header and one pill bar that stay on screen. Moving across the pills
                     // switches the content below after a short pause (no click needed); Down goes into it.
                     var browsing by remember(folder.id) { mutableStateOf(true) }
+                    // Once a pill has been used, the rows/grid below must not pull the highlight down
+                    // to a show by themselves (that made Right on a pill drop onto a poster).
+                    var pillUsed by remember(folder.id) { mutableStateOf(false) }
                     FolderHeader(folder = folder)
                     IguaniPillBar(
                         uiState = uiState,
                         folder = folder,
                         browsing = browsing,
-                        onShowBrowse = { browsing = true },
-                        onShowTab = { index -> viewModel.selectTab(index); browsing = false }
+                        onShowBrowse = { pillUsed = true; browsing = true },
+                        onShowTab = { index -> pillUsed = true; viewModel.selectTab(index); browsing = false }
                     )
                     if (browsing) {
                         RowsContent(
                             folder = null,
                             brandFolderId = folder.id,
+                            autoFocus = !pillUsed,
                             uiState = uiState,
                             focusState = rowsFocusState,
                             onNavigateToDetail = onNavigateToDetail,
@@ -246,6 +250,7 @@ fun FolderDetailScreen(
                             uiState = uiState,
                             folder = folder,
                             showHeader = false,
+                            autoFocus = !pillUsed,
                             tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
                             onSelectTab = viewModel::selectTab,
                             onNavigateToDetail = onNavigateToDetail,
@@ -443,7 +448,8 @@ private fun TabbedGridContent(
     isItemWatched: (MetaPreview) -> Boolean = { false },
     onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
     onBrowse: (() -> Unit)? = null,
-    showHeader: Boolean = true
+    showHeader: Boolean = true,
+    autoFocus: Boolean = true
 ) {
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
     val browseOffset = if (onBrowse != null) 1 else 0
@@ -578,6 +584,7 @@ private fun TabbedGridContent(
             }
 
             LaunchedEffect(items, tabFocusState.hasSavedFocus, tabFocusState.focusedItemKey) {
+                if (!autoFocus) return@LaunchedEffect
                 val targetKey = tabFocusState.focusedItemKey ?: return@LaunchedEffect
                 if (!tabFocusState.hasSavedFocus) return@LaunchedEffect
                 val requester = itemFocusRequesters[targetKey] ?: return@LaunchedEffect
@@ -716,6 +723,7 @@ private fun TabbedGridContent(
 private fun RowsContent(
     folder: com.nuvio.tv.domain.model.CollectionFolder? = null,
     brandFolderId: String? = folder?.id,
+    autoFocus: Boolean = true,
     onOpenTab: ((Int) -> Unit)? = null,
     uiState: FolderDetailUiState,
     focusState: HomeScreenFocusState,
@@ -1055,6 +1063,7 @@ private fun RowsContent(
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
                             enableRowFocusRestorer = true,
                             focusedItemIndex = when {
+                                !autoFocus -> -1
                                 focusState.hasSavedFocus && focusState.focusedRowKey == rowKey ->
                                     focusState.focusedItemIndex
                                 !focusState.hasSavedFocus && index == 0 -> 0
