@@ -398,6 +398,13 @@ open class MainActivity : ComponentActivity() {
         captureDeepLinkIntent(intent)
         com.nuvio.tv.iguani.Iguani.init(this)
         com.nuvio.tv.iguani.Iguani.loadTheme()
+        // iGuani: start on Nuvio's Classic home (rows stack like the Mac app) once; Settings > Layout can change it.
+        if (com.nuvio.tv.iguani.Iguani.needsClassicLayout()) {
+            lifecycleScope.launch {
+                layoutPreferenceDataStore.setLayout(com.nuvio.tv.domain.model.HomeLayout.CLASSIC)
+                com.nuvio.tv.iguani.Iguani.classicLayoutDone()
+            }
+        }
 
         setContent {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }

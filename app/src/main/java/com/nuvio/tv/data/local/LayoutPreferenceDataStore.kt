@@ -157,7 +157,7 @@ class LayoutPreferenceDataStore @Inject constructor(
         value?.takeIf { it > 0 } ?: defaultValue
 
     val selectedLayout: Flow<HomeLayout> = profileFlow { prefs ->
-        val layoutName = prefs[layoutKey] ?: HomeLayout.MODERN.name
+        val layoutName = prefs[layoutKey] ?: HomeLayout.CLASSIC.name   // iGuani default
         try {
             HomeLayout.valueOf(layoutName)
         } catch (e: IllegalArgumentException) {

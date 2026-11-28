@@ -70,6 +70,10 @@ object Iguani {
         return if (sorted == collection.folders) collection else collection.copy(folders = sorted)
     }
 
+    // ---------- one-time switch to Classic home (rows stack like the Mac app) ----------
+    fun needsClassicLayout(): Boolean = prefs?.getBoolean("classic_layout_set", false) == false
+    fun classicLayoutDone() { prefs?.edit()?.putBoolean("classic_layout_set", true)?.apply() }
+
     // ---------- seasonal themes ----------
     enum class Theme(val label: String) { OFF("Off"), AUTO("Auto (by date)"), WINTER("Winter Wonderland"), NEW_YEAR("New Year's Eve") }
 
