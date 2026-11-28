@@ -8,6 +8,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
@@ -174,6 +176,7 @@ fun FolderDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(serviceBackground(folder.id) ?: androidx.compose.ui.graphics.Color.Transparent)
                 .padding(top = NuvioTheme.spacing.xl)
         ) {
             when (uiState.viewMode) {
@@ -256,6 +259,52 @@ fun FolderDetailScreen(
         }
     )
 }
+
+/** Nuvio Custom: one fixed-size pill tab. Selected = filled with the service colour, focused = white ring. */
+@Composable
+private fun PillTabLabel(label: String, selected: Boolean, focused: Boolean, brand: androidx.compose.ui.graphics.Color?) {
+    val accent = brand ?: NuvioTheme.colors.FocusRing
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = Modifier
+            .width(190.dp)
+            .height(46.dp)
+            .clip(shape)
+            .background(if (selected) accent else androidx.compose.ui.graphics.Color.Transparent)
+            .border(
+                width = 2.dp,
+                color = when {
+                    focused -> androidx.compose.ui.graphics.Color.White
+                    selected -> accent
+                    else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f)
+                },
+                shape = shape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = androidx.compose.ui.graphics.Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 14.dp)
+        )
+    }
+}
+
+/** Nuvio Custom: page background per streaming service (Netflix near-black, Crunchyroll black, ...). */
+private fun serviceBackground(folderId: String?): androidx.compose.ui.graphics.Color? = when (folderId) {
+    "svc-netflix" -> androidx.compose.ui.graphics.Color(0xFF141414)
+    "svc-crunchyroll", "svc-max", "svc-apple" -> androidx.compose.ui.graphics.Color(0xFF000000)
+    "svc-disney" -> androidx.compose.ui.graphics.Color(0xFF1A1D29)
+    "svc-prime" -> androidx.compose.ui.graphics.Color(0xFF0F171E)
+    "svc-hulu" -> androidx.compose.ui.graphics.Color(0xFF0B0C0F)
+    "svc-paramount" -> androidx.compose.ui.graphics.Color(0xFF0C1A3A)
+    else -> null
+}
+
+private fun isContinueWatchingTab(label: String) = label.startsWith("Continue Watching", ignoreCase = true)
 
 /** Nuvio Custom: brand colour for streaming-service pages (folder ids from the Streaming Services collection). */
 private fun serviceBrandColor(folderId: String?): androidx.compose.ui.graphics.Color? = when (folderId) {
@@ -389,21 +438,22 @@ private fun TabbedGridContent(
         if (uiState.tabs.size > 1 || onBrowse != null) {
             TabRow(
                 selectedTabIndex = uiState.selectedTabIndex + browseOffset,
+                indicator = { _, _ -> },
                 modifier = Modifier
                     .focusRestorer {
                         tabFocusRequesters.getOrNull(uiState.selectedTabIndex) ?: FocusRequester.Default
                     }
             ) {
                 if (onBrowse != null) {
-                    Tab(selected = false, onFocus = {}, onClick = { onBrowse() }) {
-                        Text(
-                            text = "Browse",
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
-                        )
-                    }
+                    var browseFocused by remember { mutableStateOf(false) }
+                    Tab(
+                        selected = false, onFocus = {}, onClick = { onBrowse() },
+                        modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
+                    ) { PillTabLabel("Browse", selected = false, focused = browseFocused, brand = brand) }
                 }
                 uiState.tabs.forEachIndexed { index, tab ->
+                    if (!tab.isAllTab && isContinueWatchingTab(tab.label)) return@forEachIndexed
+                    var pillFocused by remember { mutableStateOf(false) }
                     Tab(
                         selected = index == uiState.selectedTabIndex,
                         onFocus = { onSelectTab(index) },
@@ -411,33 +461,16 @@ private fun TabbedGridContent(
                             onSelectTab(index)
                             gridScrollToTopTrigger++
                         },
-                        modifier = if (index < tabFocusRequesters.size) {
+                        modifier = (if (index < tabFocusRequesters.size) {
                             Modifier.focusRequester(tabFocusRequesters[index])
-                        } else Modifier
+                        } else Modifier).onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm),
-                            horizontalAlignment = Alignment.Start
-                        ) {
-                            Text(
-                                text = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else customTabLabel(tab.label),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (index == uiState.selectedTabIndex && brand != null) brand else androidx.compose.ui.graphics.Color.Unspecified
-                            )
-                            if (uiState.catalogTypeSuffixEnabled && tab.typeLabel.isNotBlank()) {
-                                val localizedType = when {
-                                    tab.isAllTab -> stringResource(R.string.collections_tab_combined)
-                                    tab.rawType.lowercase() == "movie" -> stringResource(R.string.type_movie)
-                                    tab.rawType.lowercase() == "series" -> stringResource(R.string.type_series)
-                                    else -> tab.typeLabel
-                                }
-                                Text(
-                                    text = localizedType,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = NuvioTheme.colors.TextTertiary
-                                )
-                            }
-                        }
+                        PillTabLabel(
+                            label = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else customTabLabel(tab.label),
+                            selected = index == uiState.selectedTabIndex,
+                            focused = pillFocused,
+                            brand = brand
+                        )
                     }
                 }
             }
@@ -782,17 +815,17 @@ private fun RowsContent(
             val brand = serviceBrandColor(folder.id)
             TabRow(
                 selectedTabIndex = 0,
+                indicator = { _, _ -> },
                 modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs)
             ) {
-                Tab(selected = true, onFocus = {}, onClick = {}) {
-                    Text(
-                        text = "Browse",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = brand ?: androidx.compose.ui.graphics.Color.Unspecified,
-                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
-                    )
-                }
+                var browseFocused by remember { mutableStateOf(false) }
+                Tab(
+                    selected = true, onFocus = {}, onClick = {},
+                    modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
+                ) { PillTabLabel("Browse", selected = true, focused = browseFocused, brand = brand) }
                 sourceTabs.forEachIndexed { index, tab ->
+                    if (isContinueWatchingTab(tab.label)) return@forEachIndexed
+                    var pillFocused by remember { mutableStateOf(false) }
                     Tab(
                         selected = false,
                         onFocus = {},
@@ -803,14 +836,10 @@ private fun RowsContent(
                             } else {
                                 folderScope.launch { columnListState.animateScrollToItem(index) }
                             }
-                        }
+                        },
+                        modifier = Modifier.onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
                     ) {
-                        Text(
-                            text = customTabLabel(tab.label),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
-                        )
+                        PillTabLabel(customTabLabel(tab.label), selected = false, focused = pillFocused, brand = brand)
                     }
                 }
             }
