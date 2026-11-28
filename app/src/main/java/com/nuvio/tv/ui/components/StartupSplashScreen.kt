@@ -36,11 +36,9 @@ fun StartupSplashScreen(
     brandWordmarkRes: Int? = null,
     modifier: Modifier = Modifier
 ) {
-    val avatarColor = remember(profileColorHex) {
-        profileColorHex?.let {
-            runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull()
-        } ?: NuvioPrimitives.blue500
-    }
+    // iGuani: the startup glow is always iGuani green (it used to take the profile's colour, e.g. pink)
+    @Suppress("UNUSED_VARIABLE") val unusedProfileColor = profileColorHex
+    val avatarColor = Color(0xFF3E9B2E)
 
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
         if (!profileBackgroundUrl.isNullOrBlank()) {
