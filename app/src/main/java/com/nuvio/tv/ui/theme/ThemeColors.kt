@@ -13,13 +13,12 @@ data class ThemeColorPalette(
     val focusRing: Color,
     val focusRingGradient: List<Color> = listOf(focusRing),
     val focusBackground: Color,
-    // Nuvio Custom: lighter "charcoal" background (was neutral950 #0D0D0D); the rest lifted to match.
-    val background: Color = Color(0xFF20222A),
-    val backgroundElevated: Color = Color(0xFF2A2C34),
-    val backgroundCard: Color = Color(0xFF2E3039),
-    val surface: Color = Color(0xFF2C2E36),
-    val surfaceVariant: Color = Color(0xFF363840),
-    val panel: Color = Color(0xFF2A2C34),
+    val background: Color = NuvioPrimitives.neutral950,
+    val backgroundElevated: Color = NuvioPrimitives.neutral900,
+    val backgroundCard: Color = NuvioPrimitives.neutral825,
+    val surface: Color = NuvioPrimitives.neutral875,
+    val surfaceVariant: Color = NuvioPrimitives.neutral800,
+    val panel: Color = NuvioPrimitives.neutral900,
     val overlay: Color = Color(0xD9000000),
     val field: Color = NuvioPrimitives.neutral850,
     val menu: Color = NuvioPrimitives.neutral875,
@@ -33,7 +32,7 @@ object ThemeColors {
         secondaryVariant = NuvioPrimitives.red600,
         focusRing = NuvioPrimitives.red300,
         focusBackground = Color(0xFF3D1A1A),
-        backgroundCard = Color(0xFF362C2C)
+        backgroundCard = Color(0xFF241A1A)
     )
 
     val Ocean = ThemeColorPalette(
@@ -41,9 +40,9 @@ object ThemeColors {
         secondaryVariant = NuvioPrimitives.blue700,
         focusRing = NuvioPrimitives.blue300,
         focusBackground = Color(0xFF1A2D3D),
-        background = Color(0xFF20222A),
-        backgroundElevated = Color(0xFF2A2C34),
-        backgroundCard = Color(0xFF2C3136)
+        background = Color(0xFF0D0D0F),
+        backgroundElevated = Color(0xFF1A1A1E),
+        backgroundCard = Color(0xFF1A1F24)
     )
 
     val Violet = ThemeColorPalette(
@@ -51,9 +50,9 @@ object ThemeColors {
         secondaryVariant = NuvioPrimitives.violet700,
         focusRing = NuvioPrimitives.violet300,
         focusBackground = Color(0xFF2D1A3D),
-        background = Color(0xFF20222A),
-        backgroundElevated = Color(0xFF2A2C34),
-        backgroundCard = Color(0xFF312C36)
+        background = Color(0xFF0D0D0F),
+        backgroundElevated = Color(0xFF1A1A1E),
+        backgroundCard = Color(0xFF1F1A24)
     )
 
     val Emerald = ThemeColorPalette(
@@ -61,7 +60,7 @@ object ThemeColors {
         secondaryVariant = NuvioPrimitives.green700,
         focusRing = NuvioPrimitives.green300,
         focusBackground = Color(0xFF1A3D1E),
-        backgroundCard = Color(0xFF2C362C)
+        backgroundCard = Color(0xFF1A241A)
     )
 
     val Amber = ThemeColorPalette(
@@ -69,9 +68,9 @@ object ThemeColors {
         secondaryVariant = NuvioPrimitives.amber700,
         focusRing = NuvioPrimitives.amber300,
         focusBackground = Color(0xFF3D2D1A),
-        background = Color(0xFF24211F),
-        backgroundElevated = Color(0xFF2E2A28),
-        backgroundCard = Color(0xFF36322C)
+        background = Color(0xFF0F0D0D),
+        backgroundElevated = Color(0xFF1E1A1A),
+        backgroundCard = Color(0xFF24201A)
     )
 
     val Rose = ThemeColorPalette(
@@ -79,7 +78,7 @@ object ThemeColors {
         secondaryVariant = NuvioPrimitives.rose700,
         focusRing = NuvioPrimitives.rose300,
         focusBackground = Color(0xFF3D1A2D),
-        backgroundCard = Color(0xFF362C31)
+        backgroundCard = Color(0xFF241A1F)
     )
 
     val White = ThemeColorPalette(
@@ -89,7 +88,7 @@ object ThemeColors {
         onSecondaryVariant = NuvioPrimitives.neutral925,
         focusRing = NuvioPrimitives.white,
         focusBackground = Color(0xFF303030),
-        backgroundCard = Color(0xFF34363E)
+        backgroundCard = NuvioPrimitives.neutral850
     )
 
     fun getColorPalette(
