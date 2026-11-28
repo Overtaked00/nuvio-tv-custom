@@ -751,7 +751,7 @@ class SearchViewModel @Inject constructor(
                         type = catalog.apiType,
                         catalogId = catalog.id
                     )
-                    catalogsMap[key] = result.data
+                    catalogsMap[key] = result.data.copy(items = rankForQuery(result.data.items, query))
                     pendingCatalogResponses = (pendingCatalogResponses - 1).coerceAtLeast(0)
                     scheduleCatalogRowsUpdate()
                 }
@@ -1176,7 +1176,27 @@ class SearchViewModel @Inject constructor(
                 .map { catalog -> addon to catalog }
         }
 
-        return allSearchTargets
+        // iGuani: search ONE good source instead of every addon (that gave 14+ rows of repeats: two movie
+        // databases, Indian movie sites and IPTV from CNC, anime). Nuvio's TMDB catalog has the newest
+        // shows (e.g. The Circle 2026, which AIOMetadata's search misses); Series row first, then Movies.
+        val preferred = allSearchTargets.filter { (addon, catalog) ->
+            addon.id == "com.nuvio.tmdb.catalogs" && (catalog.apiType == "series" || catalog.apiType == "movie")
+        }
+        if (preferred.isNotEmpty()) return preferred.sortedBy { if (it.second.apiType == "series") 0 else 1 }
+        return allSearchTargets.filter { (addon, catalog) ->
+            catalog.apiType in setOf("movie", "series", "anime") && !addon.displayName.contains("CNC", ignoreCase = true)
+        }
+    }
+
+    /** iGuani: inside a row, exact title matches first, then titles starting with the search, then the rest. */
+    private fun rankForQuery(items: List<com.nuvio.tv.domain.model.MetaPreview>, query: String): List<com.nuvio.tv.domain.model.MetaPreview> {
+        fun norm(s: String) = s.lowercase().replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim().removePrefix("the ")
+        val q = norm(query)
+        if (q.isEmpty()) return items
+        return items.withIndex().sortedWith(compareBy({ (_, m) ->
+            val n = norm(m.name)
+            when { n == q -> 0; n.startsWith(q) -> 1; n.contains(q) -> 2; else -> 3 }
+        }, { it.index })).map { it.value }
     }
 
     /**
