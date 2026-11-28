@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1456,7 +1457,18 @@ private fun StreamCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val unknownStreamLabel = stringResource(R.string.stream_unknown)
-    val streamName = remember(stream, unknownStreamLabel) { stream.getDisplayNameOrNull() ?: unknownStreamLabel }
+    val rawStreamName = remember(stream, unknownStreamLabel) { stream.getDisplayNameOrNull() ?: unknownStreamLabel }
+    // iGuani: the stream our AIOStreams setup marks "✅ RECOMMENDED" gets a big green box on the right
+    // instead of the words in its title.
+    // (AIOStreams writes it in bold Unicode letters, so check that spelling too)
+    val isRecommended = remember(rawStreamName) {
+        rawStreamName.contains("RECOMMENDED", ignoreCase = true) || rawStreamName.contains("𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗")
+    }
+    val streamName = remember(rawStreamName) {
+        if (!isRecommended) rawStreamName
+        else rawStreamName.replace("✅", "").replace("𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗", "")
+            .replace(Regex("(?i)\\s*RECOMMENDED"), "").replace(Regex("\\s{2,}"), " ").trim()
+    }
     val streamDescription = remember(stream) { stream.getDisplayDescription() }
     val hasBadges = stream.badges.isNotEmpty() || (showFileSizeBadges && stream.behaviorHints?.videoSize != null) || reserveBadgeSpace
     val cardShape = RoundedCornerShape(NuvioTheme.radii.md)
@@ -1500,6 +1512,7 @@ private fun StreamCard(
     StreamResultSurface(
         onClick = onClick,
         focused = isFocused,
+        highlighted = isRecommended,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -1627,6 +1640,23 @@ private fun StreamCard(
                 }
             }
 
+            if (isRecommended) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF1FA855))
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "✓  RECOMMENDED",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black, letterSpacing = 1.sp),
+                        color = Color.White,
+                        maxLines = 1
+                    )
+                }
+            }
+
             if (showAddonLogo) {
                 Column(
                     horizontalAlignment = Alignment.End
@@ -1666,6 +1696,7 @@ internal fun StreamResultSurface(
     onClick: () -> Unit,
     focused: Boolean,
     modifier: Modifier,
+    highlighted: Boolean = false,
     content: @Composable () -> Unit
 ) {
     if (LocalV2Appearance.current != null) {
@@ -1685,6 +1716,11 @@ internal fun StreamResultSurface(
                 focusedContainerColor = NuvioTheme.colors.BackgroundElevated
             ),
             shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md)),
+            // iGuani: the recommended stream keeps a green outline
+            border = if (highlighted) CardDefaults.border(
+                border = Border(BorderStroke(2.dp, Color(0xFF1FA855)), shape = RoundedCornerShape(NuvioTheme.radii.md)),
+                focusedBorder = Border(BorderStroke(3.dp, Color.White), shape = RoundedCornerShape(NuvioTheme.radii.md))
+            ) else CardDefaults.border(),
             scale = CardDefaults.scale(focusedScale = 1f)
         ) { content() }
     }
