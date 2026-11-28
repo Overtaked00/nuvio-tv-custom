@@ -308,6 +308,20 @@ fun ThemeSettingsContent(
                 )
             }
 
+            // iGuani: seasonal theme (snow / fireworks on Home and service pages). Click cycles through.
+            SettingsGroupCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = "Seasonal theme",
+                subtitle = "Snow, fireworks and themed backgrounds on Home and the streaming-service pages"
+            ) {
+                SettingsActionRow(
+                    title = "Theme",
+                    subtitle = "Auto picks Winter in December and New Year's from Dec 26 to Jan 2",
+                    value = com.nuvio.tv.iguani.Iguani.themeSummary(),
+                    onClick = { com.nuvio.tv.iguani.Iguani.nextTheme() }
+                )
+            }
+
             AmbientModeSettingsCard()
 
             SettingsGroupCard(

@@ -396,6 +396,8 @@ open class MainActivity : ComponentActivity() {
         val launchEpisode = intent?.getIntExtra("episode", -1)?.takeIf { it >= 0 }
         val launchEpisodeTitle = intent?.getStringExtra("episodeTitle")
         captureDeepLinkIntent(intent)
+        com.nuvio.tv.iguani.Iguani.init(this)
+        com.nuvio.tv.iguani.Iguani.loadTheme()
 
         setContent {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
@@ -1705,11 +1707,16 @@ private fun LegacySidebarScaffold(
                 LocalSidebarExpanded provides (drawerState.currentValue == DrawerValue.Open),
                 LocalContentFocusRequester provides contentFocusRequester
             ) {
-                NuvioNavHost(
-                    navController = navController,
-                    startDestination = startDestination,
-                    hideBuiltInHeaders = hideBuiltInHeaders
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    NuvioNavHost(
+                        navController = navController,
+                        startDestination = startDestination,
+                        hideBuiltInHeaders = hideBuiltInHeaders
+                    )
+                    // iGuani: seasonal theme effects (snow / fireworks) over Home and service pages
+                    val iguaniRoute by navController.currentBackStackEntryAsState()
+                    com.nuvio.tv.iguani.IguaniThemeEffects(iguaniRoute?.destination?.route)
+                }
             }
         }
     }
@@ -2107,11 +2114,16 @@ private fun ModernSidebarScaffold(
                 LocalSidebarExpanded provides isSidebarExpanded,
                 LocalContentFocusRequester provides contentFocusRequester
             ) {
-                NuvioNavHost(
-                    navController = navController,
-                    startDestination = startDestination,
-                    hideBuiltInHeaders = hideBuiltInHeaders
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    NuvioNavHost(
+                        navController = navController,
+                        startDestination = startDestination,
+                        hideBuiltInHeaders = hideBuiltInHeaders
+                    )
+                    // iGuani: seasonal theme effects (snow / fireworks) over Home and service pages
+                    val iguaniRoute by navController.currentBackStackEntryAsState()
+                    com.nuvio.tv.iguani.IguaniThemeEffects(iguaniRoute?.destination?.route)
+                }
             }
         }
 

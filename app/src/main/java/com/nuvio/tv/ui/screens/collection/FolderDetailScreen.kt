@@ -30,6 +30,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -173,10 +177,12 @@ fun FolderDetailScreen(
             scrollToTopTrigger = scrollToTopTrigger
         )
     } else {
+        LaunchedEffect(folder.id) { com.nuvio.tv.iguani.Iguani.recordOpen(folder.id) }
+        Box(modifier = Modifier.fillMaxSize().background(serviceBackground(folder.id) ?: androidx.compose.ui.graphics.Color.Transparent)) {
+        if (folder.id.startsWith("svc-")) com.nuvio.tv.iguani.IguaniServiceBackground()
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(serviceBackground(folder.id) ?: androidx.compose.ui.graphics.Color.Transparent)
                 .padding(top = NuvioTheme.spacing.xl)
         ) {
             when (uiState.viewMode) {
@@ -248,6 +254,7 @@ fun FolderDetailScreen(
                 FolderViewMode.FOLLOW_LAYOUT -> {} // handled above
             }
         }
+        }
     }
 
     val posterOptionsState by viewModel.posterOptions.state.collectAsStateWithLifecycle()
@@ -285,7 +292,7 @@ private fun PillTabLabel(label: String, selected: Boolean, focused: Boolean, bra
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = androidx.compose.ui.graphics.Color.White,
+            color = if (selected && accent.luminance() > 0.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 14.dp)
@@ -296,7 +303,7 @@ private fun PillTabLabel(label: String, selected: Boolean, focused: Boolean, bra
 /** Nuvio Custom: page background per streaming service (Netflix near-black, Crunchyroll black, ...). */
 private fun serviceBackground(folderId: String?): androidx.compose.ui.graphics.Color? = when (folderId) {
     "svc-netflix" -> androidx.compose.ui.graphics.Color(0xFF141414)
-    "svc-crunchyroll", "svc-max", "svc-apple" -> androidx.compose.ui.graphics.Color(0xFF000000)
+    "svc-crunchyroll", "svc-max", "svc-apple", "svc-peacock" -> androidx.compose.ui.graphics.Color(0xFF000000)
     "svc-disney" -> androidx.compose.ui.graphics.Color(0xFF1A1D29)
     "svc-prime" -> androidx.compose.ui.graphics.Color(0xFF0F171E)
     "svc-hulu" -> androidx.compose.ui.graphics.Color(0xFF0B0C0F)
@@ -305,6 +312,12 @@ private fun serviceBackground(folderId: String?): androidx.compose.ui.graphics.C
 }
 
 private fun isContinueWatchingTab(label: String) = label.startsWith("Continue Watching", ignoreCase = true)
+
+/** iGuani: Top 10 rows get big rank numbers and are never pills. */
+internal fun isTopTenTab(label: String) = label.startsWith("Top 10", ignoreCase = true)
+
+/** iGuani: at most this many category pills per service (the first category rows of the folder). */
+private const val MAX_PILLS = 5
 
 /** Nuvio Custom: brand colour for streaming-service pages (folder ids from the Streaming Services collection). */
 private fun serviceBrandColor(folderId: String?): androidx.compose.ui.graphics.Color? = when (folderId) {
@@ -316,12 +329,16 @@ private fun serviceBrandColor(folderId: String?): androidx.compose.ui.graphics.C
     "svc-apple" -> androidx.compose.ui.graphics.Color(0xFFF5F5F7)
     "svc-paramount" -> androidx.compose.ui.graphics.Color(0xFF3D7BFF)
     "svc-crunchyroll" -> androidx.compose.ui.graphics.Color(0xFFF47521)
+    "svc-peacock" -> androidx.compose.ui.graphics.Color(0xFFFFFFFF)
     else -> null
 }
 
 /** Nuvio Custom: short tab names ("Continue Watching · Netflix" -> "Continue Watching"). */
 private fun customTabLabel(label: String): String = when {
     label.startsWith("Continue Watching", ignoreCase = true) -> "Continue Watching"
+    label.startsWith("Current Season", ignoreCase = true) -> "This Season"
+    label.startsWith("Upcoming Season", ignoreCase = true) -> "Next Season"
+    label.contains(" · ") -> label.substringAfterLast(" · ").trim()       // "Popular Anime · Action" -> "Action"
     else -> label.substringBefore(" - ").trim().ifEmpty { label }
 }
 
@@ -451,8 +468,11 @@ private fun TabbedGridContent(
                         modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
                     ) { PillTabLabel("Browse", selected = false, focused = browseFocused, brand = brand) }
                 }
+                val pillIndexes = uiState.tabs.withIndex()
+                    .filter { (_, t) -> t.isAllTab || (!isContinueWatchingTab(t.label) && !isTopTenTab(t.label)) }
+                    .map { it.index }.let { if (onBrowse != null) it.take(MAX_PILLS) else it }.toSet()
                 uiState.tabs.forEachIndexed { index, tab ->
-                    if (!tab.isAllTab && isContinueWatchingTab(tab.label)) return@forEachIndexed
+                    if (index !in pillIndexes) return@forEachIndexed
                     var pillFocused by remember { mutableStateOf(false) }
                     Tab(
                         selected = index == uiState.selectedTabIndex,
@@ -823,8 +843,9 @@ private fun RowsContent(
                     selected = true, onFocus = {}, onClick = {},
                     modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
                 ) { PillTabLabel("Browse", selected = true, focused = browseFocused, brand = brand) }
+                val pillTabs = sourceTabs.filter { !isContinueWatchingTab(it.label) && !isTopTenTab(it.label) }.take(MAX_PILLS)
                 sourceTabs.forEachIndexed { index, tab ->
-                    if (isContinueWatchingTab(tab.label)) return@forEachIndexed
+                    if (tab !in pillTabs) return@forEachIndexed
                     var pillFocused by remember { mutableStateOf(false) }
                     Tab(
                         selected = false,
@@ -965,6 +986,20 @@ private fun RowsContent(
                                 Text(text = tab.error, color = NuvioTheme.colors.TextSecondary)
                             }
                         }
+                    }
+                    catalogRow != null && isTopTenTab(tab.label) -> {
+                        TopTenRow(
+                            title = tab.label,
+                            catalogRow = catalogRow,
+                            brand = serviceBrandColor(folder?.id) ?: NuvioTheme.colors.FocusRing,
+                            entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
+                            onItemFocused = { itemIndex ->
+                                currentFocusedRowKey.value = rowKey
+                                rowFocusedItemIndex[rowKey] = itemIndex
+                            },
+                            onItemClick = onNavigateToDetail,
+                            onItemLongPress = onItemLongPress
+                        )
                     }
                     catalogRow != null -> {
                         val listState = rowStates.getOrPut(rowKey) {
@@ -1159,5 +1194,83 @@ private fun FollowLayoutContent(
             scrollToTopTrigger = scrollToTopTrigger,
             blockLeftOnFirstExpandedItem = true
         )
+    }
+}
+
+
+/**
+ * iGuani: a Top 10 row — big outlined rank numbers behind each poster, like the streaming apps.
+ * The title's source note (e.g. "Disney+ official") comes from the addon's row name.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TopTenRow(
+    title: String,
+    catalogRow: com.nuvio.tv.domain.model.CatalogRow,
+    brand: androidx.compose.ui.graphics.Color,
+    entryFocusRequester: FocusRequester,
+    onItemFocused: (Int) -> Unit,
+    onItemClick: (String, String, String) -> Unit,
+    onItemLongPress: (MetaPreview, String) -> Unit
+) {
+    val numberStroke = if (brand.luminance() > 0.7f) androidx.compose.ui.graphics.Color(0xFF8E8E93) else brand
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            color = NuvioTheme.colors.TextPrimary,
+            modifier = Modifier.padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.md)
+        )
+        androidx.compose.foundation.lazy.LazyRow(
+            contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xxxl),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            itemsIndexed(catalogRow.items.take(10), key = { i, it -> "${it.id}_$i" }) { index, item ->
+                var focused by remember { mutableStateOf(false) }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = "${index + 1}",
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 150.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                            letterSpacing = (-10).sp,
+                            drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f)
+                        ),
+                        color = numberStroke,
+                        maxLines = 1,
+                        modifier = Modifier.padding(bottom = 0.dp).offset(x = 16.dp)
+                    )
+                    val shape = RoundedCornerShape(10.dp)
+                    Card(
+                        onClick = { onItemClick(item.id, item.apiType, catalogRow.addonBaseUrl) },
+                        onLongClick = { onItemLongPress(item, catalogRow.addonBaseUrl) },
+                        modifier = Modifier
+                            .width(120.dp)
+                            .height(180.dp)
+                            .then(if (index == 0) Modifier.focusRequester(entryFocusRequester) else Modifier)
+                            .onFocusChanged {
+                                focused = it.isFocused
+                                if (it.isFocused) onItemFocused(index)
+                            },
+                        shape = CardDefaults.shape(shape = shape),
+                        scale = CardDefaults.scale(focusedScale = 1.02f),
+                        border = CardDefaults.border(
+                            focusedBorder = androidx.tv.material3.Border(
+                                border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)),
+                                shape = shape
+                            )
+                        ),
+                        colors = CardDefaults.colors(containerColor = NuvioTheme.colors.BackgroundCard)
+                    ) {
+                        AsyncImage(
+                            model = item.poster,
+                            contentDescription = item.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                }
+            }
+        }
     }
 }
