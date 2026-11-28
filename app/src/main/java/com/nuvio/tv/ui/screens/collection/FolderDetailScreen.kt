@@ -319,6 +319,13 @@ private fun isContinueWatchingTab(label: String) = label.startsWith("Continue Wa
 /** iGuani: Top 10 rows get big rank numbers and are never pills. */
 internal fun isTopTenTab(label: String) = label.startsWith("Top 10", ignoreCase = true)
 
+/**
+ * iGuani: each row's own id. Several rows can come from ONE list filtered by genre (Kitsu Action /
+ * Fantasy / Romance / Comedy); keyed by the list alone they shared one scroll position and focus memory,
+ * so moving in one row moved the others too.
+ */
+private fun iguaniRowKey(row: com.nuvio.tv.domain.model.CatalogRow, tab: FolderTab): String = row.key() + "|" + tab.label
+
 /** iGuani: a Top 10 row, recognised by its list id too (works even before the addon's names load). */
 private fun FolderTab.isTopTen(): Boolean = isTopTenTab(label) ||
     ((source as? com.nuvio.tv.domain.model.AddonCatalogCollectionSource)?.catalogId?.contains("top10", ignoreCase = true) == true)
@@ -762,7 +769,7 @@ private fun RowsContent(
             currentSourceTabs.forEach { tab ->
                 val row = tab.catalogRow
                 if (row != null) {
-                    val rowKey = row.key()
+                    val rowKey = iguaniRowKey(row, tab)
                     val focusedIdx = rowFocusedItemIndex[rowKey] ?: 0
                     val itemId = row.items.getOrNull(focusedIdx)?.id ?: ""
                     itemKeys[rowKey] = itemId
@@ -790,7 +797,7 @@ private fun RowsContent(
                 sourceTabs.forEach { tab ->
                     val row = tab.catalogRow
                     if (row != null) {
-                        val rowKey = row.key()
+                        val rowKey = iguaniRowKey(row, tab)
                         if (rowKey == savedRowKey) {
                             val itemIdx = if (savedItemKey != null) {
                                 row.items.indexOfFirst { it.id == savedItemKey }.coerceAtLeast(0)
@@ -920,7 +927,7 @@ private fun RowsContent(
             // Compute rowKey early so we can use it as item key for focus restoration
             val catalogRow = tab.catalogRow
             val rowKey = if (catalogRow != null) {
-                catalogRow.key()
+                iguaniRowKey(catalogRow, tab)
             } else {
                 "row_${index}_${tab.label}"
             }
