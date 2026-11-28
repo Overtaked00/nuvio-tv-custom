@@ -319,6 +319,10 @@ private fun isContinueWatchingTab(label: String) = label.startsWith("Continue Wa
 /** iGuani: Top 10 rows get big rank numbers and are never pills. */
 internal fun isTopTenTab(label: String) = label.startsWith("Top 10", ignoreCase = true)
 
+/** iGuani: a Top 10 row, recognised by its list id too (works even before the addon's names load). */
+private fun FolderTab.isTopTen(): Boolean = isTopTenTab(label) ||
+    ((source as? com.nuvio.tv.domain.model.AddonCatalogCollectionSource)?.catalogId?.contains("top10", ignoreCase = true) == true)
+
 /** iGuani: at most this many category pills per service (the first category rows of the folder). */
 private const val MAX_PILLS = 5
 
@@ -457,7 +461,7 @@ private fun TabbedGridContent(
                     ) { PillTabLabel("Browse", selected = false, focused = browseFocused, brand = brand) }
                 }
                 val pillIndexes = uiState.tabs.withIndex()
-                    .filter { (_, t) -> t.isAllTab || (!isContinueWatchingTab(t.label) && !isTopTenTab(t.label)) }
+                    .filter { (_, t) -> t.isAllTab || (!isContinueWatchingTab(t.label) && !t.isTopTen()) }
                     .map { it.index }.let { if (onBrowse != null) it.take(MAX_PILLS) else it }.toSet()
                 uiState.tabs.forEachIndexed { index, tab ->
                     if (index !in pillIndexes) return@forEachIndexed
@@ -831,7 +835,7 @@ private fun RowsContent(
                     selected = true, onFocus = {}, onClick = {},
                     modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
                 ) { PillTabLabel("Browse", selected = true, focused = browseFocused, brand = brand) }
-                val pillTabs = sourceTabs.filter { !isContinueWatchingTab(it.label) && !isTopTenTab(it.label) }.take(MAX_PILLS)
+                val pillTabs = sourceTabs.filter { !isContinueWatchingTab(it.label) && !it.isTopTen() }.take(MAX_PILLS)
                 sourceTabs.forEachIndexed { index, tab ->
                     if (tab !in pillTabs) return@forEachIndexed
                     var pillFocused by remember { mutableStateOf(false) }
@@ -975,9 +979,9 @@ private fun RowsContent(
                             }
                         }
                     }
-                    catalogRow != null && isTopTenTab(tab.label) -> {
+                    catalogRow != null && tab.isTopTen() -> {
                         TopTenRow(
-                            title = tab.label,
+                            title = if (isTopTenTab(tab.label)) tab.label else "Top 10",
                             catalogRow = catalogRow,
                             brand = serviceBrandColor(folder?.id) ?: NuvioTheme.colors.FocusRing,
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
