@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -197,8 +198,12 @@ fun FolderDetailScreen(
                     }
                 )
                 FolderViewMode.ROWS -> {
-                    FolderHeader(folder = folder)
-                    RowsContent(
+                    // Nuvio Custom: "Browse" shows the rows; any other tab opens that category as a grid.
+                    var browsing by remember(folder.id) { mutableStateOf(true) }
+                    if (browsing) {
+                        RowsContent(
+                        folder = folder,
+                        onOpenTab = { index -> viewModel.selectTab(index); browsing = false },
                         uiState = uiState,
                         focusState = rowsFocusState,
                         onNavigateToDetail = onNavigateToDetail,
@@ -212,6 +217,30 @@ fun FolderDetailScreen(
                             viewModel.posterOptions.show(item, addonBaseUrl)
                         }
                     )
+                    } else {
+                        BackHandler { browsing = true }
+                        TabbedGridContent(
+                            uiState = uiState,
+                            folder = folder,
+                            tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
+                            onSelectTab = viewModel::selectTab,
+                            onNavigateToDetail = onNavigateToDetail,
+                            isItemWatched = isItemWatched,
+                            onLoadMore = { viewModel.loadMoreItems(uiState.selectedTabIndex) },
+                            onSaveFocusState = { verticalIndex, verticalOffset, focusedItemKey ->
+                                viewModel.saveTabFocusState(
+                                    tabIndex = uiState.selectedTabIndex,
+                                    verticalScrollIndex = verticalIndex,
+                                    verticalScrollOffset = verticalOffset,
+                                    focusedItemKey = focusedItemKey
+                                )
+                            },
+                            onItemLongPress = { item, addonBaseUrl ->
+                                viewModel.posterOptions.show(item, addonBaseUrl)
+                            },
+                            onBrowse = { browsing = true }
+                        )
+                    }
                 }
                 FolderViewMode.FOLLOW_LAYOUT -> {} // handled above
             }
@@ -226,6 +255,25 @@ fun FolderDetailScreen(
             onNavigateToDetail(id, type, addonBaseUrl)
         }
     )
+}
+
+/** Nuvio Custom: brand colour for streaming-service pages (folder ids from the Streaming Services collection). */
+private fun serviceBrandColor(folderId: String?): androidx.compose.ui.graphics.Color? = when (folderId) {
+    "svc-netflix" -> androidx.compose.ui.graphics.Color(0xFFE50914)
+    "svc-hulu" -> androidx.compose.ui.graphics.Color(0xFF1CE783)
+    "svc-disney" -> androidx.compose.ui.graphics.Color(0xFF2F8BFF)
+    "svc-max" -> androidx.compose.ui.graphics.Color(0xFF6E5BFF)
+    "svc-prime" -> androidx.compose.ui.graphics.Color(0xFF1FA2FF)
+    "svc-apple" -> androidx.compose.ui.graphics.Color(0xFFF5F5F7)
+    "svc-paramount" -> androidx.compose.ui.graphics.Color(0xFF3D7BFF)
+    "svc-crunchyroll" -> androidx.compose.ui.graphics.Color(0xFFF47521)
+    else -> null
+}
+
+/** Nuvio Custom: short tab names ("Continue Watching · Netflix" -> "Continue Watching"). */
+private fun customTabLabel(label: String): String = when {
+    label.startsWith("Continue Watching", ignoreCase = true) -> "Continue Watching"
+    else -> label.substringBefore(" - ").trim().ifEmpty { label }
 }
 
 @Composable
@@ -283,9 +331,12 @@ private fun TabbedGridContent(
     onSaveFocusState: (Int, Int, String?) -> Unit,
     onLoadMore: () -> Unit = {},
     isItemWatched: (MetaPreview) -> Boolean = { false },
-    onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> }
+    onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
+    onBrowse: (() -> Unit)? = null
 ) {
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
+    val browseOffset = if (onBrowse != null) 1 else 0
+    val brand = serviceBrandColor(folder.id)
     var gridHasFocus by remember { mutableStateOf(false) }
     var gridScrollToTopTrigger by remember { mutableIntStateOf(0) }
 
@@ -335,14 +386,23 @@ private fun TabbedGridContent(
             modifier = Modifier.widthIn(max = 300.dp)
         )
 
-        if (uiState.tabs.size > 1) {
+        if (uiState.tabs.size > 1 || onBrowse != null) {
             TabRow(
-                selectedTabIndex = uiState.selectedTabIndex,
+                selectedTabIndex = uiState.selectedTabIndex + browseOffset,
                 modifier = Modifier
                     .focusRestorer {
                         tabFocusRequesters.getOrNull(uiState.selectedTabIndex) ?: FocusRequester.Default
                     }
             ) {
+                if (onBrowse != null) {
+                    Tab(selected = false, onFocus = {}, onClick = { onBrowse() }) {
+                        Text(
+                            text = "Browse",
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
+                        )
+                    }
+                }
                 uiState.tabs.forEachIndexed { index, tab ->
                     Tab(
                         selected = index == uiState.selectedTabIndex,
@@ -360,8 +420,9 @@ private fun TabbedGridContent(
                             horizontalAlignment = Alignment.Start
                         ) {
                             Text(
-                                text = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else tab.label,
-                                style = MaterialTheme.typography.labelLarge
+                                text = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else customTabLabel(tab.label),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (index == uiState.selectedTabIndex && brand != null) brand else androidx.compose.ui.graphics.Color.Unspecified
                             )
                             if (uiState.catalogTypeSuffixEnabled && tab.typeLabel.isNotBlank()) {
                                 val localizedType = when {
@@ -586,6 +647,8 @@ private fun TabbedGridContent(
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun RowsContent(
+    folder: com.nuvio.tv.domain.model.CollectionFolder? = null,
+    onOpenTab: ((Int) -> Unit)? = null,
     uiState: FolderDetailUiState,
     focusState: HomeScreenFocusState,
     onNavigateToDetail: (String, String, String) -> Unit,
@@ -710,6 +773,49 @@ private fun RowsContent(
     }
 
     val loadMoreLabel = stringResource(R.string.action_load_more)
+
+    // Nuvio Custom: folder header with a tab bar. "Browse" (these rows) is selected; another tab
+    // opens that category as a grid (onOpenTab). Without onOpenTab a tab scrolls to its row.
+    if (folder != null) {
+        FolderHeader(folder = folder)
+        if (sourceTabs.isNotEmpty()) {
+            val brand = serviceBrandColor(folder.id)
+            TabRow(
+                selectedTabIndex = 0,
+                modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs)
+            ) {
+                Tab(selected = true, onFocus = {}, onClick = {}) {
+                    Text(
+                        text = "Browse",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = brand ?: androidx.compose.ui.graphics.Color.Unspecified,
+                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
+                    )
+                }
+                sourceTabs.forEachIndexed { index, tab ->
+                    Tab(
+                        selected = false,
+                        onFocus = {},
+                        onClick = {
+                            val open = onOpenTab
+                            if (open != null) {
+                                open(uiState.tabs.indexOf(tab).coerceAtLeast(0))
+                            } else {
+                                folderScope.launch { columnListState.animateScrollToItem(index) }
+                            }
+                        }
+                    ) {
+                        Text(
+                            text = customTabLabel(tab.label),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     LazyColumn(
         state = columnListState,
