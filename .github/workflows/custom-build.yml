@@ -1,7 +1,7 @@
-name: Build Nuvio Custom
+name: Build iGuani
 
-# Builds the custom Nuvio TV app and publishes it as a GitHub release.
-# Fire TV: Downloader -> https://github.com/Overtaked00/nuvio-tv-custom/releases/latest/download/nuvio-custom.apk
+# Builds iGuani, the custom Nuvio TV app and publishes it as a GitHub release.
+# Fire TV: Downloader -> https://github.com/Overtaked00/nuvio-tv-custom/releases/latest/download/iguani.apk
 
 on:
   push:
@@ -67,12 +67,12 @@ jobs:
           ls -la app/build/outputs/apk/full/release/
           apk="$(ls app/build/outputs/apk/full/release/*.apk | grep -iE 'universal|armeabi-v7a' | head -1)"
           [ -n "$apk" ] || apk="$(ls app/build/outputs/apk/full/release/*.apk | head -1)"
-          cp "$apk" nuvio-custom.apk
+          cp "$apk" iguani.apk
           arm64="$(ls app/build/outputs/apk/full/release/*.apk | grep -i arm64 | head -1)"
-          [ -n "$arm64" ] && cp "$arm64" nuvio-custom-arm64.apk
+          [ -n "$arm64" ] && cp "$arm64" iguani-arm64.apk
           version="$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')"
           tag="custom-${version}-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" nuvio-custom*.apk --target "${GITHUB_SHA}" \
-            --title "Nuvio Custom ${version} (build ${GITHUB_RUN_NUMBER})" \
-            --notes "Custom Nuvio build from ${GITHUB_SHA::7}. Fire TV: Downloader -> https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/nuvio-custom.apk" \
+          gh release create "$tag" iguani*.apk --target "${GITHUB_SHA}" \
+            --title "iGuani ${version} (build ${GITHUB_RUN_NUMBER})" \
+            --notes "iGuani (custom Nuvio TV) build from ${GITHUB_SHA::7}. Fire TV: Downloader -> https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/iguani.apk" \
             --latest
