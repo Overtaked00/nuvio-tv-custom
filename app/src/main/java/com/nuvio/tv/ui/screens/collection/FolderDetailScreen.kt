@@ -997,7 +997,9 @@ private fun RowsContent(
                         }
                         val rowFocusRequester = rowFocusRequesters.getOrPut(rowKey) { FocusRequester() }
                         CatalogRowSection(
-                            catalogRow = catalogRow,
+                            // iGuani: genre rows are titled by their genre ("Action"), not the list's name
+                            catalogRow = if (tab.label.contains(" · ") && !tab.label.startsWith("Current Season") &&
+                                !tab.label.startsWith("Upcoming Season")) catalogRow.copy(catalogName = customTabLabel(tab.label)) else catalogRow,
                             onItemClick = onNavigateToDetail,
                             onItemLongPress = onItemLongPress,
                             posterCardStyle = posterCardStyle,
