@@ -978,8 +978,10 @@ fun ModernHomeContent(
                 shouldPlayCollectionHeroVideoState
             ) {
                 derivedStateOf {
+                    // iGuani: only real trailers take over the screen; a service tile's video plays
+                    // behind the rows, so the rows never suddenly disappear.
                     trailerPlaybackTarget != FocusedPosterTrailerPlaybackTarget.FEATHERED_WINDOW && fullScreenBackdrop &&
-                        (shouldPlayCatalogHeroTrailerState.value || shouldPlayCollectionHeroVideoState.value) &&
+                        shouldPlayCatalogHeroTrailerState.value && !shouldPlayCollectionHeroVideoState.value &&
                         heroTrailerFirstFrameRendered
                 }
             }
@@ -1056,7 +1058,7 @@ fun ModernHomeContent(
             val heroWindowWidthPx = LocalContext.current.resources.displayMetrics.widthPixels
             val heroMediaWidthPx = remember(heroWindowWidthPx, fullScreenBackdrop) {
                 (if (fullScreenBackdrop) heroWindowWidthPx
-                else (heroWindowWidthPx * MODERN_HERO_MEDIA_WIDTH_FRACTION).toInt()).coerceAtLeast(1)
+                else heroWindowWidthPx).coerceAtLeast(1)   // iGuani: full width, top part of the screen only
             }
             val heroMediaHeightPx = remember(heroBackdropHeight, screenHeight, localDensity, fullScreenBackdrop) {
                 with(localDensity) {
@@ -1076,7 +1078,8 @@ fun ModernHomeContent(
                 if (fullScreenBackdrop) {
                     Modifier.align(Alignment.TopStart).fillMaxWidth().height(screenHeight)
                 } else {
-                    Modifier.align(Alignment.TopEnd).offset(x = if (isV2) 0.dp else NuvioTheme.spacing.huge).fillMaxWidth(MODERN_HERO_MEDIA_WIDTH_FRACTION).height(heroBackdropHeight)
+                    // iGuani: full width, top part of the screen only
+                    Modifier.align(Alignment.TopStart).fillMaxWidth().height(heroBackdropHeight)
                 }
             }
 

@@ -218,6 +218,9 @@ internal fun ModernHeroMediaLayer(
       BoxWithConstraints(Modifier.fillMaxSize()) {
         HeroBackdropImages(
             image = preparedImage,
+            // iGuani: our service pictures are the slideshow's first frame; line them up like the video
+            // (centred) so the switch from picture to slideshow doesn't jump sideways.
+            centered = displayedUrl?.contains("nuvio-tiles") == true,
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 alpha = if (featheredTrailer) 1f else 1f - transitionProgressState.value
             }.then(if (liveTrailerGlass) Modifier else Modifier.v2GlassSource())
@@ -276,7 +279,7 @@ internal fun ModernHeroMediaLayer(
                     cropToFill = !featheredTrailer,
                     transparentVideoBackground = featheredTrailer,
                     onVideoAspectRatioChanged = { videoAspect = it },
-                    overscanZoom = MODERN_TRAILER_OVERSCAN_ZOOM,
+                    overscanZoom = if (trailerUrlVal?.contains("nuvio-tiles") == true) 1f else MODERN_TRAILER_OVERSCAN_ZOOM,
                     modifier = Modifier.fillMaxSize()
                 )
               }
@@ -309,7 +312,9 @@ internal fun ModernHeroGradientLayer(
             }
             .drawWithCache {
                 val fullScreen = isFullScreen()
-                val horizontalFadeEndX = size.width * if (fullScreen) 0.65f else 0.45f
+                // iGuani: the picture shows across the whole width; only a soft shade sits behind the logo
+                // and text on the left, instead of a solid dark block.
+                val horizontalFadeEndX = size.width * if (fullScreen) 0.65f else 0.58f
                 val menuProgress = if (fullScreen) menuLayout?.let { it.expansion() } ?: 0f else 0f
                 val colorStops = if (fullScreen && menuProgress > 0f) {
                     com.nuvio.tv.ui.v2.components.openMenuScrimStops(
@@ -319,10 +324,9 @@ internal fun ModernHeroGradientLayer(
                     FULL_SCREEN_HERO_SCRIM.map { (f, a) -> f to bgColor.copy(alpha = a) }.toTypedArray()
                 } else {
                     arrayOf(
-                        0.0f to bgColor,
-                        0.22f to bgColor.copy(alpha = 0.86f),
-                        0.46f to bgColor.copy(alpha = 0.56f),
-                        0.76f to bgColor.copy(alpha = 0.16f),
+                        0.0f to bgColor.copy(alpha = 0.88f),
+                        0.30f to bgColor.copy(alpha = 0.62f),
+                        0.62f to bgColor.copy(alpha = 0.25f),
                         1.0f to Color.Transparent
                     )
                 }
@@ -921,7 +925,8 @@ private fun HeroMetaDivider(
 
 /** Explicit two-layer handoff: rapid input cannot accumulate Crossfade target layers. */
 @Composable
-private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier) {
+private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier, centered: Boolean = false) {
+    val imageAlignment = if (centered) Alignment.Center else Alignment.TopEnd
     val context = LocalContext.current
     var current by remember { mutableStateOf(image) }
     var outgoing by remember { mutableStateOf<coil3.Image?>(null) }
@@ -939,11 +944,11 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier) {
         outgoing?.let {
             Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = if (current == null) 1f - alpha.value else 1f
-            }, contentScale = ContentScale.Crop, alignment = Alignment.TopEnd)
+            }, contentScale = ContentScale.Crop, alignment = imageAlignment)
         }
         current?.let {
             Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
-                contentScale = ContentScale.Crop, alignment = Alignment.TopEnd)
+                contentScale = ContentScale.Crop, alignment = imageAlignment)
         }
     }
 }
