@@ -193,7 +193,8 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
         }
     }
     val visible = remember(sections) { sections.flatMap { it.games } }
-    val hero = visible.firstOrNull { it.id == heroId } ?: visible.firstOrNull()
+    // the featured game follows focus; before that, the first live game (a league page may open on a final)
+    val hero = visible.firstOrNull { it.id == heroId } ?: visible.firstOrNull { it.isLive } ?: visible.firstOrNull()
     val liveCount = games.count { it.isLive }
 
     val pillRequesters = remember { PILLS.associate { it.id to FocusRequester() } }
@@ -449,7 +450,7 @@ private fun GameCard(game: SportsGame, mine: Boolean, requester: FocusRequester,
                     Badge(label, color)
                     if (mine) Text("  ★", color = Color(0xFFFFD54A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    Text(game.league.uppercase(), color = Color(0xFFC8CBD6), fontSize = 8.sp, fontWeight = FontWeight.Bold,
+                    Text((if (game.cat == "soccer" && game.kind == "team") game.leagueName else game.league).uppercase(), color = Color(0xFFC8CBD6), fontSize = 8.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
                 }
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
