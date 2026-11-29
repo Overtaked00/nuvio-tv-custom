@@ -132,8 +132,8 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
             // header: What's on / Today + category chips
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("What's on", color = Color(0xFFC8CBD6), fontSize = 18.sp)
-                    Text("Today", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                    Text("What's on", color = Color(0xFFC8CBD6), fontSize = 14.sp)
+                    Text("Today", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(36.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 48.dp)) {
@@ -160,7 +160,7 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                     val listState = rememberLazyListState()
                     LazyRow(
                         state = listState,
-                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(end = 120.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
@@ -241,7 +241,7 @@ private fun LiveChip(label: String, selected: Boolean, onClick: () -> Unit) {
         Text(
             text = label,
             color = if (selected) Color(0xFF0C0C10) else if (label == "Recent") Color(0xFFAEEABA) else Color(0xFFD7DAE4),
-            fontSize = 16.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
         )
@@ -260,7 +260,7 @@ private fun ChannelColumn(
     onLaterShow: (LiveProgram) -> Unit,
     storeTick: Int,
 ) {
-    val width by animateDpAsState(if (isFocusedColumn) 420.dp else 310.dp, label = "colWidth")
+    val width by animateDpAsState(if (isFocusedColumn) 240.dp else 180.dp, label = "colWidth")
     val dim by animateFloatAsState(if (isFocusedColumn) 1f else 0.62f, label = "colDim")
     val cur = channel.nowProgram(now)
     val next = channel.upNext(now, 3)
@@ -271,32 +271,32 @@ private fun ChannelColumn(
             .onFocusChanged { if (it.hasFocus) onColumnFocused() }
     ) {
         // channel logo + number · name
-        Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.Center) {
             if (channel.logo != null) {
                 AsyncImage(
                     model = channel.logo,
                     contentDescription = channel.name,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(48.dp).width(170.dp).alpha(if (isFocusedColumn) 1f else 0.7f)
+                    modifier = Modifier.height(32.dp).width(120.dp).alpha(if (isFocusedColumn) 1f else 0.7f)
                 )
             } else {
-                Text(channel.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(channel.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
         Text(
             text = "${channel.num}  ·  ${if (LiveTvStore.isFavorite(channel.id)) "★ " else ""}${channel.name}",
             color = if (isFocusedColumn) Color(0xFFE6E8F0) else Color(0xFF969AA6),
-            fontSize = 14.sp,
+            fontSize = 11.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         NowCard(channel, cur, now, isFocusedColumn, dim, onPlay, onFavorite)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
         next.forEach { p ->
             UpNextTile(p, isFocusedColumn, dim, channel, storeTick) { onLaterShow(p) }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(6.dp))
         }
     }
 }
@@ -319,7 +319,7 @@ private fun NowCard(
         onLongClick = onFavorite,
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (isFocusedColumn) 360.dp else 330.dp)
+            .height(if (isFocusedColumn) 250.dp else 230.dp)
             .alpha(dim)
             .onFocusChanged { focused = it.isFocused },
         shape = CardDefaults.shape(shape = shape),
@@ -330,12 +330,12 @@ private fun NowCard(
         colors = CardDefaults.colors(containerColor = Color.White, focusedContainerColor = Color.White)
     ) {
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxWidth().height(if (isFocusedColumn) 180.dp else 160.dp)) {
+            Box(Modifier.fillMaxWidth().height(if (isFocusedColumn) 120.dp else 108.dp)) {
                 if (p?.img != null) {
                     AsyncImage(model = p.img, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
                     Box(Modifier.fillMaxSize().background(Color(0xFF7A1C24)), contentAlignment = Alignment.Center) {
-                        Text(channel.name, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                        Text(channel.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(16.dp))
                     }
                 }
@@ -357,12 +357,12 @@ private fun NowCard(
                         if (started) "${timeShort(p.startMs)} – ${timeText(p.endMs)}" else "Starts ${timeText(p.startMs)}",
                         color = GreenText, fontSize = 14.sp, fontWeight = FontWeight.Bold
                     )
-                    Text(p.title, color = Color(0xFF0C0C10), fontSize = if (isFocusedColumn) 22.sp else 19.sp,
+                    Text(p.title, color = Color(0xFF0C0C10), fontSize = if (isFocusedColumn) 16.sp else 14.sp,
                         fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 4.dp))
                     val line = p.sub ?: p.desc
                     if (line != null) {
-                        Text(line, color = Color(0xFF555863), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        Text(line, color = Color(0xFF555863), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 4.dp))
                     }
                     Spacer(Modifier.weight(1f))
@@ -392,7 +392,7 @@ private fun UpNextTile(p: LiveProgram, isFocusedColumn: Boolean, dim: Float, cha
     val reminded = remember(storeTick, p.startMs) { LiveTvStore.hasReminder(channel.id, p.title, p.startMs) }
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(78.dp).alpha(dim),
+        modifier = Modifier.fillMaxWidth().height(56.dp).alpha(dim),
         shape = CardDefaults.shape(shape = shape),
         scale = CardDefaults.scale(focusedScale = 1.02f),
         border = CardDefaults.border(
@@ -406,12 +406,12 @@ private fun UpNextTile(p: LiveProgram, isFocusedColumn: Boolean, dim: Float, cha
         Row(Modifier.fillMaxSize().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (p.img != null) {
                 AsyncImage(model = p.img, contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(100.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp)))
+                    modifier = Modifier.width(70.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp)))
                 Spacer(Modifier.width(12.dp))
             } else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text((if (reminded) "🔔 " else "") + timeText(p.startMs), color = Color(0xFFB4B7C3), fontSize = 13.sp)
-                Text(p.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (p.isNew) {
                 Box(Modifier.clip(RoundedCornerShape(7.dp)).background(Green).padding(horizontal = 8.dp, vertical = 3.dp)) {
