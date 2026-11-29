@@ -1602,7 +1602,8 @@ internal fun CreateProfileOverlay(
     var selectedColorHex by remember { mutableStateOf("#1E88E5") }
     var selectedAvatarId by remember { mutableStateOf<String?>(null) }
     var focusedAvatarName by remember { mutableStateOf<String?>(null) }
-    var selectedCopySourceId by remember { mutableStateOf<Int?>(null) }
+    // iGuani: new profiles copy the primary profile's TV settings unless "Start fresh" is picked
+    var selectedCopySourceId by remember { mutableStateOf<Int?>(profiles.firstOrNull { it.isPrimary }?.id) }
     var copyProviderCredentials by remember { mutableStateOf(false) }
     var showSettingsSourceDialog by remember { mutableStateOf(false) }
     val selectedAvatar = remember(avatarCatalog, selectedAvatarId) {
