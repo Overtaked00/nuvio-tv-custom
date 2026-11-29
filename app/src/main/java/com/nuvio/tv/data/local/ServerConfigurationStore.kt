@@ -71,7 +71,10 @@ class ServerConfigurationStore @Inject constructor(
         fallbackBackendUrl = BuildConfig.SUPABASE_FALLBACK_URL.trim().trimEnd('/').takeIf { it.isNotBlank() },
         tvLoginWebBaseUrl = BuildConfig.TV_LOGIN_WEB_BASE_URL,
         deviceLoginWebBaseUrl = BuildConfig.DEVICE_LOGIN_WEB_BASE_URL,
+        // iGuani: our build doesn't set AVATAR_PUBLIC_BASE_URL; without it profile pictures got a half address and
+        // showed the first letter instead. Fall back to the account server's public avatars folder.
         avatarPublicBaseUrl = BuildConfig.AVATAR_PUBLIC_BASE_URL.trimEnd('/').takeIf { it.isNotBlank() }
+            ?: BuildConfig.SUPABASE_URL.trimEnd('/').takeIf { it.isNotBlank() }?.let { "$it/storage/v1/object/public/avatars" }
     )
 
     private companion object {
