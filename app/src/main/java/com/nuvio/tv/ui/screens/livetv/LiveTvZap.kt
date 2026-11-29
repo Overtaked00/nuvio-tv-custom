@@ -72,8 +72,8 @@ fun NavHostController.tuneLiveChannel(channel: LiveChannel, replacePlayback: Boo
 
 /**
  * Wraps the player while a Live TV channel plays, cable-box style:
- * - HUD hidden: OK shows the HUD (focus on Pause), ▲/▼ or CH+/CH− change channel (with a now/next banner),
- *   ◀ opens the channel list, Back goes back to the last channel right after a change, otherwise to the guide.
+ * - HUD hidden: OK, ▲ or ▼ shows the HUD (focus on Pause), ◀ opens the channel list, CH+/CH− change channel
+ *   (with a now/next banner), Back goes back to the last channel once right after a pick from the list, else to the guide.
  * - HUD shown: Back hides it; it hides itself after ~6 s without input (not while paused).
  * The player's own controls, clock and pause screen stay hidden (see [LocalLiveTvHud]); its subtitle and audio
  * pickers are reused. Films, shows and single games pass straight through.
@@ -140,7 +140,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     fun zap(delta: Int): Boolean {
         val next = LiveTvSession.neighbour(id, delta)
         if (next == null || next.id == id) return false
-        LiveTvSession.backZapAvailable = true
+        LiveTvSession.backZapAvailable = false          // Back-to-last-channel follows a pick from the list only
         navController.tuneLiveChannel(next, replacePlayback = true)
         return true
     }
@@ -384,19 +384,22 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                         hideHud()
                         consume()
                     }
-                    AndroidKeyEvent.KEYCODE_DPAD_UP -> if (zap(-1)) consume() else true
-                    AndroidKeyEvent.KEYCODE_DPAD_DOWN -> if (zap(1)) consume() else true
+                    AndroidKeyEvent.KEYCODE_DPAD_UP, AndroidKeyEvent.KEYCODE_DPAD_DOWN -> consume()  // one row: nothing to move to
+                    AndroidKeyEvent.KEYCODE_DPAD_LEFT -> if (focusKey == HudButton.PAUSE && hudHasFocus) {
+                        openList(fromHud = true)                 // ◀ from the leftmost button: the channel list
+                        consume()
+                    } else false
                     else -> false                                // focus moves / clicks inside the HUD
                 }
             }
             when (code) {
-                AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                    showHud(HudButton.PAUSE)                     // first OK only shows the HUD, it does not pause
+                AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER,
+                AndroidKeyEvent.KEYCODE_DPAD_UP, AndroidKeyEvent.KEYCODE_DPAD_DOWN -> {
+                    // OK / ▲ / ▼ only bring up the controls (no pause, no channel change: that's the list or guide)
+                    showHud(HudButton.PAUSE)
                     showBanner = false
                     consume()
                 }
-                AndroidKeyEvent.KEYCODE_DPAD_UP -> if (zap(-1)) consume() else pass()
-                AndroidKeyEvent.KEYCODE_DPAD_DOWN -> if (zap(1)) consume() else pass()
                 AndroidKeyEvent.KEYCODE_DPAD_LEFT -> {
                     showBanner = false
                     openList(fromHud = false)

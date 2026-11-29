@@ -1202,6 +1202,10 @@ class StreamRepositoryImpl @Inject constructor(
             return context.getString(R.string.error_stream_no_supported_addon, type)
         }
 
+        // iGuani Live TV / games: a plain message instead of the add-on report (films and shows keep it).
+        if (id.startsWith("sports:", ignoreCase = true)) {
+            return context.getString(R.string.error_live_no_working_link)
+        }
         val triedAddons = attemptedAddonNames.joinToString(", ")
         val missingOnly = failures.isNotEmpty() && failures.all { it.kind == StreamFailureKind.MISSING }
         if (failures.isEmpty() || missingOnly) {

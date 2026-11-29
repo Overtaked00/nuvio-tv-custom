@@ -352,7 +352,7 @@ internal fun LiveTvPlayerHud(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "▲▼ change channel  ·  ◀ channel list  ·  OK ${if (model.paused) "play" else "pause"}  ·  BACK hide / guide",
+                "OK ${if (model.paused) "play" else "pause"}  ·  ◀ channel list  ·  BACK hide / guide",
                 color = Color(0xFF9EA2AE), fontSize = 12.sp
             )
         }
