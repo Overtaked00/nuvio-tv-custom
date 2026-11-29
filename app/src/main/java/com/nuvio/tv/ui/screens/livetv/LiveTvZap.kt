@@ -256,7 +256,8 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     LaunchedEffect(playerState.showControls, overlayOpen, hasError) {
         if (playerState.showControls && !overlayOpen && !hasError) {
             playerViewModel.hideControls()
-            if (!listOpen && SystemClock.uptimeMillis() - lastPassedKeyAt[0] < 1_500L) showHud(HudButton.PAUSE)
+            // (a picker that just closed keeps the HUD and its button; only a hidden HUD comes up on Pause)
+            if (!listOpen && !hudVisible && SystemClock.uptimeMillis() - lastPassedKeyAt[0] < 1_500L) showHud(HudButton.PAUSE)
         }
     }
     // Whenever the HUD is on screen it holds focus (it gets it back after a picker or the player took it).
@@ -308,6 +309,9 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
         if (playerState.isPlaying && paused) {          // resumed from elsewhere (a media session)
             behindMs += (System.currentTimeMillis() - pausedAt).coerceAtLeast(0L)
             paused = false
+        } else if (!playerState.isPlaying && !paused && playerViewModel.exoPlayer?.playWhenReady == false) {
+            paused = true                                // paused from elsewhere (a keyboard / media key)
+            pausedAt = System.currentTimeMillis()
         }
     }
     LaunchedEffect(hasError) {
