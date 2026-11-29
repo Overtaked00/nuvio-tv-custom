@@ -45,6 +45,7 @@ import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import com.nuvio.tv.data.local.StreamAutoPlayMode
+import com.nuvio.tv.data.local.StreamAutoPlaySource
 import com.nuvio.tv.data.local.StreamBadgeSettingsDataStore
 import com.nuvio.tv.data.local.StreamLinkCacheDataStore
 import com.nuvio.tv.data.local.BingeGroupCacheDataStore
@@ -555,7 +556,19 @@ class StreamScreenViewModel @Inject constructor(
             // before the scrape is even built, and applySuccess does ordering,
             // badge-merge and chip-merge work on Main afterwards. Logging only.
             val loadSplitT0 = SystemClock.elapsedRealtime()
-            val playerSettings = playerSettingsDataStore.playerSettings.first().forMixPick(pickForMe)
+            val playerSettings = playerSettingsDataStore.playerSettings.first().forMixPick(pickForMe).let { ps ->
+                // iGuani: live games and channels play like TV — the iGuani Live plugin's first link (its
+                // RECOMMENDED: working, smooth, best quality, English) starts by itself, and if it fails or doesn't
+                // start, the next ones are tried quietly. Movies and shows keep the user's own setting.
+                if (videoId.startsWith("sports:", ignoreCase = true)) ps.copy(
+                    streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM,
+                    streamAutoPlaySource = StreamAutoPlaySource.ENABLED_PLUGINS_ONLY,
+                    streamAutoPlayTimeoutSeconds = 40,
+                    streamAutoPlayFallbackOnFailure = true,
+                    streamAutoPlayFallbackMaxSources = 6,
+                    streamAutoPlayFallbackStartupTimeoutSeconds = 10,
+                ) else ps
+            }
             listSortBestFirst = playerSettings.streamListSort == StreamListSort.BEST_QUALITY_FIRST
             android.util.Log.i(TAG, "LOAD_SPLIT playerSettings=${SystemClock.elapsedRealtime() - loadSplitT0}ms")
             if (latestDebridStreamPreferences == null) {
