@@ -206,6 +206,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                         count = if (p.id == "live" && liveCount > 0) liveCount else null,
                         selected = p.id == pill,
                         requester = pillRequesters.getValue(p.id),
+                        down = if (hero != null) watchRequester else null,
                     ) {
                         if (pill != p.id) {
                             pill = p.id
@@ -331,11 +332,12 @@ private fun SectionHeader(title: String, sub: String?) {
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun SportsPill(label: String, count: Int?, selected: Boolean, requester: FocusRequester, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+private fun SportsPill(label: String, count: Int?, selected: Boolean, requester: FocusRequester, down: FocusRequester? = null,
+                       onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = Modifier.focusRequester(requester),
+        modifier = Modifier.focusRequester(requester).focusProperties { if (down != null) this.down = down },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Color.White else Color(0xFF1E2028),
@@ -480,12 +482,12 @@ private fun Hero(
         val (label, color) = statusBadge(game)
         Box(Modifier.padding(start = 14.dp, top = 12.dp)) { Badge("$label · ${game.league}", color, fontSize = 10) }
         Row(
-            Modifier.fillMaxSize().padding(start = 26.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
+            Modifier.fillMaxSize().padding(start = 22.dp, end = 390.dp, top = 22.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (game.kind == "team" && game.away != null && game.home != null) {
                 HeroTeam(game.away)
-                Column(Modifier.padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (game.isUpcoming) {
                         Text(game.startMs?.let { timeText(it) } ?: "Later", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Black)
                     } else {
@@ -501,7 +503,7 @@ private fun Hero(
                         game.network.takeIf { it.isNotBlank() }?.let { "on $it" }
                     ).joinToString(" · ")
                     if (status.isNotBlank()) Text(status, color = Color(0xFFE8E9EE), fontSize = 12.sp, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.width(240.dp), textAlign = TextAlign.Center)
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.width(190.dp), textAlign = TextAlign.Center)
                 }
                 HeroTeam(game.home)
             } else {
@@ -512,7 +514,7 @@ private fun Hero(
                     )
                     Spacer(Modifier.width(18.dp))
                 }
-                Column(Modifier.width(320.dp)) {
+                Column(Modifier.weight(1f)) {
                     Text(game.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, maxLines = 2,
                         overflow = TextOverflow.Ellipsis)
                     val sub = listOfNotNull(
@@ -553,7 +555,7 @@ private fun Hero(
 
 @Composable
 private fun HeroTeam(t: SportsTeam) {
-    Column(Modifier.width(110.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Logo(t.logo, 76.dp, 160)
         Text(t.short.ifBlank { t.name }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
@@ -576,9 +578,9 @@ private fun HeroButton(label: String, primary: Boolean, modifier: Modifier = Mod
             pressedContentColor = Color(0xFF0C0C10)
         ),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = androidx.tv.material3.Border(BorderStroke(2.dp, Color.White), shape = RoundedCornerShape(50))
+            focusedBorder = androidx.tv.material3.Border(BorderStroke(3.dp, Color(0xFF3FD07A)), shape = RoundedCornerShape(50))
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
     ) {
         Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
