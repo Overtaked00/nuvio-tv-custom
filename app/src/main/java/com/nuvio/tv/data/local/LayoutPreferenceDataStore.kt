@@ -317,7 +317,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val focusedPosterBackdropTrailerEnabled: Flow<Boolean> = profileFlow { prefs ->
-        prefs[focusedPosterBackdropTrailerEnabledKey] ?: true
+        prefs[focusedPosterBackdropTrailerEnabledKey] ?: false   // iGuani: no auto trailers
     }
 
     val focusedPosterBackdropTrailerMuted: Flow<Boolean> = profileFlow { prefs ->
@@ -361,7 +361,7 @@ class LayoutPreferenceDataStore @Inject constructor(
             continueWatchingEnabled = prefs[cardDepthContinueWatchingEnabledKey] ?: true,
             episodeCardsEnabled = prefs[cardDepthEpisodeCardsEnabledKey] ?: true,
             castEnabled = prefs[cardDepthCastEnabledKey] ?: true,
-            trailersEnabled = prefs[cardDepthTrailersEnabledKey] ?: true
+            trailersEnabled = prefs[cardDepthTrailersEnabledKey] ?: false   // iGuani: no auto trailers
         )
     }
 
