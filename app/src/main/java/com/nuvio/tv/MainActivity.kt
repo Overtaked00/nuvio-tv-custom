@@ -60,6 +60,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
@@ -1039,6 +1040,8 @@ open class MainActivity : ComponentActivity() {
                                 // iGuani: seasonal theme effects (snow / fireworks) over Home and service pages
                                 val iguaniRoute by navController.currentBackStackEntryAsState()
                                 com.nuvio.tv.iguani.IguaniThemeEffects(iguaniRoute?.destination?.route)
+                                // iGuani Live TV reminders ("Survivor starts in 1 min · Switch now"), anywhere in the app
+                                com.nuvio.tv.ui.screens.livetv.LiveTvReminderOverlay(navController)
                                 }
                             }
                         }
@@ -1369,6 +1372,14 @@ open class MainActivity : ComponentActivity() {
                             if (scoutInMenu) {
                                 add(DrawerItem(route = Screen.Scout.route, label = strNavScout, iconRes = R.raw.sidebar_scout))
                             }
+                            // iGuani: Live TV channel guide
+                            add(
+                                DrawerItem(
+                                    route = Screen.LiveTv.route,
+                                    label = "Live TV",
+                                    icon = Icons.Default.LiveTv
+                                )
+                            )
                             add(
                                 DrawerItem(
                                     route = Screen.Library.route,
@@ -2968,6 +2979,7 @@ internal fun appRootRoutes(discoverInSidebar: Boolean, calendarInMenu: Boolean, 
     add(Screen.Home.route)
     add(Screen.Search.route)
     if (scoutInMenu) add(Screen.Scout.route)
+    add(Screen.LiveTv.route)
     add(Screen.Library.route)
     if (calendarInMenu) add(Screen.Calendar.route)
     add(Screen.Settings.route)

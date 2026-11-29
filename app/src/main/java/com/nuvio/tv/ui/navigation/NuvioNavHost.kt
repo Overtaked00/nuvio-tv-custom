@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.navigation
 
+import com.nuvio.tv.ui.screens.livetv.tuneLiveChannel
 import android.os.SystemClock
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.components.PlaybackAvailabilityProvider
@@ -981,6 +982,7 @@ private fun PlaybackNavHost(
                 }
             }
 
+            com.nuvio.tv.ui.screens.livetv.LiveTvZapBox(navController, backStackEntry) {
             PlayerScreen(
                 onBackPress = onBackPress@{ currentVideoId, currentSeason, currentEpisode, autoPlayEnabled, playbackCompleted ->
                     val args = backStackEntry.arguments
@@ -1270,6 +1272,7 @@ private fun PlaybackNavHost(
                     }
                 }
             )
+            }
         }
 
         composable(Screen.ScoutAsk.route) {
@@ -1413,6 +1416,16 @@ private fun PlaybackNavHost(
                             cloudSessionToken = info.sessionToken
                         )
                     )
+                }
+            )
+        }
+
+        // iGuani Live TV: channel guide; OK tunes the channel (its stream page auto-plays the best link)
+        rootComposable(Screen.LiveTv.route) {
+            com.nuvio.tv.ui.screens.livetv.LiveTvScreen(
+                onPlay = { channel, surfList ->
+                    com.nuvio.tv.ui.screens.livetv.LiveTvSession.start(surfList, channel)
+                    navController.tuneLiveChannel(channel, replacePlayback = false)
                 }
             )
         }
