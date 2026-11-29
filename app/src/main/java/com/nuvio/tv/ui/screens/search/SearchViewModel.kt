@@ -850,7 +850,8 @@ class SearchViewModel @Inject constructor(
                 type = catalog.apiType,
                 skip = 0,
                 skipStep = skipStep,
-                extraArgs = mapOf("search" to query),
+                // iGuani: Nuvio's catalog finds no shows for "The Circle" but 16 for "the circle" — search in lowercase
+                extraArgs = mapOf("search" to query.lowercase()),
                 supportsSkip = supportsSkip,
                 posterScreen = com.nuvio.tv.core.poster.CustomPosterScreen.SEARCH
             ).collect { result ->
