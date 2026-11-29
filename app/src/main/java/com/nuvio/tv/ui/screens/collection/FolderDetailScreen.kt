@@ -184,6 +184,9 @@ fun FolderDetailScreen(
         LaunchedEffect(folder.id) { com.nuvio.tv.iguani.Iguani.recordOpen(folder.id) }
         Box(modifier = Modifier.fillMaxSize().background(serviceBackground(folder.id) ?: androidx.compose.ui.graphics.Color.Transparent)) {
         if (folder.id.startsWith("svc-")) com.nuvio.tv.iguani.IguaniServiceBackground()
+        val iguaniCwFocus = remember(folder.id) { mutableStateOf<ContinueWatchingItem?>(null) }
+        IguaniCwBanner(iguaniCwFocus.value)
+        androidx.compose.runtime.CompositionLocalProvider(LocalIguaniCwFocus provides iguaniCwFocus) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -280,6 +283,7 @@ fun FolderDetailScreen(
                 }
                 FolderViewMode.FOLLOW_LAYOUT -> {} // handled above
             }
+        }
         }
         }
     }
@@ -732,6 +736,58 @@ class IguaniContinueWatching(
 )
 val LocalIguaniContinueWatching = androidx.compose.runtime.staticCompositionLocalOf<IguaniContinueWatching?> { null }
 
+/** iGuani: the Continue Watching item highlighted on a service page (drives the big banner); null otherwise. */
+val LocalIguaniCwFocus = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.MutableState<ContinueWatchingItem?>?> { null }
+
+/** Big banner behind the top of a service page while a Continue Watching card is highlighted. */
+@Composable
+private fun IguaniCwBanner(item: ContinueWatchingItem?) {
+    androidx.compose.animation.Crossfade(targetState = item, animationSpec = androidx.compose.animation.core.tween(350), label = "cwBanner") { it ->
+        if (it == null) return@Crossfade
+        val backdrop: String?; val logo: String?; val name: String; val sub: String
+        when (it) {
+            is ContinueWatchingItem.InProgress -> {
+                val p = it.progress
+                backdrop = p.backdrop; logo = p.logo; name = p.name
+                val leftMin = ((p.duration - p.position).coerceAtLeast(0L) / 60_000L).toInt()
+                val left = if (p.duration > 0) (if (leftMin >= 60) "${leftMin / 60}h ${leftMin % 60}m left" else "${leftMin}m left") else ""
+                val ep = if (p.season != null && p.episode != null) "S${p.season} E${p.episode}" else ""
+                sub = listOf(ep, left).filter { s -> s.isNotBlank() }.joinToString(" · ")
+            }
+            is ContinueWatchingItem.NextUp -> {
+                val n = it.info
+                backdrop = n.backdrop; logo = n.logo; name = n.name
+                sub = "Next: S${n.season} E${n.episode}"
+            }
+        }
+        Box(modifier = Modifier.fillMaxWidth().height(620.dp)) {
+            if (backdrop != null) {
+                AsyncImage(model = backdrop, contentDescription = null, contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize())
+            }
+            // keep the service logo and pills readable on the left, and fade into the page at the bottom
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+                0f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.85f), 0.45f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f),
+                1f to androidx.compose.ui.graphics.Color.Transparent)))
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                0.55f to androidx.compose.ui.graphics.Color.Transparent, 1f to androidx.compose.ui.graphics.Color.Black)))
+            Column(modifier = Modifier.align(Alignment.TopEnd).padding(top = 48.dp, end = 64.dp).width(520.dp),
+                horizontalAlignment = Alignment.End) {
+                if (logo != null) {
+                    AsyncImage(model = logo, contentDescription = name, contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(110.dp).fillMaxWidth())
+                } else {
+                    Text(text = name, style = MaterialTheme.typography.headlineMedium, color = NuvioTheme.colors.TextPrimary)
+                }
+                if (sub.isNotBlank()) {
+                    Text(text = sub, style = MaterialTheme.typography.titleMedium, color = NuvioTheme.colors.TextPrimary,
+                        modifier = Modifier.padding(top = 10.dp))
+                }
+            }
+        }
+    }
+}
+
 private fun ContinueWatchingItem.iguaniContentId(): String = when (this) {
     is ContinueWatchingItem.InProgress -> progress.contentId
     is ContinueWatchingItem.NextUp -> info.contentId
@@ -1035,8 +1091,12 @@ private fun RowsContent(
                         // only decides which service each title belongs to.
                         val ids = catalogRow.items.map { it.id }.toSet()
                         val mine = remember(iguaniCw.items, ids) { iguaniCw.items.filter { it.iguaniContentId() in ids } }
+                        val cwFocus = LocalIguaniCwFocus.current
+                        // the big banner shows the highlighted card; leaving the row puts the page back as it was
+                        Box(modifier = Modifier.onFocusChanged { f -> if (!f.hasFocus) cwFocus?.value = null }) {
                         com.nuvio.tv.ui.components.ContinueWatchingSection(
                             items = mine,
+                            onItemFocused = { idx -> cwFocus?.value = mine.getOrNull(idx) },
                             title = "Continue Watching",
                             onItemClick = iguaniCw.onResume,
                             onDetailsClick = { item ->
@@ -1048,6 +1108,7 @@ private fun RowsContent(
                             onRemoveItem = {},
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
                         )
+                        }
                     }
                     catalogRow != null && tab.isTopTen() -> {
                         TopTenRow(
