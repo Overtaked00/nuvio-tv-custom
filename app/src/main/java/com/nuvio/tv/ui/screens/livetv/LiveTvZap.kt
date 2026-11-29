@@ -297,6 +297,12 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
             linksRequested = true
             controller.loadSourceStreams(forceRefresh = false)
         }
+        if (hudShown) {
+            val st = controller._uiState.value
+            val l = liveLinksOf(st)
+            android.util.Log.i("LiveTvHud", "links=${l.links.size} of ${st.sourceAllStreams.size} current=${l.currentIndex} " +
+                "loading=${st.isLoadingSourceStreams} subs=${st.subtitleTracks.size} audio=${st.audioTracks.size}")
+        }
     }
     LaunchedEffect(playerState.isPlaying) {
         if (playerState.isPlaying && paused) {          // resumed from elsewhere (a media session)
@@ -415,6 +421,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                 when {
                     links.links.isNotEmpty() && links.currentIndex >= 0 -> "Link ${links.currentIndex + 1} of ${links.links.size}"
                     links.links.size > 1 -> "${links.links.size} links"
+                    links.links.size == 1 -> "1 link"
                     else -> null
                 },
                 qualityLabel(playerViewModel.exoPlayer?.videoSize?.height?.takeIf { it > 0 } ?: controller.currentVideoHeight),

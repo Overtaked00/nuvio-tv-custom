@@ -3,6 +3,8 @@ package com.nuvio.tv.ui.screens.livetv
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -318,10 +320,11 @@ internal fun LiveTvPlayerHud(
                     Text(if (model.paused) "Play" else "Pause", color = Color.White, fontSize = 12.sp,
                         modifier = Modifier.padding(top = 4.dp))
                 }
-                Spacer(Modifier.width(20.dp))
+                Spacer(Modifier.width(14.dp))
                 Row(
-                    Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    // scrolls (focus brings a button into view) if a long language label makes the row too wide
+                    Modifier.padding(top = 4.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (model.showBackToLive) {
@@ -410,12 +413,12 @@ private fun HudPillButton(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f)
     ) {
         Row(
-            Modifier.fillMaxHeight().padding(horizontal = 16.dp),
+            Modifier.fillMaxHeight().padding(horizontal = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(7.dp))
-            Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Spacer(Modifier.width(6.dp))
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
