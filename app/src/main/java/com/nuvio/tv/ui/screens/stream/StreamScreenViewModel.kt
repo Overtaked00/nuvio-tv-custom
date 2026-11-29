@@ -1394,7 +1394,8 @@ class StreamScreenViewModel @Inject constructor(
             if (includePlugins && pluginManager.pluginsEnabled.first()) {
                 val groupByRepository = pluginManager.groupStreamsByRepository.first()
                 val scrapers = pluginManager.enabledScrapers.first()
-                    .filter { it.supportsType(contentType) }
+                    // iGuani: live games/channels ("sports:…") use plugins of type "live"
+                    .filter { it.supportsType(if (videoId.startsWith("sports:", ignoreCase = true)) "live" else contentType) }
                 if (groupByRepository) {
                     val repositoriesById = pluginManager.repositories.first().associateBy { it.id }
                     scrapers

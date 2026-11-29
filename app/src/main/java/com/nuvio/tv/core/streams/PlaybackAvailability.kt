@@ -34,6 +34,6 @@ internal data class PlaybackAvailability(
     ): Boolean = video?.takeIf { it.id == videoId }?.streams?.isNotEmpty() == true ||
         cachedMeta(type, contentId)?.videos?.any { it.id == videoId && it.streams.isNotEmpty() } == true ||
         addons.any { it.enabled && it.supportsStreamResource(type, videoId) } ||
-        scrapers.any { it.enabled && it.supportsType(type) } ||
+        scrapers.any { it.enabled && it.supportsType(if (videoId.startsWith("sports:", ignoreCase = true)) "live" else type) } ||
         serverStreams(type, videoId)
 }

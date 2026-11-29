@@ -274,7 +274,7 @@ class StreamRepositoryImpl @Inject constructor(
             type, videoId, season, episode,
             if (isNativeServerRequest) emptyList() else config.addons,
             config.debridSettings,
-            !isNativeServerRequest && config.pluginsEnabled && config.enabledScrapers.any { it.supportsType(type) },
+            !isNativeServerRequest && config.pluginsEnabled && config.enabledScrapers.any { it.supportsType(pluginTypeFor(type, videoId)) },
             serverStreams.sources(type, videoId, season, episode),
             priorityBingeGroup = null,
             preferredPluginOnly = false,
