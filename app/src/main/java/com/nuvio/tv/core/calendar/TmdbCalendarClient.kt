@@ -30,7 +30,7 @@ class TmdbCalendarClient @Inject constructor(
     suspend fun show(tmdbId: Long): CalendarShowDates {
         val details = tmdbApi.getTvDetails(tmdbId.toInt(), apiKey).foundOrNull() ?: return CalendarShowDates()
         return CalendarShowDates(
-            status = tmdbShowStatus(details.status),
+            status = staleAsEnded(tmdbShowStatus(details.status), details.lastEpisodeToAir?.airDate, details.nextEpisodeToAir == null),
             entries = listOfNotNull(details.lastEpisodeToAir, details.nextEpisodeToAir).mapNotNull(::tmdbEpisodeEntry),
             name = details.name,
             network = details.networks?.firstOrNull()?.name,
@@ -77,6 +77,16 @@ fun tmdbEpisodeEntry(episode: TmdbEpisodeToAir): CalendarEntry? {
 
 fun tmdbPosterUrl(path: String?): String? =
     path?.trim()?.takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/w185$it" }
+
+/**
+ * iGuani: TMDB leaves some finished shows as "Returning Series" for years (e.g. old Shin-chan dubs, last episode
+ * 2018). A "returning" show with nothing scheduled and no episode in over a year counts as ended.
+ */
+fun staleAsEnded(status: CalendarShowStatus, lastAirDate: String?, nothingScheduled: Boolean): CalendarShowStatus {
+    if (status != CalendarShowStatus.RUNNING || !nothingScheduled) return status
+    val last = lastAirDate?.trim()?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return status
+    return if (last.isBefore(LocalDate.now().minusDays(365))) CalendarShowStatus.ENDED else status
+}
 
 fun tmdbShowStatus(status: String?): CalendarShowStatus = when (status?.trim()?.lowercase()) {
     "returning series" -> CalendarShowStatus.RUNNING
