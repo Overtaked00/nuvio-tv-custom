@@ -102,6 +102,9 @@ fun followCalendarTitles(
         val reason = when {
             rules.hiddenTitleKeys.any { calendarKeyMatches(it, type, ids) } -> CalendarLeftOutReason.HIDDEN
             bell -> null
+            // iGuani: the Calendar shows only what was added to the Library (or has its bell on), not every
+            // title that was merely watched
+            CalendarOrigin.LIBRARY !in origins -> CalendarLeftOutReason.IDLE
             CalendarOrigin.DROPPED in origins -> CalendarLeftOutReason.DROPPED
             type == CalendarTitleType.SERIES && ids.aliases().any { it in removedAliases } ->
                 CalendarLeftOutReason.REMOVED_FROM_CONTINUE_WATCHING
