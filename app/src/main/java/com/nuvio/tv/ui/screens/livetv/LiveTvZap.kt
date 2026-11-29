@@ -85,11 +85,24 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                 AndroidKeyEvent.KEYCODE_DPAD_UP -> if (controlsHidden) -1 else 0
                 AndroidKeyEvent.KEYCODE_DPAD_DOWN -> if (controlsHidden) 1 else 0
                 AndroidKeyEvent.KEYCODE_LAST_CHANNEL -> 99
-                AndroidKeyEvent.KEYCODE_BACK -> if (controlsHidden && LiveTvSession.backZapAvailable) 99 else 0
+                AndroidKeyEvent.KEYCODE_BACK -> when {
+                    !controlsHidden -> 0                                   // let the player hide its controls first
+                    LiveTvSession.backZapAvailable -> 99                  // Back right after a zap = last channel
+                    else -> 98                                            // otherwise straight back to the guide
+                }
                 else -> 0
             }
             when {
                 delta == 0 -> false
+                delta == 98 -> {
+                    // The normal player Back goes to the stream picker, which auto-plays the channel again (a loop).
+                    // Live TV has no picker to go back to: return to the guide.
+                    LiveTvSession.currentId = null
+                    if (!navController.popBackStack(com.nuvio.tv.ui.navigation.Screen.LiveTv.route, inclusive = false)) {
+                        navController.popBackStack()
+                    }
+                    true
+                }
                 delta == 99 -> {
                     val last = LiveTvSession.channel(LiveTvSession.lastId)
                     if (last == null || last.id == id) {
