@@ -76,6 +76,18 @@ internal fun LiveStallGuard(playerViewModel: PlayerViewModel) {
         stalls.clear()
         played[0] = false
     }
+    // A link that fails outright (dead, 404, 416, blocked…) on a live game/channel: go to the next link by itself
+    // instead of stopping on an error screen — up to 4 times per screen, then the error shows as usual.
+    val errorSwitches = remember { intArrayOf(0) }
+    LaunchedEffect(state.error) {
+        if (state.error == null || errorSwitches[0] >= 4) return@LaunchedEffect
+        errorSwitches[0]++
+        Log.i(TAG, "link failed (${state.error}): trying the next link (#${errorSwitches[0]})")
+        val ok = switchToNextLiveLink(playerViewModel.controller) {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        }
+        if (!ok) Log.i(TAG, "no other link to try")
+    }
     LaunchedEffect(state.isBuffering) {
         if (!state.isBuffering || !played[0] || state.error != null) return@LaunchedEffect
         val exo = playerViewModel.exoPlayer ?: return@LaunchedEffect
