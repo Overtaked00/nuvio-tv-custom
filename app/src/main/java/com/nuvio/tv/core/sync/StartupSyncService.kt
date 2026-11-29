@@ -698,6 +698,12 @@ class StartupSyncService @Inject constructor(
                 removeMissingLocal = true
             )
             Log.d(TAG, "Pulled ${remotePlugins.size} plugin repos from remote for profile $profileId")
+            // iGuani: our own plugins (iGuani Live) update themselves at each start, no manual Refresh needed
+            runCatching {
+                pluginManager.get().repositories.first()
+                    .filter { it.url.startsWith("https://raw.githubusercontent.com/Overtaked00/nuvio-tiles/") }
+                    .forEach { pluginManager.get().refreshRepository(it.id) }
+            }.onFailure { if (it is CancellationException) throw it }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
