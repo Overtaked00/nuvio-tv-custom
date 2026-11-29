@@ -271,6 +271,8 @@ private fun PlaybackNavHost(
                 }
             }
 
+            // iGuani: service pages resume Continue Watching the same way Home does
+            IguaniResumeRoute.build = { item -> createContinueWatchingRoute(item) }
             HomeScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     com.nuvio.tv.core.performance.DetailEntryTrace.begin()
@@ -1598,6 +1600,20 @@ private fun PlaybackNavHost(
                 navArgument("folderId") { type = NavType.StringType }
             )
         ) {
+            val homeEntry = androidx.compose.runtime.remember { runCatching { navController.getBackStackEntry(Screen.Home.route) }.getOrNull() }
+            val homeVm: com.nuvio.tv.ui.screens.home.HomeViewModel? = homeEntry?.let { androidx.hilt.navigation.compose.hiltViewModel(it) }
+            val homeState = homeVm?.uiState?.collectAsState()
+            val cwItems = homeState?.value?.continueWatchingItems.orEmpty()
+            val iguaniCw = androidx.compose.runtime.remember(cwItems) {
+                com.nuvio.tv.ui.screens.collection.IguaniContinueWatching(cwItems) { item ->
+                    if (!playbackAvailability.canStream(item)) {
+                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                    } else IguaniResumeRoute.build?.invoke(item)?.let { navController.navigate(it) }
+                }
+            }
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.nuvio.tv.ui.screens.collection.LocalIguaniContinueWatching provides iguaniCw
+            ) {
             com.nuvio.tv.ui.screens.collection.FolderDetailScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     val heroBackdrop = HeroBackdropState.consumeAndClear()
@@ -1605,6 +1621,7 @@ private fun PlaybackNavHost(
                 },
                 onBack = { navController.popBackStack() }
             )
+            }
         }
 
         if (AppFeaturePolicy.pluginsEnabled) {
@@ -1754,4 +1771,9 @@ private fun ScoutPageRoute(navController: androidx.navigation.NavHostController,
         onOpenMix = { id -> navController.navigate(Screen.ScoutMix.createRoute(id)) },
         onMixOwn = { recipe -> navController.navigate(Screen.ScoutMixOwn.createRoute(recipe)) }
     )
+}
+
+/** iGuani: Home's Continue Watching resume route, reused by the streaming-service pages. */
+object IguaniResumeRoute {
+    @Volatile var build: ((ContinueWatchingItem) -> String)? = null
 }

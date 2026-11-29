@@ -726,6 +726,18 @@ private fun TabbedGridContent(
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
+/** iGuani: Home's Continue Watching (progress, resume) handed to service pages; their "cw-…" rows show it Home-style. */
+class IguaniContinueWatching(
+    val items: List<ContinueWatchingItem>,
+    val onResume: (ContinueWatchingItem) -> Unit,
+)
+val LocalIguaniContinueWatching = androidx.compose.runtime.staticCompositionLocalOf<IguaniContinueWatching?> { null }
+
+private fun ContinueWatchingItem.iguaniContentId(): String = when (this) {
+    is ContinueWatchingItem.InProgress -> progress.contentId
+    is ContinueWatchingItem.NextUp -> info.contentId
+}
+
 @Composable
 private fun RowsContent(
     folder: com.nuvio.tv.domain.model.CollectionFolder? = null,
@@ -748,6 +760,7 @@ private fun RowsContent(
     trailerPreviewUrls: Map<String, String> = emptyMap(),
     trailerPreviewAudioUrls: Map<String, String> = emptyMap()
 ) {
+    val iguaniCw = LocalIguaniContinueWatching.current
     val sourceTabs = uiState.tabs.filter { tab ->
         if (tab.isAllTab) return@filter false
         // Hide sources that returned zero results after loading completed
@@ -1016,6 +1029,25 @@ private fun RowsContent(
                                 Text(text = tab.error, color = NuvioTheme.colors.TextSecondary)
                             }
                         }
+                    }
+                    catalogRow != null && catalogRow.catalogId.startsWith("cw-") && iguaniCw != null -> {
+                        // Same wide cards as Home (picture, progress bar, time left, one press resumes); the addon
+                        // only decides which service each title belongs to.
+                        val ids = catalogRow.items.map { it.id }.toSet()
+                        val mine = remember(iguaniCw.items, ids) { iguaniCw.items.filter { it.iguaniContentId() in ids } }
+                        com.nuvio.tv.ui.components.ContinueWatchingSection(
+                            items = mine,
+                            title = "Continue Watching",
+                            onItemClick = iguaniCw.onResume,
+                            onDetailsClick = { item ->
+                                when (item) {
+                                    is ContinueWatchingItem.InProgress -> onNavigateToDetail(item.progress.contentId, item.progress.contentType, "")
+                                    is ContinueWatchingItem.NextUp -> onNavigateToDetail(item.info.contentId, item.info.contentType, "")
+                                }
+                            },
+                            onRemoveItem = {},
+                            entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
+                        )
                     }
                     catalogRow != null && tab.isTopTen() -> {
                         TopTenRow(
