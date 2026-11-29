@@ -1436,6 +1436,26 @@ private fun PlaybackNavHost(
                 onPlay = { game ->
                     val id = game.streamId ?: return@SportsScreen
                     navController.navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster))
+                },
+                onOpenGame = { game -> navController.navigate(Screen.SportsGame.createRoute(game.id)) }
+            )
+        }
+
+        // iGuani game page: score, win probability, top performers, latest plays; Watch live plays like a Sports card
+        composable(
+            route = Screen.SportsGame.route,
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val gameId = backStackEntry.arguments?.getString("gameId").orEmpty()
+            com.nuvio.tv.ui.screens.sports.SportsGameScreen(
+                gameId = gameId,
+                onWatch = { game ->
+                    game.streamId?.let { navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = game.title, poster = game.poster)) }
+                },
+                onLinks = { game ->
+                    game.streamId?.let {
+                        navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = game.title, poster = game.poster, manualSelection = true))
+                    }
                 }
             )
         }

@@ -47,6 +47,10 @@ data class SportsGame(
     val streamId: String?,
     /** Number of checked links; -1 = has sources, not counted yet; 0 = none. */
     val links: Int,
+    /** Period (quarter, half, period, inning); 0 when unknown. */
+    val period: Int = 0,
+    /** Game clock in seconds: time left in the period (soccer: minutes played × 60); null when unknown. */
+    val clockSec: Int? = null,
 ) {
     val isLive get() = state == "in"
     val isUpcoming get() = state == "pre"
@@ -118,6 +122,8 @@ object SportsRepository {
                 poster = g.str("poster"),
                 streamId = g.str("streamId"),
                 links = if (g.isNull("links") || !g.has("links")) 0 else g.optInt("links", 0),
+                period = g.optInt("period", 0),
+                clockSec = if (!g.has("clock") || g.isNull("clock")) null else g.optInt("clock"),
             )
         }
         return SportsBoard(out, System.currentTimeMillis())
@@ -167,4 +173,109 @@ object SportsStore {
 
     fun isMyGame(g: SportsGame, followed: Set<String> = teams()): Boolean =
         followed.isNotEmpty() && listOfNotNull(g.away, g.home).any { g.teamKey(it) in followed }
+
+    private fun toggleIn(name: String, id: String): Boolean {
+        val now = prefs?.getStringSet(name, emptySet()).orEmpty().toMutableSet()
+        val on = if (id in now) { now.remove(id); false } else { now.add(id); true }
+        prefs?.edit()?.putStringSet(name, now)?.apply()
+        return on
+    }
+
+    /** Games the viewer asked "Alert me if it's close" for (ESPN game ids). */
+    fun closeAlerts(): Set<String> = prefs?.getStringSet("close", emptySet()).orEmpty()
+    fun toggleCloseAlert(id: String) = toggleIn("close", id)
+
+    /** Games the viewer asked "Remind me at kick-off" for. */
+    fun reminders(): Set<String> = prefs?.getStringSet("remind", emptySet()).orEmpty()
+    fun toggleReminder(id: String) = toggleIn("remind", id)
+
+    var muted: Boolean
+        get() = prefs?.getBoolean("muted", false) ?: false
+        set(v) { prefs?.edit()?.putBoolean("muted", v)?.apply() }
+
+    /** Optional score ticker at the bottom of the app (off by default). */
+    var ticker: Boolean
+        get() = prefs?.getBoolean("ticker", false) ?: false
+        set(v) { prefs?.edit()?.putBoolean("ticker", v)?.apply() }
+
+    /** Something to watch for: followed teams, alerts, reminders or the ticker. */
+    fun anythingWatched(): Boolean = teams().isNotEmpty() || closeAlerts().isNotEmpty() || reminders().isNotEmpty() || ticker
+
+    fun announced(key: String): Boolean = key in prefs?.getStringSet("announced", emptySet()).orEmpty()
+
+    fun markAnnounced(key: String) {
+        val s = (prefs?.getStringSet("announced", emptySet()).orEmpty() + key).toList().takeLast(200).toSet()
+        prefs?.edit()?.putStringSet("announced", s)?.apply()
+    }
+}
+
+// ---------- game page ----------
+
+data class GameLeader(val team: String, val stat: String, val value: String, val name: String, val headshot: String?)
+data class GamePlay(val text: String, val clock: String, val period: String, val score: String)
+
+data class GameDetail(
+    val state: String,
+    val detail: String,
+    val startMs: Long?,
+    val network: String,
+    val away: SportsTeam?,
+    val home: SportsTeam?,
+    /** Home team's chance to win, 0-100, when ESPN has it. */
+    val winHome: Double?,
+    val odds: String?,
+    val leaders: List<GameLeader>,
+    val plays: List<GamePlay>,
+)
+
+object GameRepository {
+    private const val BASE = "https://nuvio-sports.nuvio-cw.workers.dev/game/"
+
+    private fun JSONObject.str(key: String): String? =
+        if (!has(key) || isNull(key)) null else optString(key, "").takeIf { it.isNotBlank() }
+
+    private fun team(o: JSONObject?): SportsTeam? {
+        o ?: return null
+        val c = o.str("color")?.removePrefix("#")?.takeIf { it.length == 6 }?.toLongOrNull(16)?.let { 0xFF000000L or it }
+        return SportsTeam(o.optString("name", ""), o.optString("short", ""), o.optString("abbr", ""), c, null, o.str("logo"), o.str("score"))
+    }
+
+    /** [gameId] is the scoreboard id "espn:<LEAGUE>:<event>". */
+    suspend fun load(gameId: String): GameDetail? = withContext(Dispatchers.IO) {
+        val parts = gameId.split(":")
+        if (parts.size != 3 || parts[0] != "espn") return@withContext null
+        runCatching {
+            val conn = (URL("$BASE${parts[1]}/${parts[2]}.json").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 12_000
+                readTimeout = 20_000
+                setRequestProperty("User-Agent", "iGuani-TV")
+            }
+            try {
+                if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
+                val o = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                val ls = o.optJSONArray("leaders")
+                val ps = o.optJSONArray("plays")
+                GameDetail(
+                    state = o.optString("state", "pre"),
+                    detail = o.optString("detail", ""),
+                    startMs = if (o.isNull("start")) null else o.optLong("start").takeIf { it > 0 },
+                    network = o.optString("net", ""),
+                    away = team(o.optJSONObject("away")),
+                    home = team(o.optJSONObject("home")),
+                    winHome = if (o.isNull("winHome") || !o.has("winHome")) null else o.optDouble("winHome"),
+                    odds = o.str("odds"),
+                    leaders = if (ls == null) emptyList() else (0 until ls.length()).mapNotNull { i ->
+                        val l = ls.optJSONObject(i) ?: return@mapNotNull null
+                        GameLeader(l.optString("team"), l.optString("stat"), l.optString("value"), l.optString("name"), l.str("headshot"))
+                    },
+                    plays = if (ps == null) emptyList() else (0 until ps.length()).mapNotNull { i ->
+                        val p = ps.optJSONObject(i) ?: return@mapNotNull null
+                        GamePlay(p.optString("text"), p.optString("clock"), p.optString("period"), p.optString("score"))
+                    },
+                )
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrNull()
+    }
 }

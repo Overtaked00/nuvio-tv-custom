@@ -62,6 +62,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.EmojiEvents
+import com.nuvio.tv.ui.screens.sports.sportsAlertKeys
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
@@ -1035,7 +1036,8 @@ open class MainActivity : ComponentActivity() {
                                 LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
                                 com.nuvio.tv.ui.screens.calendar.LocalCalendarReminderCenter provides calendarReminders
                             ) {
-                                androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                                // iGuani: .sportsAlertKeys() lets ☰ Menu reach a sports alert card without moving focus
+                                androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize().sportsAlertKeys()) {
                                 NuvioNavHost(navController, startDestination, hideBuiltInHeaders = hideHeaders)
                                 FormatCheckHost(navController)
                                 // iGuani: seasonal theme effects (snow / fireworks) over Home and service pages
@@ -1043,6 +1045,8 @@ open class MainActivity : ComponentActivity() {
                                 com.nuvio.tv.iguani.IguaniThemeEffects(iguaniRoute?.destination?.route)
                                 // iGuani Live TV reminders ("Survivor starts in 1 min · Switch now"), anywhere in the app
                                 com.nuvio.tv.ui.screens.livetv.LiveTvReminderOverlay(navController)
+                                // iGuani sports alerts (close game / your team starts in 5 min) + optional score ticker
+                                com.nuvio.tv.ui.screens.sports.SportsAlertOverlay(navController)
                                 }
                             }
                         }

@@ -133,7 +133,7 @@ private fun gameBrush(g: SportsGame, dark: Color, alpha: Float): Brush {
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun SportsScreen(onPlay: (SportsGame) -> Unit) {
+fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit = onPlay) {
     val context = LocalContext.current
     SportsStore.init(context)
     var board by remember { mutableStateOf(SportsRepository.cached) }
@@ -177,7 +177,8 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit) {
     val watchRequester = remember { FocusRequester() }
     val cardRequesters = remember { HashMap<String, FocusRequester>() }
 
-    fun open(g: SportsGame) {
+    var settings by remember { mutableIntStateOf(0) }
+    fun play(g: SportsGame) {
         when {
             g.playable -> onPlay(g)
             g.isUpcoming -> Toast.makeText(context, g.startMs?.let { "Starts at ${timeText(it)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
@@ -185,6 +186,8 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit) {
             else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
         }
     }
+    // OK on a card: a two-team game opens its game page; other cards play (or say why not)
+    fun open(g: SportsGame) = if (g.kind == "team") onOpenGame(g) else play(g)
 
     Box(Modifier.fillMaxSize().background(Bg)) {
         Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 28.dp, top = 22.dp)) {
@@ -211,6 +214,34 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit) {
                         }
                     }
                 }
+                // settings: alerts on/off (long-press: show a sample alert), score ticker on/off
+                item(key = "alerts") {
+                    settings
+                    val muted = SportsStore.muted
+                    SportsPill(
+                        label = if (muted) "🔕 Alerts off" else "🔔 Alerts on",
+                        count = null, selected = false, requester = remember { FocusRequester() },
+                        onLongClick = {
+                            val sample = games.firstOrNull { it.isLive && it.kind == "team" }
+                            if (sample != null) SportsAlerts.show(SportsAlerts.closeAlert(sample).copy(key = "test|${System.currentTimeMillis()}"))
+                        }
+                    ) {
+                        SportsStore.muted = !muted
+                        settings++
+                        SportsAlerts.settingsTick.intValue++
+                        Toast.makeText(context, if (muted) "Sports alerts on" else "Sports alerts muted", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                item(key = "ticker") {
+                    settings
+                    val on = SportsStore.ticker
+                    SportsPill(label = if (on) "Ticker on" else "Ticker off", count = null, selected = false, requester = remember { FocusRequester() }) {
+                        SportsStore.ticker = !on
+                        settings++
+                        SportsAlerts.settingsTick.intValue++
+                        Toast.makeText(context, if (on) "Score ticker off" else "Score ticker on: your teams' live scores at the bottom", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
             when {
                 board == null && failed -> Message("Scores couldn't load right now. Trying again in a minute.")
@@ -231,7 +262,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit) {
                         game = hero,
                         followed = followed,
                         watchRequester = watchRequester,
-                        onWatch = { open(hero) },
+                        onWatch = { play(hero) },
                         onFollow = { followFor = hero },
                     )
                     Spacer(Modifier.height(4.dp))
@@ -300,9 +331,10 @@ private fun SectionHeader(title: String, sub: String?) {
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun SportsPill(label: String, count: Int?, selected: Boolean, requester: FocusRequester, onClick: () -> Unit) {
+private fun SportsPill(label: String, count: Int?, selected: Boolean, requester: FocusRequester, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = Modifier.focusRequester(requester),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
