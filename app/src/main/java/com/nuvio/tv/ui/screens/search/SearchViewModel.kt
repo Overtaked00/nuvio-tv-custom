@@ -1358,6 +1358,12 @@ class SearchViewModel @Inject constructor(
         // iGuani: search ONE good source instead of every addon (that gave 14+ rows of repeats: two movie
         // databases, Indian movie sites and IPTV from CNC, anime). Nuvio's TMDB catalog has the newest
         // shows (e.g. The Circle 2026, which AIOMetadata's search misses); Series row first, then Movies.
+        // iGuani search (Top 10s addon): the same TMDB results with each show's run and network
+        // ("2020–2024 · Netflix", "2026– · Hulu"), so same-named shows can be told apart
+        val iguani = distinctTargets.filter { (addon, catalog) ->
+            addon.id == "community.iguani.top10" && catalog.id == "iguani-search"
+        }
+        if (iguani.size >= 2) return iguani.sortedBy { if (it.second.apiType == "series") 0 else 1 }
         val preferred = distinctTargets.filter { (addon, catalog) ->
             addon.id == "com.nuvio.tmdb.catalogs" && (catalog.apiType == "series" || catalog.apiType == "movie")
         }
