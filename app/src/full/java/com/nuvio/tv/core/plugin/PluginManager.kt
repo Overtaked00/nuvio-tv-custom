@@ -639,7 +639,11 @@ class PluginManager @Inject constructor(
                 val typeHint = remotePlugin.repoType?.let {
                     try { RepositoryType.valueOf(it) } catch (_: Exception) { null }
                 }
-                val result = addRepositoryWithTypeHint(remotePlugin.url, typeHint, NewRepoProviders.ALL_OFF)
+                // iGuani: our own plugins (iGuani Live) are trusted and arrive switched on; any other synced repo
+                // still starts off until it is reviewed on this TV
+                val trusted = remotePlugin.url.startsWith("https://raw.githubusercontent.com/Overtaked00/nuvio-tiles/")
+                val result = addRepositoryWithTypeHint(remotePlugin.url, typeHint,
+                    if (trusted) NewRepoProviders.NORMAL else NewRepoProviders.ALL_OFF)
                 result.getOrNull()?.let { dataStore.markSyncedRepoToReview(it.id) }
                 if (result.isFailure) {
                     Log.e(TAG, "reconcile: failed to add repo ${remotePlugin.url}: ${result.exceptionOrNull()?.message}")
