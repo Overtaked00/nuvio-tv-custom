@@ -35,6 +35,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.SportsBasketball
+import androidx.compose.material.icons.filled.SportsFootball
+import androidx.compose.material.icons.filled.SportsHockey
+import androidx.compose.material.icons.filled.SportsBaseball
+import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.filled.SportsMma
+import androidx.compose.material.icons.filled.SportsKabaddi
+import androidx.compose.material.icons.filled.SportsMotorsports
+import androidx.compose.material.icons.filled.SportsCricket
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.SportsScore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -538,6 +549,8 @@ fun StreamScreen(
 
                 // Right side - Streams container
                 RightStreamSection(
+                    sport = iguaniSport(uiState.videoId, uiState.genres),
+                    sportsTitle = uiState.title,
                     runtimeMinutes = uiState.runtime,
                     pluginFooter = pluginSearchSummary?.takeIf { it.total > 0 }?.let { summary ->
                         { PluginSearchSummaryRow(summary = summary, onClick = { showPluginBreakdown = true }) }
@@ -852,6 +865,8 @@ private const val FOCUS_WARM_SETTLE_MS = 500L
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun RightStreamSection(
+    sport: IguaniSport? = null,
+    sportsTitle: String = "",
     isLoading: Boolean,
     resumeText: String?,
     error: String?,
@@ -1041,7 +1056,8 @@ private fun RightStreamSection(
             ) {
                 when {
                     isLoading -> {
-                        LoadingState(showAddonLogo = showAddonLogo)
+                        if (sport != null) IguaniSportsLoading(sport, sportsTitle)
+                        else LoadingState(showAddonLogo = showAddonLogo)
                     }
                     error != null -> {
                         ErrorState(
@@ -1122,6 +1138,94 @@ private fun StreamResumePill(text: String, modifier: Modifier = Modifier) {
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = NuvioTheme.colors.TextPrimary
+        )
+    }
+}
+
+// iGuani: live games (ids "sports:…" from our Sports addon) get a sport-themed loading screen, so it's
+// obvious the app is still finding and checking links: the game's ball (Material Symbols vector icons,
+// Apache 2.0, already in the app) bouncing and spinning, in the sport's colour.
+private data class IguaniSport(val icon: androidx.compose.ui.graphics.vector.ImageVector, val color: Color, val spin: Boolean)
+
+private fun iguaniSport(videoId: String, genres: String?): IguaniSport? {
+    if (!videoId.startsWith("sports:")) return null
+    val g = (genres ?: "").lowercase()
+    val I = androidx.compose.material.icons.Icons.Filled
+    return when {
+        "basketball" in g || "nba" in g -> IguaniSport(I.SportsBasketball, Color(0xFFF58426), true)
+        "football" in g || "nfl" in g -> IguaniSport(I.SportsFootball, Color(0xFFC0743E), true)
+        "nhl" in g || "hockey" in g -> IguaniSport(I.SportsHockey, Color(0xFF9EC9FF), false)
+        "mlb" in g || "baseball" in g -> IguaniSport(I.SportsBaseball, Color(0xFFF2F2F2), true)
+        "soccer" in g -> IguaniSport(I.SportsSoccer, Color(0xFFF2F2F2), true)
+        "ufc" in g || "boxing" in g -> IguaniSport(I.SportsMma, Color(0xFFE53935), false)
+        "wrestling" in g -> IguaniSport(I.SportsKabaddi, Color(0xFFFFB300), false)
+        "motorsport" in g || "f1" in g -> IguaniSport(I.SportsMotorsports, Color(0xFFE10600), false)
+        "cricket" in g -> IguaniSport(I.SportsCricket, Color(0xFF66BB6A), false)
+        videoId.startsWith("sports:ch:") -> IguaniSport(I.LiveTv, Color(0xFFF2F2F2), false)
+        else -> IguaniSport(I.SportsScore, Color(0xFF3E9B2E), false)
+    }
+}
+
+@Composable
+private fun IguaniSportsLoading(sport: IguaniSport, title: String) {
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "sportsBounce")
+    // 0 = on the floor, 1 = top of the bounce; eases like gravity (slow at the top, fast at the floor)
+    val h by t.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = tween(durationMillis = 460, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "h"
+    )
+    val turn by t.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(tween(1840, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "turn"
+    )
+    val dots by t.animateFloat(
+        initialValue = 0f, targetValue = 3.99f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(tween(1600, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "dots"
+    )
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(NuvioTheme.spacing.xxl)) {
+        Box(modifier = Modifier.height(160.dp).width(150.dp), contentAlignment = Alignment.BottomCenter) {
+            // floor shadow: smaller and lighter while the ball is in the air
+            Box(
+                modifier = Modifier
+                    .width(64.dp).height(10.dp)
+                    .graphicsLayer { scaleX = 1f - 0.45f * h; alpha = 0.5f - 0.32f * h }
+                    .background(Color.Black, CircleShape)
+            )
+            Icon(
+                imageVector = sport.icon,
+                contentDescription = null,
+                tint = sport.color,
+                modifier = Modifier
+                    .padding(bottom = 6.dp)
+                    .size(72.dp)
+                    .graphicsLayer {
+                        translationY = -92.dp.toPx() * h
+                        if (sport.spin) rotationZ = turn
+                        // a little squash as it hits the floor
+                        val squash = (1f - h).let { if (it > 0.85f) (it - 0.85f) / 0.15f else 0f }
+                        scaleX = 1f + 0.12f * squash
+                        scaleY = 1f - 0.12f * squash
+                    }
+            )
+        }
+        Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
+        Text(
+            text = "Finding working links" + ".".repeat(dots.toInt()),
+            style = MaterialTheme.typography.titleLarge,
+            color = NuvioTheme.colors.TextPrimary
+        )
+        Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+        Text(
+            text = (if (title.isNotBlank()) "${title.replace(Regex("^[^A-Za-z0-9]+"), "").trim()}\n" else "") +
+                "Each stream is tested so you can pick one that plays",
+            style = MaterialTheme.typography.bodyMedium,
+            color = NuvioTheme.extendedColors.textSecondary,
+            textAlign = TextAlign.Center
         )
     }
 }
