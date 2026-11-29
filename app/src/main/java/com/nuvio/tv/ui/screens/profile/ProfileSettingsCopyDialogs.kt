@@ -72,8 +72,9 @@ internal fun ProfileSettingsSourceDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(
-                    max = NuvioTheme.spacing.lg + NuvioTheme.sizes.buttons.defaultHeight * 2 +
-                        NuvioTheme.spacing.sm
+                    // iGuani: room for four rows ("Start fresh" + 3 profiles) instead of a clipped 2½
+                    max = NuvioTheme.spacing.lg + NuvioTheme.sizes.buttons.defaultHeight * 4 +
+                        NuvioTheme.spacing.sm * 3
                 ),
             state = listState,
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)

@@ -1842,6 +1842,17 @@ internal fun CreateProfileOverlay(
         }
     }
 
+    // iGuani: when the settings-source dialog closes, the highlight goes back to its button (it was left nowhere)
+    var settingsDialogWasShown by remember { mutableStateOf(false) }
+    LaunchedEffect(showSettingsSourceDialog) {
+        if (showSettingsSourceDialog) {
+            settingsDialogWasShown = true
+        } else if (settingsDialogWasShown) {
+            settingsDialogWasShown = false
+            withFrameNanos { }
+            runCatching { settingsFocusRequester.requestFocus() }
+        }
+    }
     if (showSettingsSourceDialog) {
         ProfileSettingsSourceDialog(
             profiles = profiles,
@@ -2705,19 +2716,46 @@ private fun ProfileNameField(
     onFocused: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val isV2 = LocalV2Appearance.current != null
+    // iGuani (TV remote): the field is a normal focusable box; the keyboard opens only when OK is pressed on it,
+    // and the text input is removed from the screen when typing ends (Done / leaving the field). A text field
+    // that merely loses focus keeps the keyboard's input connection alive on Android TV, and the hidden keyboard
+    // then swallows the arrow keys for the rest of the screen.
     var isFocused by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var finishedEditing by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val editRequester = remember { FocusRequester() }
     val backgroundColor by animateColorAsState(
-        targetValue = if (isFocused) NuvioTheme.colors.FocusBackground else Color.White.copy(alpha = 0.05f),
+        targetValue = if (isFocused || editing) NuvioTheme.colors.FocusBackground else Color.White.copy(alpha = 0.05f),
         animationSpec = tween(120),
         label = "profileNameBackground"
     )
     val borderWidth by animateDpAsState(
-        targetValue = if (isFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.hairline,
+        targetValue = if (isFocused || editing) NuvioTheme.spacing.xxs else NuvioTheme.spacing.hairline,
         animationSpec = tween(120),
         label = "profileNameBorderWidth"
     )
+    fun stopEditing(moveDown: Boolean) {
+        keyboard?.hide()
+        editing = false
+        finishedEditing = moveDown
+    }
+    LaunchedEffect(editing) {
+        if (editing) {
+            withFrameNanos { }
+            runCatching { editRequester.requestFocus() }
+            keyboard?.show()
+        }
+    }
+    LaunchedEffect(editing, finishedEditing) {
+        if (!editing && finishedEditing) {
+            finishedEditing = false
+            withFrameNanos { }
+            runCatching { focusRequester.requestFocus() }
+            focusManager.moveFocus(FocusDirection.Down)
+        }
+    }
 
     Box(
         modifier = modifier
@@ -2725,67 +2763,49 @@ private fun ProfileNameField(
             .clip(RoundedCornerShape(ProfileSelectionSpacing.EditorFieldRadius))
             .background(backgroundColor)
             .border(
-                border = if (isFocused) {
+                border = if (isFocused || editing) {
                     NuvioTheme.focusRing.border(borderWidth)
                 } else {
                     BorderStroke(borderWidth, NuvioTheme.colors.Border)
                 },
                 shape = RoundedCornerShape(ProfileSelectionSpacing.EditorFieldRadius)
             )
+            .focusRequester(focusRequester)
+            .focusProperties {
+                if (rightFocusRequester != null) end = rightFocusRequester
+            }
+            .onFocusChanged {
+                isFocused = it.isFocused
+                if (it.isFocused) onFocused()
+            }
+            .clickable { editing = true }
             .padding(horizontal = NuvioTheme.spacing.lg, vertical = 14.dp)
     ) {
-        if (value.isEmpty()) {
+        if (!editing) {
             Text(
-                text = stringResource(R.string.profile_name_placeholder),
-                color = NuvioTheme.colors.TextTertiary,
-                fontSize = 16.sp
+                text = value.ifEmpty { stringResource(R.string.profile_name_placeholder) },
+                color = if (value.isEmpty()) NuvioTheme.colors.TextTertiary else Color.White,
+                style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                maxLines = 1
+            )
+        } else {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(editRequester)
+                    .onFocusChanged { if (!it.hasFocus && editing && !finishedEditing) stopEditing(moveDown = false) },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = Color.White,
+                    textDirection = TextDirection.Content
+                ),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { stopEditing(moveDown = true) }),
+                cursorBrush = NuvioTheme.focusRing.brush()
             )
         }
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .onPreviewKeyEvent { event ->
-                    val native = event.nativeKeyEvent
-                    if (rightFocusRequester != null &&
-                        native.action == AndroidKeyEvent.ACTION_DOWN &&
-                        native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT
-                    ) {
-                        rightFocusRequester.requestFocus()
-                    } else {
-                        false
-                    }
-                }
-                .focusRequester(focusRequester)
-                .onPreviewKeyEvent { event ->
-                    if (!isV2 || event.nativeKeyEvent.action != AndroidKeyEvent.ACTION_DOWN) false
-                    else when (event.nativeKeyEvent.keyCode) {
-                        AndroidKeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
-                        AndroidKeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
-                        else -> false
-                    }
-                }
-                .focusProperties {
-                    if (rightFocusRequester != null) end = rightFocusRequester
-                }
-                .onFocusChanged {
-                    isFocused = it.isFocused
-                    if (it.isFocused) onFocused()
-                },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = Color.White,
-                textDirection = TextDirection.Content
-            ),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(
-                onDone = {
-                    focusManager.moveFocus(FocusDirection.Down)
-                }
-            ),
-            cursorBrush = NuvioTheme.focusRing.brush()
-        )
     }
 }
 
