@@ -56,8 +56,10 @@ object SeekThumbnailPreferences {
     internal const val DEFAULT_ON_MIN_TOTAL_MB = 2_600L
 
     /** The mode of an install that never chose one. [totalMemBytes] <= 0: not known. */
-    internal fun defaultMode(totalMemBytes: Long): SeekThumbMode =
-        if (totalMemBytes in 1 until DEFAULT_ON_MIN_TOTAL_MB * 1024 * 1024) SeekThumbMode.OFF else SeekThumbMode.ALL
+    // iGuani: scrubbing previews are on for every box (the user's Fire TV has 2 GB). Arc's memory governor still
+    // caps storage (128 MB on small boxes) and makes 4K pictures only while paused there; Settings can turn it off.
+    @Suppress("UNUSED_PARAMETER")
+    internal fun defaultMode(totalMemBytes: Long): SeekThumbMode = SeekThumbMode.ALL
 
     @Volatile private var totalMemBytes = -1L
 
