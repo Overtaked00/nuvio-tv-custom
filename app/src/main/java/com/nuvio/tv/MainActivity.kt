@@ -61,6 +61,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
@@ -1378,6 +1379,14 @@ open class MainActivity : ComponentActivity() {
                                     route = Screen.LiveTv.route,
                                     label = "Live TV",
                                     icon = Icons.Default.LiveTv
+                                )
+                            )
+                            // iGuani: Sports scoreboard
+                            add(
+                                DrawerItem(
+                                    route = Screen.Sports.route,
+                                    label = "Sports",
+                                    icon = Icons.Default.EmojiEvents
                                 )
                             )
                             add(
@@ -2980,6 +2989,7 @@ internal fun appRootRoutes(discoverInSidebar: Boolean, calendarInMenu: Boolean, 
     add(Screen.Search.route)
     if (scoutInMenu) add(Screen.Scout.route)
     add(Screen.LiveTv.route)
+    add(Screen.Sports.route)
     add(Screen.Library.route)
     if (calendarInMenu) add(Screen.Calendar.route)
     add(Screen.Settings.route)

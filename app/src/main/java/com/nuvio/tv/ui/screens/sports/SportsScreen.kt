@@ -1,0 +1,603 @@
+package com.nuvio.tv.ui.screens.sports
+
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.tv.material3.Card
+import androidx.tv.material3.CardDefaults
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Surface
+import androidx.tv.material3.Text
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private val LiveRed = Color(0xFFE5262D)
+private val Bg = Color(0xFF0B0C10)
+private val CardDark = Color(0xFF15161C)
+private val HeroDark = Color(0xFF101116)
+private val Muted = Color(0xFF8A8E99)
+private val Soft = Color(0xFFD7DAE4)
+
+private data class Pill(val id: String, val label: String)
+
+private val PILLS = listOf(
+    Pill("live", "Live now"), Pill("my", "★ My teams"), Pill("nfl", "NFL"), Pill("nba", "NBA"),
+    Pill("ncaab", "College BB"), Pill("nhl", "NHL"), Pill("soccer", "Soccer"), Pill("fights", "UFC · Boxing"),
+    Pill("motorsport", "F1"), Pill("later", "Later today"),
+)
+
+private fun timeText(ms: Long): String = SimpleDateFormat("h:mm a", Locale.US).format(Date(ms))
+
+/** One line of the grid: a section title (full width) or a game card. */
+private sealed class GridRow(val key: String) {
+    class Header(val title: String, val sub: String?) : GridRow("h:$title")
+    class Game(val game: SportsGame) : GridRow(game.id)
+}
+
+/** My teams first, then games we can play, then the server's order (live by league, upcoming by start time). */
+private fun List<SportsGame>.ordered(followed: Set<String>): List<SportsGame> =
+    sortedWith(compareBy<SportsGame> { if (SportsStore.isMyGame(it, followed)) 0 else 1 }.thenBy { if (it.hasLinks) 0 else 1 })
+
+private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<String>, now: Long): List<Pair<String, List<SportsGame>>> {
+    fun byState(list: List<SportsGame>) = listOf(
+        "Live now" to list.filter { it.isLive }.ordered(followed),
+        "Later today" to list.filter { it.isUpcoming }.ordered(followed),
+        "Final" to list.filter { it.isFinal }.ordered(followed),
+    )
+    return when (pill) {
+        "live" -> listOf(
+            "Live now" to all.filter { it.isLive }.ordered(followed),
+            "Starting soon" to all.filter { it.isUpcoming && (it.startMs ?: Long.MAX_VALUE) <= now + 3 * 3_600_000L }.ordered(followed),
+        )
+        "my" -> byState(all.filter { SportsStore.isMyGame(it, followed) })
+        "later" -> listOf("Later today" to all.filter { it.isUpcoming }.ordered(followed))
+        else -> byState(all.filter { it.cat == pill })
+    }.filter { it.second.isNotEmpty() }
+}
+
+/** A team colour that white text stays readable on. */
+private fun teamTint(argb: Long?, fallback: Color): Color {
+    val c = argb?.let { Color(it) } ?: return fallback
+    return if (c.luminance() > 0.35f) lerp(c, Color.Black, 0.5f) else c
+}
+
+private fun gameBrush(g: SportsGame, dark: Color, alpha: Float): Brush {
+    val neutral = Color(0xFF2A2D38)
+    val a = teamTint(g.away?.color, neutral).copy(alpha = alpha)
+    val b = teamTint(g.home?.color, neutral).copy(alpha = alpha)
+    return Brush.horizontalGradient(0f to a, 0.48f to dark, 0.52f to dark, 1f to b)
+}
+
+/**
+ * iGuani Sports: today's games as scoreboard cards. A pill row (Live now, My teams, leagues, Later today), a featured
+ * game on top (the focused card's game) and a 4-column grid that scrolls down. OK on a live game with links opens its
+ * streams exactly like the Home sports tiles; games without links still show their score, greyed.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun SportsScreen(onPlay: (SportsGame) -> Unit) {
+    val context = LocalContext.current
+    SportsStore.init(context)
+    var board by remember { mutableStateOf(SportsRepository.cached) }
+    var failed by remember { mutableStateOf(false) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    // refresh every 60 s, only while the screen is on show
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val b = SportsRepository.load()
+                if (b != null) board = b else failed = board == null
+                now = System.currentTimeMillis()
+                delay(60_000)
+            }
+        }
+    }
+
+    var pill by remember { mutableStateOf("live") }
+    var storeTick by remember { mutableIntStateOf(0) }
+    var heroId by remember { mutableStateOf<String?>(null) }
+    var lastCardId by remember { mutableStateOf<String?>(null) }
+    var followFor by remember { mutableStateOf<SportsGame?>(null) }
+
+    val games = board?.games.orEmpty()
+    val followed = remember(storeTick) { SportsStore.teams() }
+    val sections = remember(board, pill, storeTick, now) { sectionsFor(pill, games, followed, now) }
+    val rows = remember(sections) {
+        buildList {
+            sections.forEachIndexed { i, (title, list) ->
+                add(GridRow.Header(title, if (i == 0 && title == "Live now") "scores update every minute · ▼ to see more" else null))
+                list.forEach { add(GridRow.Game(it)) }
+            }
+        }
+    }
+    val visible = remember(sections) { sections.flatMap { it.second } }
+    val hero = visible.firstOrNull { it.id == heroId } ?: visible.firstOrNull()
+    val liveCount = games.count { it.isLive }
+
+    val pillRequesters = remember { PILLS.associate { it.id to FocusRequester() } }
+    val watchRequester = remember { FocusRequester() }
+    val cardRequesters = remember { HashMap<String, FocusRequester>() }
+
+    fun open(g: SportsGame) {
+        when {
+            g.playable -> onPlay(g)
+            g.isUpcoming -> Toast.makeText(context, g.startMs?.let { "Starts at ${timeText(it)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
+            g.isFinal -> Toast.makeText(context, "This game has finished", Toast.LENGTH_SHORT).show()
+            else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(Bg)) {
+        Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 28.dp, top = 22.dp)) {
+            Text("Sports", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp, end = 40.dp),
+                // coming up from the featured game lands on the selected pill, not the nearest one
+                modifier = Modifier.focusProperties {
+                    onEnter = { runCatching { pillRequesters.getValue(pill).requestFocus() } }
+                }
+            ) {
+                items(PILLS, key = { it.id }) { p ->
+                    SportsPill(
+                        label = p.label,
+                        count = if (p.id == "live" && liveCount > 0) liveCount else null,
+                        selected = p.id == pill,
+                        requester = pillRequesters.getValue(p.id),
+                    ) {
+                        if (pill != p.id) {
+                            pill = p.id
+                            heroId = null
+                            lastCardId = null
+                        }
+                    }
+                }
+            }
+            when {
+                board == null && failed -> Message("Scores couldn't load right now. Trying again in a minute.")
+                board == null -> Message("Loading today's games…")
+                hero == null -> {
+                    // keep the hero's focus anchor out of the way; nothing to show
+                    Message(
+                        when (pill) {
+                            "my" -> "Follow a team from a game's ★ Follow team button and its games show up here."
+                            "later" -> "Nothing else on today."
+                            "live" -> "No games on right now."
+                            else -> "No ${PILLS.first { it.id == pill }.label} games today."
+                        }
+                    )
+                }
+                else -> {
+                    Hero(
+                        game = hero,
+                        followed = followed,
+                        watchRequester = watchRequester,
+                        onWatch = { open(hero) },
+                        onFollow = { followFor = hero },
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    val gridState = rememberLazyGridState()
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(4),
+                        state = gridState,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 40.dp),
+                        // coming down from the featured game returns to the card that was focused last
+                        modifier = Modifier.fillMaxSize().focusProperties {
+                            onEnter = { lastCardId?.let { id -> runCatching { cardRequesters[id]?.requestFocus() } } }
+                        }
+                    ) {
+                        items(rows, key = { it.key }, span = { if (it is GridRow.Header) GridItemSpan(maxLineSpan) else GridItemSpan(1) }) { row ->
+                            when (row) {
+                                is GridRow.Header -> SectionHeader(row.title, row.sub)
+                                is GridRow.Game -> {
+                                    val g = row.game
+                                    val req = cardRequesters.getOrPut(g.id) { FocusRequester() }
+                                    GameCard(
+                                        game = g,
+                                        mine = SportsStore.isMyGame(g, followed),
+                                        requester = req,
+                                        onFocused = { heroId = g.id; lastCardId = g.id },
+                                        onClick = { open(g) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    followFor?.let { g ->
+        FollowMenu(
+            game = g,
+            onDismiss = { followFor = null },
+            onToggle = { key, name ->
+                val on = SportsStore.toggle(key)
+                storeTick++
+                Toast.makeText(context, if (on) "★ Following $name" else "Stopped following $name", Toast.LENGTH_SHORT).show()
+                followFor = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun Message(text: String) {
+    Box(Modifier.fillMaxWidth().padding(top = 100.dp), contentAlignment = Alignment.TopCenter) {
+        Text(text, color = Color(0xFFB4B7C3), fontSize = 18.sp, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String, sub: String?) {
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
+        Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        if (sub != null) Text("   $sub", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 1.dp))
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun SportsPill(label: String, count: Int?, selected: Boolean, requester: FocusRequester, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.focusRequester(requester),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (selected) Color.White else Color(0xFF1E2028),
+            focusedContainerColor = if (selected) Color.White else Color(0xFF3A3D48),
+            pressedContainerColor = Color(0xFF3A3D48)
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = androidx.tv.material3.Border(BorderStroke(2.dp, Color.White), shape = RoundedCornerShape(50))
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = if (selected) Color(0xFF0C0C10) else Soft, fontSize = 12.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold)
+            if (count != null) Text(" $count", color = LiveRed, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+@Composable
+private fun Logo(url: String?, box: Dp, px: Int) {
+    if (url == null) {
+        Spacer(Modifier.size(box))
+        return
+    }
+    val context = LocalContext.current
+    // ESPN logos are fetched at 160 px (see the worker); decode them at the size shown
+    val req = remember(url) { ImageRequest.Builder(context).data(url).size(px).build() }
+    AsyncImage(model = req, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(box))
+}
+
+@Composable
+private fun Badge(text: String, bg: Color, fg: Color = Color.White, fontSize: Int = 9) {
+    Box(Modifier.clip(RoundedCornerShape(5.dp)).background(bg).padding(horizontal = 6.dp, vertical = 2.dp)) {
+        Text(text, color = fg, fontSize = fontSize.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+    }
+}
+
+private fun statusBadge(g: SportsGame): Pair<String, Color> = when {
+    g.isLive -> "● LIVE" to LiveRed
+    g.isFinal -> "FINAL" to Color(0xFF2A2C35)
+    else -> (g.startMs?.let { timeText(it) } ?: "LATER") to Color(0xFF2A2C35)
+}
+
+/** "4:16 - 1st · Fox" for a live game, "CBS" for an upcoming one, "No link yet" when nobody carries it. */
+private fun bottomLine(g: SportsGame): String {
+    val parts = mutableListOf<String>()
+    if (g.kind == "extra") {
+        parts += g.league
+        if (g.links > 0) parts += "${g.links} links"
+    } else {
+        if (!g.isUpcoming && g.detail.isNotBlank()) parts += g.detail
+        if (g.network.isNotBlank()) parts += g.network
+    }
+    if (!g.isFinal && !g.hasLinks) parts += "No link yet"
+    return parts.joinToString(" · ")
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun GameCard(game: SportsGame, mine: Boolean, requester: FocusRequester, onFocused: () -> Unit, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    val dim = if (game.hasLinks || game.isFinal) 1f else 0.55f
+    Card(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(88.dp)
+            .focusRequester(requester)
+            .onFocusChanged { if (it.isFocused) onFocused() },
+        shape = CardDefaults.shape(shape = shape),
+        scale = CardDefaults.scale(focusedScale = 1.03f),
+        border = CardDefaults.border(
+            focusedBorder = androidx.tv.material3.Border(border = BorderStroke(2.dp, Color.White), shape = shape)
+        ),
+        colors = CardDefaults.colors(containerColor = CardDark, focusedContainerColor = CardDark)
+    ) {
+        Box(Modifier.fillMaxSize().background(gameBrush(game, CardDark, 0.8f))) {
+            Column(Modifier.fillMaxSize().alpha(dim).padding(horizontal = 9.dp, vertical = 6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val (label, color) = statusBadge(game)
+                    Badge(label, color)
+                    if (mine) Text("  ★", color = Color(0xFFFFD54A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(game.league.uppercase(), color = Color(0xFFC8CBD6), fontSize = 8.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
+                }
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    if (game.kind == "team" && game.away != null && game.home != null) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            CardTeam(game.away)
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                if (game.isUpcoming) {
+                                    Text(game.startMs?.let { timeText(it) } ?: "TBA", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                } else {
+                                    Text("${game.away.score ?: "0"}  –  ${game.home.score ?: "0"}", color = Color.White,
+                                        fontSize = 19.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                                }
+                            }
+                            CardTeam(game.home)
+                        }
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(game.title, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                            if (game.fighters.size == 2) {
+                                Text("${game.fighters[0]} vs ${game.fighters[1]}", color = Soft, fontSize = 9.sp, maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+                Text(bottomLine(game), color = Soft, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardTeam(t: SportsTeam) {
+    Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Logo(t.logo, 28.dp, 72)
+        Text(t.abbr.ifBlank { t.short }, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+            overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Hero(
+    game: SportsGame,
+    followed: Set<String>,
+    watchRequester: FocusRequester,
+    onWatch: () -> Unit,
+    onFollow: () -> Unit,
+) {
+    Box(
+        Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp))
+            .background(gameBrush(game, HeroDark, 1f))
+    ) {
+        val (label, color) = statusBadge(game)
+        Box(Modifier.padding(start = 14.dp, top = 12.dp)) { Badge("$label · ${game.league}", color, fontSize = 10) }
+        Row(
+            Modifier.fillMaxSize().padding(start = 26.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (game.kind == "team" && game.away != null && game.home != null) {
+                HeroTeam(game.away)
+                Column(Modifier.padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (game.isUpcoming) {
+                        Text(game.startMs?.let { timeText(it) } ?: "Later", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Black)
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(game.away.score ?: "0", color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.Black)
+                            Text("–", color = Color(0xFF9A9EAA), fontSize = 40.sp, fontWeight = FontWeight.Light,
+                                modifier = Modifier.padding(horizontal = 10.dp))
+                            Text(game.home.score ?: "0", color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.Black)
+                        }
+                    }
+                    val status = listOfNotNull(
+                        game.detail.takeIf { it.isNotBlank() && !game.isUpcoming },
+                        game.network.takeIf { it.isNotBlank() }?.let { "on $it" }
+                    ).joinToString(" · ")
+                    if (status.isNotBlank()) Text(status, color = Color(0xFFE8E9EE), fontSize = 12.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.width(240.dp), textAlign = TextAlign.Center)
+                }
+                HeroTeam(game.home)
+            } else {
+                if (game.poster != null) {
+                    AsyncImage(
+                        model = game.poster, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.width(170.dp).height(96.dp).clip(RoundedCornerShape(10.dp))
+                    )
+                    Spacer(Modifier.width(18.dp))
+                }
+                Column(Modifier.width(320.dp)) {
+                    Text(game.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, maxLines = 2,
+                        overflow = TextOverflow.Ellipsis)
+                    val sub = listOfNotNull(
+                        game.fighters.takeIf { it.size == 2 }?.let { "${it[0]} vs ${it[1]}" },
+                        game.league.takeIf { game.kind == "extra" },
+                        game.detail.takeIf { it.isNotBlank() && game.kind != "extra" },
+                    ).joinToString(" · ")
+                    if (sub.isNotBlank()) Text(sub, color = Color(0xFFE8E9EE), fontSize = 12.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+            Spacer(Modifier.weight(1f))
+        }
+        // buttons: Up from the grid lands on "Watch live"
+        Row(
+            Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 16.dp)
+                .focusProperties { onEnter = { runCatching { watchRequester.requestFocus() } } }
+                .focusGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val watchLabel = when {
+                game.playable -> "▶  Watch live"
+                game.isUpcoming -> game.startMs?.let { "Starts ${timeText(it)}" } ?: "Not started"
+                game.isFinal -> "Final"
+                else -> "No link yet"
+            }
+            HeroButton(watchLabel, primary = game.playable, modifier = Modifier.focusRequester(watchRequester), onClick = onWatch)
+            if (game.kind == "team" && game.away != null && game.home != null) {
+                val names = listOf(game.away, game.home).filter { game.teamKey(it) in followed }.map { it.short.ifBlank { it.name } }
+                HeroButton(if (names.isEmpty()) "★  Follow team" else "★  Following ${names.joinToString(" & ")}", primary = false, onClick = onFollow)
+            }
+            if (game.hasLinks && !game.isFinal) {
+                HeroButton(if (game.links > 0) "Links · ${game.links}" else "Links", primary = false, onClick = onWatch)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroTeam(t: SportsTeam) {
+    Column(Modifier.width(110.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Logo(t.logo, 76.dp, 160)
+        Text(t.short.ifBlank { t.name }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun HeroButton(label: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (primary) Color.White else Color(0x73000000),
+            contentColor = if (primary) Color(0xFF0C0C10) else Color.White,
+            focusedContainerColor = Color.White,
+            focusedContentColor = Color(0xFF0C0C10),
+            pressedContainerColor = Color.White,
+            pressedContentColor = Color(0xFF0C0C10)
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = androidx.tv.material3.Border(BorderStroke(2.dp, Color.White), shape = RoundedCornerShape(50))
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
+    ) {
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun FollowMenu(game: SportsGame, onDismiss: () -> Unit, onToggle: (key: String, name: String) -> Unit) {
+    val first = remember { FocusRequester() }
+    val teams = listOfNotNull(game.away, game.home)
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.width(420.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B1D25)).padding(24.dp)) {
+            Text("Follow a team", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("Their games show first everywhere, and under ★ My teams.", color = Color(0xFFB4B7C3), fontSize = 14.sp,
+                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
+            teams.forEachIndexed { i, t ->
+                val key = game.teamKey(t)
+                val on = SportsStore.isFollowed(key)
+                FollowRow(
+                    team = t,
+                    label = if (on) "★  Unfollow ${t.name}" else "☆  Follow ${t.name}",
+                    modifier = if (i == 0) Modifier.focusRequester(first) else Modifier
+                ) { onToggle(key, t.name) }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun FollowRow(team: SportsTeam, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color(0xFF2A2D37),
+            contentColor = Color.White,
+            focusedContainerColor = Color.White,
+            focusedContentColor = Color(0xFF0C0C10),
+            pressedContainerColor = Color.White,
+            pressedContentColor = Color(0xFF0C0C10)
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f)
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Logo(team.logo, 30.dp, 80)
+            Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp))
+        }
+    }
+}

@@ -1430,6 +1430,16 @@ private fun PlaybackNavHost(
             )
         }
 
+        // iGuani Sports: scoreboard cards; OK on a live game with links opens its streams like the Home sports tiles
+        rootComposable(Screen.Sports.route) {
+            com.nuvio.tv.ui.screens.sports.SportsScreen(
+                onPlay = { game ->
+                    val id = game.streamId ?: return@SportsScreen
+                    navController.navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster))
+                }
+            )
+        }
+
         rootComposable(Screen.Calendar.route) {
             com.nuvio.tv.ui.screens.calendar.CalendarScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
