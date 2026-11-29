@@ -1363,12 +1363,12 @@ class SearchViewModel @Inject constructor(
         val iguani = distinctTargets.filter { (addon, catalog) ->
             addon.id == "community.iguani.top10" && catalog.id == "iguani-search"
         }
-        // iGuani: live + upcoming games and 24/7 channels from the sports addon, as the FIRST row ("lakers" ->
+        // iGuani: live + upcoming games and 24/7 channels from the sports addon, as the LAST row (below Shows, Movies) ("lakers" ->
         // the Lakers game on now). It answers only when something matches, so normal searches look the same.
         val sports = distinctTargets.filter { (addon, catalog) ->
             addon.id == "community.sportslive.merged" && catalog.id == "sports-search"
         }
-        if (iguani.size >= 2) return sports + iguani.sortedBy { if (it.second.apiType == "series") 0 else 1 }
+        if (iguani.size >= 2) return iguani.sortedBy { if (it.second.apiType == "series") 0 else 1 } + sports
         val preferred = distinctTargets.filter { (addon, catalog) ->
             addon.id == "com.nuvio.tmdb.catalogs" && (catalog.apiType == "series" || catalog.apiType == "movie")
         }
