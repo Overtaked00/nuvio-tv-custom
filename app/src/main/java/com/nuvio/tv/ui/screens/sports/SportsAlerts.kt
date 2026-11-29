@@ -212,7 +212,7 @@ fun SportsAlertOverlay(navController: NavHostController) {
     val onPlayer = route.startsWith("player")
     var board by remember { mutableStateOf(SportsRepository.cached) }
     SportsAlerts.onSwitch = { g ->
-        g.streamId?.let { navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = g.title, poster = g.poster)) }
+        g.streamId?.let { navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = g.title, poster = g.poster, contentId = it, contentName = g.title)) }
     }
     // poll once a minute, only while the app is in the foreground and something is followed / alerted / ticked
     val lifecycle = LocalLifecycleOwner.current.lifecycle

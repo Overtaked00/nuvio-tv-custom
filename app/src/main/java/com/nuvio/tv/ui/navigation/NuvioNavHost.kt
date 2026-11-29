@@ -1435,7 +1435,7 @@ private fun PlaybackNavHost(
             com.nuvio.tv.ui.screens.sports.SportsScreen(
                 onPlay = { game ->
                     val id = game.streamId ?: return@SportsScreen
-                    navController.navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster))
+                    navController.navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster, contentId = id, contentName = game.title))
                 },
                 onOpenGame = { game -> navController.navigate(Screen.SportsGame.createRoute(game.id)) }
             )
@@ -1450,11 +1450,11 @@ private fun PlaybackNavHost(
             com.nuvio.tv.ui.screens.sports.SportsGameScreen(
                 gameId = gameId,
                 onWatch = { game ->
-                    game.streamId?.let { navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = game.title, poster = game.poster)) }
+                    game.streamId?.let { navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = game.title, poster = game.poster, contentId = it, contentName = game.title)) }
                 },
                 onLinks = { game ->
                     game.streamId?.let {
-                        navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = game.title, poster = game.poster, manualSelection = true))
+                        navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = game.title, poster = game.poster, contentId = it, contentName = game.title, manualSelection = true))
                     }
                 }
             )
