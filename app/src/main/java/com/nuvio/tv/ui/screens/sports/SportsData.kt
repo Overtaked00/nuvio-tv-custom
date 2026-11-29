@@ -51,6 +51,11 @@ data class SportsGame(
     val period: Int = 0,
     /** Game clock in seconds: time left in the period (soccer: minutes played × 60); null when unknown. */
     val clockSec: Int? = null,
+    /** Full league name for section headers ("Premier League"); our league text for games ESPN doesn't list. */
+    val leagueName: String = league,
+    /** Soccer: 1-10 for the top leagues (Premier League first), 50 for the rest, 99 for games ESPN doesn't list. */
+    val rank: Int = 0,
+    val leagueLogo: String? = null,
 ) {
     val isLive get() = state == "in"
     val isUpcoming get() = state == "pre"
@@ -124,6 +129,9 @@ object SportsRepository {
                 links = if (g.isNull("links") || !g.has("links")) 0 else g.optInt("links", 0),
                 period = g.optInt("period", 0),
                 clockSec = if (!g.has("clock") || g.isNull("clock")) null else g.optInt("clock"),
+                leagueName = g.str("lgName") ?: g.optString("lg", ""),
+                rank = g.optInt("rank", 0),
+                leagueLogo = g.str("lgLogo"),
             )
         }
         return SportsBoard(out, System.currentTimeMillis())

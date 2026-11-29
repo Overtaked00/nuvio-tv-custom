@@ -88,7 +88,7 @@ private fun timeText(ms: Long): String = SimpleDateFormat("h:mm a", Locale.US).f
 
 /** One line of the grid: a section title (full width) or a game card. */
 private sealed class GridRow(val key: String) {
-    class Header(val title: String, val sub: String?) : GridRow("h:$title")
+    class Header(val title: String, val sub: String?, val logo: String? = null) : GridRow("h:$title")
     class Game(val game: SportsGame) : GridRow(game.id)
 }
 
@@ -96,21 +96,44 @@ private sealed class GridRow(val key: String) {
 private fun List<SportsGame>.ordered(followed: Set<String>): List<SportsGame> =
     sortedWith(compareBy<SportsGame> { if (SportsStore.isMyGame(it, followed)) 0 else 1 }.thenBy { if (it.hasLinks) 0 else 1 })
 
-private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<String>, now: Long): List<Pair<String, List<SportsGame>>> {
+private data class Section(val title: String, val games: List<SportsGame>, val logo: String? = null)
+
+private val GENERIC_SOCCER = setOf("", "soccer", "football", "more sports")
+
+/** Soccer by league: Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, UCL, UEL, UECL, MLS, Liga MX, then the rest
+ *  A-Z, "Other" last. Inside a league: live, then upcoming by kick-off, then finished. */
+private fun soccerSections(list: List<SportsGame>, followed: Set<String>): List<Section> {
+    fun nameOf(g: SportsGame): String =
+        if (g.kind == "extra" && g.leagueName.trim().lowercase() in GENERIC_SOCCER) "Other" else g.leagueName.ifBlank { "Other" }
+    val stateOrder = mapOf("in" to 0, "pre" to 1, "post" to 2)
+    return list.groupBy(::nameOf).map { (name, games) ->
+        val sorted = games.ordered(followed).sortedWith(compareBy<SportsGame> { stateOrder[it.state] ?: 3 }
+            .thenBy { if (it.isUpcoming) it.startMs ?: Long.MAX_VALUE else 0L })
+        Section(name, sorted, games.firstNotNullOfOrNull { it.leagueLogo })
+    }.sortedWith(compareBy<Section> { s ->
+        when {
+            s.title == "Other" -> 1000
+            else -> s.games.minOf { g -> if (g.rank in 1..10) g.rank else 50 }
+        }
+    }.thenBy { it.title.lowercase() })
+}
+
+private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<String>, now: Long): List<Section> {
     fun byState(list: List<SportsGame>) = listOf(
-        "Live now" to list.filter { it.isLive }.ordered(followed),
-        "Later today" to list.filter { it.isUpcoming }.ordered(followed),
-        "Final" to list.filter { it.isFinal }.ordered(followed),
+        Section("Live now", list.filter { it.isLive }.ordered(followed)),
+        Section("Later today", list.filter { it.isUpcoming }.ordered(followed)),
+        Section("Final", list.filter { it.isFinal }.ordered(followed)),
     )
     return when (pill) {
         "live" -> listOf(
-            "Live now" to all.filter { it.isLive }.ordered(followed),
-            "Starting soon" to all.filter { it.isUpcoming && (it.startMs ?: Long.MAX_VALUE) <= now + 3 * 3_600_000L }.ordered(followed),
+            Section("Live now", all.filter { it.isLive }.ordered(followed)),
+            Section("Starting soon", all.filter { it.isUpcoming && (it.startMs ?: Long.MAX_VALUE) <= now + 3 * 3_600_000L }.ordered(followed)),
         )
         "my" -> byState(all.filter { SportsStore.isMyGame(it, followed) })
-        "later" -> listOf("Later today" to all.filter { it.isUpcoming }.ordered(followed))
+        "later" -> listOf(Section("Later today", all.filter { it.isUpcoming }.ordered(followed)))
+        "soccer" -> soccerSections(all.filter { it.cat == "soccer" }, followed)
         else -> byState(all.filter { it.cat == pill })
-    }.filter { it.second.isNotEmpty() }
+    }.filter { it.games.isNotEmpty() }
 }
 
 /** A team colour that white text stays readable on. */
@@ -163,13 +186,13 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     val sections = remember(board, pill, storeTick, now) { sectionsFor(pill, games, followed, now) }
     val rows = remember(sections) {
         buildList {
-            sections.forEachIndexed { i, (title, list) ->
-                add(GridRow.Header(title, if (i == 0 && title == "Live now") "scores update every minute · ▼ to see more" else null))
-                list.forEach { add(GridRow.Game(it)) }
+            sections.forEachIndexed { i, sec ->
+                add(GridRow.Header(sec.title, if (i == 0 && sec.title == "Live now") "scores update every minute · ▼ to see more" else null, sec.logo))
+                sec.games.forEach { add(GridRow.Game(it)) }
             }
         }
     }
-    val visible = remember(sections) { sections.flatMap { it.second } }
+    val visible = remember(sections) { sections.flatMap { it.games } }
     val hero = visible.firstOrNull { it.id == heroId } ?: visible.firstOrNull()
     val liveCount = games.count { it.isLive }
 
@@ -281,7 +304,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                     ) {
                         items(rows, key = { it.key }, span = { if (it is GridRow.Header) GridItemSpan(maxLineSpan) else GridItemSpan(1) }) { row ->
                             when (row) {
-                                is GridRow.Header -> SectionHeader(row.title, row.sub)
+                                is GridRow.Header -> SectionHeader(row.title, row.sub, row.logo)
                                 is GridRow.Game -> {
                                     val g = row.game
                                     val req = cardRequesters.getOrPut(g.id) { FocusRequester() }
@@ -323,8 +346,12 @@ private fun Message(text: String) {
 }
 
 @Composable
-private fun SectionHeader(title: String, sub: String?) {
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
+private fun SectionHeader(title: String, sub: String?, logo: String? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (logo != null) {
+            Logo(logo, 20.dp, 48)
+            Spacer(Modifier.width(8.dp))
+        }
         Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         if (sub != null) Text("   $sub", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 1.dp))
     }
@@ -511,13 +538,22 @@ private fun Hero(
                 if (game.poster != null) {
                     AsyncImage(
                         model = game.poster, contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.width(170.dp).height(96.dp).clip(RoundedCornerShape(10.dp))
+                        modifier = Modifier.width(150.dp).height(84.dp).clip(RoundedCornerShape(10.dp))
                     )
-                    Spacer(Modifier.width(18.dp))
+                    Spacer(Modifier.width(16.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(game.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, maxLines = 2,
-                        overflow = TextOverflow.Ellipsis)
+                    // one team per line (never split mid-word); a long name ends in "…"
+                    val parts = game.title.split(Regex("\\s+(?:vs\\.?|v|at|@)\\s+", RegexOption.IGNORE_CASE))
+                    if (parts.size == 2) {
+                        Text(parts[0], color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black, maxLines = 1,
+                            softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("vs  " + parts[1], color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black, maxLines = 1,
+                            softWrap = false, overflow = TextOverflow.Ellipsis)
+                    } else {
+                        Text(game.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis)
+                    }
                     val sub = listOfNotNull(
                         game.fighters.takeIf { it.size == 2 }?.let { "${it[0]} vs ${it[1]}" },
                         game.league.takeIf { game.kind == "extra" },
