@@ -295,8 +295,11 @@ class PluginRuntime @Inject constructor() {
                         val followRedirects = args.getOrNull(5)?.toString()?.let {
                             !it.equals("false", ignoreCase = true)
                         } ?: true
+                        // iGuani: optional per-request time limit (fetch(url, {timeout: ms})), so one dead host
+                        // can't hold a plugin for the client's full 30 s connect + 30 s read.
+                        val timeoutMs = args.getOrNull(6)?.toString()?.toDoubleOrNull()?.toLong()?.takeIf { it in 500L..30_000L }
                         try {
-                            performNativeFetch(url, method, headersJson, bodyKind, body, followRedirects, inFlightCalls)
+                            performNativeFetch(url, method, headersJson, bodyKind, body, followRedirects, inFlightCalls, timeoutMs)
                         } catch (t: Throwable) {
                             Log.e(TAG, "Async fetch bridge error for $method $url: ${t.message}")
                             gson.toJson(
@@ -518,7 +521,8 @@ class PluginRuntime @Inject constructor() {
         bodyKind: String,
         body: String,
         followRedirects: Boolean,
-        inFlightCalls: MutableSet<Call>
+        inFlightCalls: MutableSet<Call>,
+        timeoutMs: Long? = null
     ): String {
         Log.d(TAG, "Fetch: $method $url bodyKind=$bodyKind")
         return try {
@@ -576,7 +580,7 @@ class PluginRuntime @Inject constructor() {
             }
 
             val request = requestBuilder.build()
-            val client = if (followRedirects) {
+            val baseClient = if (followRedirects) {
                 httpClient
             } else {
                 httpClient.newBuilder()
@@ -584,6 +588,9 @@ class PluginRuntime @Inject constructor() {
                     .followSslRedirects(false)
                     .build()
             }
+            val client = if (timeoutMs != null) {
+                baseClient.newBuilder().callTimeout(timeoutMs, TimeUnit.MILLISECONDS).build()
+            } else baseClient
             val call = client.newCall(request)
             inFlightCalls.add(call)
 
@@ -783,7 +790,8 @@ class PluginRuntime @Inject constructor() {
                     headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
                 }
 
-                var result = __native_fetch(url, method, JSON.stringify(headers), body.kind, body.value, followRedirects);
+                var result = __native_fetch(url, method, JSON.stringify(headers), body.kind, body.value, followRedirects,
+                    options.timeout ? String(options.timeout) : "");
                 var parsed = JSON.parse(result);
                 var responseBytes = __fetch_base64_to_bytes(parsed.bodyBase64);
 

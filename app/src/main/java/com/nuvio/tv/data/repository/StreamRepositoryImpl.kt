@@ -229,7 +229,7 @@ class StreamRepositoryImpl @Inject constructor(
                     debridSettings = sourceConfiguration.debridSettings,
                     hasCompatiblePlugins = !isNativeServerRequest &&
                         sourceConfiguration.pluginsEnabled &&
-                        sourceConfiguration.enabledScrapers.any { scraper -> scraper.supportsType(type) },
+                        sourceConfiguration.enabledScrapers.any { scraper -> scraper.supportsType(pluginTypeFor(type, videoId)) },
                     serverSources = if (continuePluginOnly) {
                         emptyList()
                     } else {
@@ -588,7 +588,8 @@ class StreamRepositoryImpl @Inject constructor(
                     try {
                         if (!hasCompatiblePlugins) return@launch
 
-                        val tmdbId = tmdbService.ensureTmdbId(videoId, type)
+                        // iGuani: live games / channels ("sports:…") have no TMDB id; their plugin resolves them on the TV
+                        val tmdbId = if (videoId.isIguaniLive()) null else tmdbService.ensureTmdbId(videoId, type)
                         Log.d(TAG, "Video ID: $videoId -> TMDB ID: $tmdbId (type: $type)")
                         val pluginRequest = buildPluginRequest(tmdbId, type, videoId)
                             ?: return@launch
@@ -772,6 +773,7 @@ class StreamRepositoryImpl @Inject constructor(
         }
 
         if (!videoId.canRunLocalPlugins()) return null
+        if (videoId.isIguaniLive()) return PluginRequest(id = videoId, mediaType = IGUANI_LIVE_TYPE, source = "LIVE")
 
         return PluginRequest(
             id = if (videoId.startsWith("kitsu:", ignoreCase = true)) {
@@ -889,7 +891,8 @@ class StreamRepositoryImpl @Inject constructor(
      * Stream local plugin results - each scraper sends results individually
      */
     private fun String.canRunLocalPlugins(): Boolean {
-        return startsWith("kitsu:", ignoreCase = true) ||
+        return isIguaniLive() ||
+            startsWith("kitsu:", ignoreCase = true) ||
             startsWith("anilist:", ignoreCase = true) ||
             startsWith("mal:", ignoreCase = true)
     }
@@ -1238,3 +1241,9 @@ internal fun <T> capStreamsPerSource(streams: List<T>, limit: Int = MAX_STREAMS_
     if (streams.size > limit) streams.subList(0, limit).toList() else streams
 
 private const val CONTINUE_PLUGIN_SEARCH_MODE = "continuePluginOnly"
+
+// iGuani: live sports games and channels from the Sports addon ("sports:<game>" / "sports:ch:<channel>") run
+// plugins of their own type, "live", so a live-links plugin never runs for films or shows (and vice versa).
+private const val IGUANI_LIVE_TYPE = "live"
+private fun String.isIguaniLive(): Boolean = startsWith("sports:", ignoreCase = true)
+private fun pluginTypeFor(type: String, videoId: String): String = if (videoId.isIguaniLive()) IGUANI_LIVE_TYPE else type
