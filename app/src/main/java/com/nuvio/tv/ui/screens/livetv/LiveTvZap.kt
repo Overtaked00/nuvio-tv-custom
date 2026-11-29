@@ -48,11 +48,8 @@ import coil3.compose.AsyncImage
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.screens.player.PlayerEvent
 import com.nuvio.tv.ui.screens.player.PlayerViewModel
-import com.nuvio.tv.ui.screens.player.SourceFailoverSelection
-import com.nuvio.tv.ui.screens.player.currentSourceRequestKey
 import com.nuvio.tv.ui.screens.player.loadSourceStreams
 import com.nuvio.tv.ui.screens.player.onEvent
-import com.nuvio.tv.ui.screens.player.switchToSourceStream
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -83,6 +80,8 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     val videoId = backStackEntry.arguments?.getString("videoId")
     if (!LiveTvSession.isLiveChannel(videoId)) {
         content()
+        // a single live game: no HUD, but the same stall handling
+        if (LiveTvSession.isLiveId(videoId)) LiveStallGuard(hiltViewModel<PlayerViewModel>(backStackEntry))
         return
     }
     val id = videoId!!
@@ -215,32 +214,13 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     }
     fun switchLink() {
         scope.launch {
-            controller.loadSourceStreams(forceRefresh = false)
-            var waited = 0L
-            while (waited < 20_000L) {
-                val ready = controller.sourceStreamsCacheRequestKey == controller.currentSourceRequestKey() &&
-                    (controller.sourceStreamsFetchCompleted || liveLinksOf(controller._uiState.value).links.size > 1)
-                if (ready) break
-                if (waited == 0L) toast("Finding another link…")
-                delay(300)
-                waited += 300
-            }
-            val links = liveLinksOf(controller._uiState.value)
-            val n = links.links.size
-            if (n == 0 || (n == 1 && links.currentIndex == 0)) {
+            if (switchToNextLiveLink(controller) { toast(it) }) {
+                paused = false
+                behindMs = 0L
+                hideHud()
+            } else {
                 toast("No other link for this channel right now")
-                return@launch
             }
-            val start = links.currentIndex
-            val order = (1..n).map { (start + it).mod(n) }.filter { it != start }
-            val dead = controller.deadSourceStreamUrls
-            val pick = order.firstOrNull { i -> SourceFailoverSelection.failoverKey(links.links[i])?.let { it !in dead } ?: true }
-                ?: order.first()
-            toast("Switching to link ${pick + 1} of $n")
-            paused = false
-            behindMs = 0L
-            hideHud()
-            controller.switchToSourceStream(links.links[pick])
         }
     }
 
@@ -416,6 +396,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
         CompositionLocalProvider(LocalLiveTvHud provides hudHost) {
             content()
         }
+        LiveStallGuard(playerViewModel)
         if (showBanner && !hudShown && !listOpen) {
             LiveTvSession.channel(id)?.let { ChannelBanner(it) }
         }

@@ -96,6 +96,12 @@ internal class PlayerMediaSourceFactory(
         vodCacheMaintenanceScope.launch { keys.forEach { removeResourceQuietly(cache, it) } }
     }
 
+    /**
+     * iGuani live games and channels: how far behind the live edge an HLS live stream plays (ms), so a slow segment
+     * doesn't stall it. Unset (the default) leaves ExoPlayer's own choice, as for every film and show.
+     */
+    @Volatile var liveTargetOffsetMs: Long = C.TIME_UNSET
+
     // Called on a loader thread with the url a progressive stream opened at after a redirect.
     @Volatile var onStreamRedirected: ((requestedUrl: String, resolvedUrl: String) -> Unit)? = null
 
@@ -411,6 +417,17 @@ internal class PlayerMediaSourceFactory(
             cacheKey?.takeIf { it.isNotBlank() }?.let(mediaItemBuilder::setCustomCacheKey)
         }
         mediaMetadata?.let(mediaItemBuilder::setMediaMetadata)
+        if (isHls && liveTargetOffsetMs != C.TIME_UNSET) {
+            // Only used if the stream is live; a VOD playlist ignores it.
+            mediaItemBuilder.setLiveConfiguration(
+                MediaItem.LiveConfiguration.Builder()
+                    .setTargetOffsetMs(liveTargetOffsetMs)
+                    .setMinOffsetMs((liveTargetOffsetMs - 8_000L).coerceAtLeast(4_000L))
+                    .setMinPlaybackSpeed(0.97f)
+                    .setMaxPlaybackSpeed(1.03f)
+                    .build()
+            )
+        }
 
         if (subtitleConfigurations.isNotEmpty()) {
             mediaItemBuilder.setSubtitleConfigurations(subtitleConfigurations)

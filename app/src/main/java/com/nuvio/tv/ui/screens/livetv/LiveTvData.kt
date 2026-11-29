@@ -258,6 +258,9 @@ object LiveTvSession {
         currentId = channel.id
     }
 
+    /** Any iGuani Live id: a 24/7 channel or a single live game ("sports:…"). */
+    fun isLiveId(videoId: String?): Boolean = videoId?.startsWith("sports:", ignoreCase = true) == true
+
     fun isLiveChannel(videoId: String?): Boolean =
         videoId != null && videoId.startsWith("sports:", ignoreCase = true) && channels.any { it.id == videoId }
 

@@ -490,9 +490,14 @@ fun StreamScreen(
 
     val showOverlay = uiState.showDirectAutoPlayOverlay || uiState.externalPlayerOverlayVisible
 
-    if (com.nuvio.tv.ui.screens.livetv.LiveTvSession.isLiveChannel(uiState.videoId) && (!uiState.autoPlayDecided || showOverlay)) {
-        // Live TV channel: friendly "tuning in" screen instead of the stream-picker loading view
-        com.nuvio.tv.ui.screens.livetv.LiveTvTuningScreen(uiState.videoId)
+    if (com.nuvio.tv.ui.screens.livetv.LiveTvSession.isLiveId(uiState.videoId) && (!uiState.autoPlayDecided || showOverlay)) {
+        // Live TV channel or live game: friendly "tuning in" screen instead of the stream-picker loading view
+        com.nuvio.tv.ui.screens.livetv.LiveTvTuningScreen(
+            channelId = uiState.videoId,
+            gameTitle = uiState.title,
+            gameImage = uiState.backdrop ?: uiState.poster,
+            gameLeague = uiState.genres
+        )
         return
     }
     Box(

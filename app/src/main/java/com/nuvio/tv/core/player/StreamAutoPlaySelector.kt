@@ -39,6 +39,27 @@ object StreamAutoPlaySelector {
         return directDebridEntries + orderedAddons + pluginEntries
     }
 
+    /**
+     * iGuani: for a live game or channel ("sports:" id) the plugin's links (iGuani Live, checked on this TV) go before
+     * the add-ons' ones, its RECOMMENDED link first. Anything else keeps [groups] as they are.
+     */
+    fun liveLinksFirst(groups: List<AddonStreams>, videoId: String?, installedOrder: List<String>): List<AddonStreams> {
+        if (videoId?.startsWith("sports:", ignoreCase = true) != true || groups.size < 1) return groups
+        val (plugins, addons) = groups.partition { group ->
+            group.streams.any { !it.pluginSourceName.isNullOrBlank() } ||
+                (installedOrder.isNotEmpty() && group.addonName !in installedOrder)
+        }
+        val recommendedFirst = plugins.map { group ->
+            group.copy(streams = group.streams.sortedByDescending { isRecommendedLink(it) })
+        }
+        return recommendedFirst + addons
+    }
+
+    private fun isRecommendedLink(stream: Stream): Boolean =
+        listOfNotNull(stream.name, stream.title, stream.description).any {
+            it.contains("RECOMMENDED", ignoreCase = true) || it.contains("𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗")
+        }
+
     private fun AddonStreams.isServerGroup(): Boolean = streams.any { it.serverTarget != null }
 
     private fun isPlayable(stream: Stream): Boolean {

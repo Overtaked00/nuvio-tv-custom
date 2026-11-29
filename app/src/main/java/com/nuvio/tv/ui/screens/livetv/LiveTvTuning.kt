@@ -47,8 +47,19 @@ import kotlinx.coroutines.delay
  * instead of the generic stream-picker loading screen (which blew the channel logo up as a backdrop).
  */
 @Composable
-fun LiveTvTuningScreen(channelId: String?, modifier: Modifier = Modifier) {
+fun LiveTvTuningScreen(
+    channelId: String?,
+    modifier: Modifier = Modifier,
+    /** For a live game (no guide channel): its title, card picture and league, from the stream page / player. */
+    gameTitle: String? = null,
+    gameImage: String? = null,
+    gameLeague: String? = null,
+) {
     val channel = LiveTvSession.channel(channelId)
+    if (channel == null && LiveTvSession.isLiveId(channelId)) {
+        LiveGameTuning(channelId, gameTitle, gameImage, gameLeague, modifier)
+        return
+    }
     val now = remember { System.currentTimeMillis() }
     val program = channel?.nowProgram(now)
     var step by remember(channelId) { mutableIntStateOf(0) }
@@ -104,3 +115,49 @@ private val STEPS = listOf(
     "Trying a backup link…",
     "Almost there…",
 )
+
+/** The same tuning-in view for a single live game: its card picture (small, not blown up), LIVE + title, league. */
+@Composable
+private fun LiveGameTuning(id: String?, title: String?, image: String?, league: String?, modifier: Modifier) {
+    var step by remember(id) { mutableIntStateOf(0) }
+    LaunchedEffect(id) {
+        while (step < STEPS.size - 1) { delay(2_500); step++ }
+    }
+    val sweep = rememberInfiniteTransition(label = "tuneGame")
+    val x by sweep.animateFloat(0f, 1f, infiniteRepeatable(tween(1_100, easing = LinearEasing), RepeatMode.Restart), label = "xg")
+    Box(modifier.fillMaxSize().background(Color(0xFF09090C)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF1A1C24), Color(0xFF09090C)))))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            if (!image.isNullOrBlank()) {
+                AsyncImage(
+                    model = image, contentDescription = title, contentScale = ContentScale.Crop,
+                    modifier = Modifier.width(320.dp).height(180.dp).clip(RoundedCornerShape(16.dp))
+                )
+                Spacer(Modifier.height(20.dp))
+            }
+            Box(
+                Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFE6282F)).padding(horizontal = 10.dp, vertical = 3.dp)
+            ) { Text("● LIVE", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            Text(
+                title?.takeIf { it.isNotBlank() } ?: "Live game",
+                color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 10.dp).width(720.dp)
+            )
+            if (!league.isNullOrBlank()) {
+                Text(league, color = Color(0xFFB4B7C3), fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+            }
+            Spacer(Modifier.height(26.dp))
+            Box(Modifier.width(280.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
+                Box(
+                    Modifier.fillMaxHeight().width(90.dp)
+                        .offset(x = (280 + 90).dp * x - 90.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Color(0xFF3DDC84))
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(STEPS[step], color = Color(0xFFC8CBD6), fontSize = 14.sp)
+        }
+    }
+}

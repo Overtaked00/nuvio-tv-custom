@@ -569,7 +569,9 @@ class StreamScreenViewModel @Inject constructor(
                     streamAutoPlayFallbackStartupTimeoutSeconds = 10,
                 ) else ps
             }
-            listSortBestFirst = playerSettings.streamListSort == StreamListSort.BEST_QUALITY_FIRST
+            // live games/channels keep iGuani Live's checked links on top instead of a quality ranking
+            listSortBestFirst = playerSettings.streamListSort == StreamListSort.BEST_QUALITY_FIRST &&
+                !videoId.startsWith("sports:", ignoreCase = true)
             android.util.Log.i(TAG, "LOAD_SPLIT playerSettings=${SystemClock.elapsedRealtime() - loadSplitT0}ms")
             if (latestDebridStreamPreferences == null) {
                 latestDebridStreamPreferences = debridSettingsDataStore.settings.first().streamPreferences
@@ -747,10 +749,14 @@ class StreamScreenViewModel @Inject constructor(
 
             suspend fun applySuccess(addonStreamGroups: List<AddonStreams>, isAllLoaded: Boolean) {
                 val applyT0 = SystemClock.elapsedRealtime()
-                val orderedAddonStreams = StreamAutoPlaySelector.orderAddonStreams(
-                    addonStreamGroups,
-                    installedAddonOrder,
-                    preferredServerNames
+                val orderedAddonStreams = StreamAutoPlaySelector.liveLinksFirst(
+                    StreamAutoPlaySelector.orderAddonStreams(
+                        addonStreamGroups,
+                        installedAddonOrder,
+                        preferredServerNames
+                    ),
+                    videoId,
+                    installedAddonOrder
                 )
                 val applyOrderMs = SystemClock.elapsedRealtime() - applyT0
 

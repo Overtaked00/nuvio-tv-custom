@@ -362,7 +362,11 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean, ba
         results.collect { result ->
             when (result) {
                 is NetworkResult.Success -> {
-                    val addonStreams = StreamAutoPlaySelector.orderAddonStreams(result.data, installedAddonOrder, preferredServerNames)
+                    val addonStreams = StreamAutoPlaySelector.liveLinksFirst(
+                        StreamAutoPlaySelector.orderAddonStreams(result.data, installedAddonOrder, preferredServerNames),
+                        vid,
+                        installedAddonOrder
+                    )
                     val allStreams = addonStreams.flatMap { it.streams }
                     val availableAddons = addonStreams.map { it.addonName }
                     val copyStreams = addonStreams.flatMap { it.thumbnailCopyStreams }

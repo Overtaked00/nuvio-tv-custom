@@ -232,6 +232,8 @@ class PlayerRuntimeController(
     internal val cloudSessionToken: String? = navigationArgs.cloudSessionToken
     internal val mediaSourceFactory = PlayerMediaSourceFactory(context.applicationContext, serverPlayback::isServerSource).apply {
         onStreamRedirected = { requestedUrl, resolvedUrl -> handleStreamRedirect(requestedUrl, resolvedUrl) }
+        // iGuani live games / channels: play ~18 s behind live (about 3 segments) so a late segment doesn't stall it.
+        if ((videoId ?: contentId)?.startsWith("sports:", ignoreCase = true) == true) liveTargetOffsetMs = 18_000L
     }
 
     // Resolved per sample so it follows the player across rebuilds.

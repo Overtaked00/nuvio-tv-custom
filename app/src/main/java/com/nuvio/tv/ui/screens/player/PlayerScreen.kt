@@ -1923,11 +1923,15 @@ fun PlayerScreen(
 
         // Keep recommendation trailers and the small video window outside the UI dim layer.
         // Controls remain above that window, preserving the existing overlay ordering.
-        if (com.nuvio.tv.ui.screens.livetv.LiveTvSession.isLiveChannel(uiState.currentVideoId) &&
+        if (com.nuvio.tv.ui.screens.livetv.LiveTvSession.isLiveId(uiState.currentVideoId) &&
             (uiState.showLoadingOverlay || uiState.showEpisodeAutoPlayLoadingOverlay) && uiState.error == null
         ) {
             Box(Modifier.fillMaxSize().zIndex(3f)) {
-                com.nuvio.tv.ui.screens.livetv.LiveTvTuningScreen(uiState.currentVideoId)
+                com.nuvio.tv.ui.screens.livetv.LiveTvTuningScreen(
+                    channelId = uiState.currentVideoId,
+                    gameTitle = uiState.title,
+                    gameImage = uiState.backdrop ?: uiState.logo
+                )
             }
         } else
         Box(Modifier.fillMaxSize().zIndex(3f).hdrOverlayDim(dimHdr)) {
