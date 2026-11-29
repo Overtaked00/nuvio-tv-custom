@@ -433,8 +433,9 @@ private fun GameCard(game: SportsGame, mine: Boolean, requester: FocusRequester,
                                 if (game.isUpcoming) {
                                     Text(game.startMs?.let { timeText(it) } ?: "TBA", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                                 } else {
-                                    Text("${game.away.score ?: "0"}  –  ${game.home.score ?: "0"}", color = Color.White,
-                                        fontSize = 19.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                                    val score = "${game.away.score ?: "0"} – ${game.home.score ?: "0"}"
+                                    Text(score, color = Color.White, fontSize = if (score.length > 7) 15.sp else 19.sp,
+                                        fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
                                 }
                             }
                             CardTeam(game.home)

@@ -72,6 +72,7 @@ private fun tint(argb: Long?): Color {
 fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (SportsGame) -> Unit) {
     val context = LocalContext.current
     SportsStore.init(context)
+    remember(gameId) { pageOpenedAt = android.os.SystemClock.uptimeMillis(); 0 }
     var game by remember { mutableStateOf(SportsRepository.cached?.games?.firstOrNull { it.id == gameId }) }
     var detail by remember { mutableStateOf<GameDetail?>(null) }
     var tick by remember { mutableIntStateOf(0) }
@@ -273,11 +274,14 @@ private fun LeaderCard(l: GameLeader, modifier: Modifier) {
     }
 }
 
+/** When this page opened: the OK that opened it can arrive here as a key-up and must not press "Watch live". */
+private var pageOpenedAt = 0L
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun PageButton(label: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
-        onClick = onClick,
+        onClick = { if (android.os.SystemClock.uptimeMillis() - pageOpenedAt > 900) onClick() },
         modifier = modifier,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
