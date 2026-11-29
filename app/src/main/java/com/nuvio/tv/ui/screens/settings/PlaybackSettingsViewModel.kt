@@ -656,6 +656,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setStreamAutoPlayMode(mode)
     }
 
+    suspend fun setAlwaysLetMeChoose(enabled: Boolean) {
+        playerSettingsDataStore.setAlwaysLetMeChoose(enabled)
+    }
+
     suspend fun setStreamAutoPlaySource(source: StreamAutoPlaySource) {
         playerSettingsDataStore.setStreamAutoPlaySource(source)
     }

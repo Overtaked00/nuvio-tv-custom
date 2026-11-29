@@ -66,12 +66,13 @@ fun EssentialPlaybackSettingsContent(
                             StreamAutoPlayMode.MANUAL -> stringResource(R.string.stream_auto_play_manual_short)
                             StreamAutoPlayMode.REGEX_MATCH -> stringResource(R.string.stream_auto_play_smart_match)
                             StreamAutoPlayMode.QUALITY_RANK -> stringResource(R.string.stream_auto_play_quality_rank)
+                            StreamAutoPlayMode.SMART_BEST -> stringResource(R.string.autoplay_mode_smart_best)
                             null -> ""
                         },
                         onClick = {
                             val current = settings?.streamAutoPlayMode ?: StreamAutoPlayMode.MANUAL
                             val next = if (current == StreamAutoPlayMode.MANUAL) {
-                                StreamAutoPlayMode.FIRST_STREAM
+                                StreamAutoPlayMode.SMART_BEST
                             } else {
                                 StreamAutoPlayMode.MANUAL
                             }

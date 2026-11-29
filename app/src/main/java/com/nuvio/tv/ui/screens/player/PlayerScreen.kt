@@ -1962,6 +1962,11 @@ fun PlayerScreen(
                     uiState.showPlayerLoadingSource && !uiState.isEpisodeAutoPlaySearching
                 },
                 progress = uiState.loadingProgress.takeUnless { uiState.isEpisodeAutoPlaySearching },
+                pickLine = uiState.smartPickLine.takeIf {
+                    uiState.streamAutoPlayMode == StreamAutoPlayMode.SMART_BEST &&
+                        !uiState.isEpisodeAutoPlaySearching &&
+                        uiState.currentVideoId?.startsWith("sports:", ignoreCase = true) != true
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(2f)

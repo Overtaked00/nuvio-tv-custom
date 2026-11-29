@@ -148,7 +148,8 @@ object StreamAutoPlaySelector {
         preferredBingeGroup: String? = null,
         preferBingeGroupInSelection: Boolean = false,
         bingeGroupOnly: Boolean = false,
-        debridStreamPreferences: DebridStreamPreferences? = null
+        debridStreamPreferences: DebridStreamPreferences? = null,
+        target: SmartBestRank.Target? = null
     ): Stream? {
         if (streams.isEmpty()) return null
 
@@ -187,6 +188,8 @@ object StreamAutoPlaySelector {
             }
             val bingeGroupMatch = if (mode == StreamAutoPlayMode.QUALITY_RANK && bingeGroupMatches.size > 1) {
                 StreamQualityRank.rank(bingeGroupMatches, debridStreamPreferences).firstOrNull()
+            } else if (mode == StreamAutoPlayMode.SMART_BEST && bingeGroupMatches.size > 1) {
+                SmartBestRank.rank(bingeGroupMatches, debridStreamPreferences, target, log = false).firstOrNull()
             } else {
                 selectBingeGroupMatch(streams, targetBingeGroup)
             }
@@ -203,20 +206,23 @@ object StreamAutoPlaySelector {
 
         if (mode == StreamAutoPlayMode.MANUAL) return null
 
-        return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences)
+        return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences, target)
     }
 
     private fun selectByMode(
         candidateStreams: List<Stream>,
         mode: StreamAutoPlayMode,
         regexPattern: String,
-        debridStreamPreferences: DebridStreamPreferences?
+        debridStreamPreferences: DebridStreamPreferences?,
+        target: SmartBestRank.Target? = null
     ): Stream? {
         return when (mode) {
             StreamAutoPlayMode.MANUAL -> null
             StreamAutoPlayMode.FIRST_STREAM -> candidateStreams.firstOrNull { isPlayable(it) }
             StreamAutoPlayMode.QUALITY_RANK ->
                 StreamQualityRank.rank(candidateStreams.filter { isPlayable(it) }, debridStreamPreferences).firstOrNull()
+            StreamAutoPlayMode.SMART_BEST ->
+                SmartBestRank.rank(candidateStreams.filter { isPlayable(it) }, debridStreamPreferences, target).firstOrNull()
             StreamAutoPlayMode.REGEX_MATCH -> {
                 val pattern = regexPattern.trim()
 

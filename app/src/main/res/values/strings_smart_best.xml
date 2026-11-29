@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- iGuani: Play starts the best source for this TV; Choose source opens the list. -->
+    <string name="autoplay_mode_smart_best">Best for this TV</string>
+    <string name="autoplay_mode_smart_best_desc">Play starts the source that starts at once and plays smoothly here: English, instant (cached) links, 4K or 1080p WEB-DL/BluRay encodes over huge remuxes, movies up to about 25 GB and episodes up to 4 GB. No CAM copies. If it fails, the next best starts by itself.</string>
+    <string name="iguani_always_choose_title">Always let me choose</string>
+    <string name="iguani_always_choose_desc">Show the list of sources every time instead of starting the best one by itself.</string>
+    <string name="iguani_choose_source">Choose source</string>
+    <string name="iguani_smart_best_loading_pick">Best for this TV: %1$s</string>
+    <string name="iguani_smart_best_loading_hint">Starting… if this one fails, the next best starts by itself</string>
+</resources>

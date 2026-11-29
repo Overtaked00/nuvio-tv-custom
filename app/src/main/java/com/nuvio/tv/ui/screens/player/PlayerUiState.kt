@@ -232,6 +232,8 @@ data class PlayerUiState(
     val postPlayMode: PostPlayMode? = null,
     val postPlayDismissedForCurrentEpisode: Boolean = false,
     val streamAutoPlayMode: StreamAutoPlayMode = StreamAutoPlayMode.MANUAL,
+    /** iGuani: what auto-play picked ("1080p · WEB-DL · 6.2 GB · English"), for the loading screen. */
+    val smartPickLine: String? = null,
     val streamAutoPlayNextEpisodeEnabled: Boolean = false,
     val streamAutoPlayPreferBingeGroupForNextEpisode: Boolean = false,
     // Stream source badge

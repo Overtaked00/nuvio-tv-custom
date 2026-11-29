@@ -51,7 +51,7 @@ class PrefetchSelectionSupplier @Inject constructor(
         } else {
             emptySet()
         }
-        val selection = rank(groups, contentId, bingeOverride, preferredServerNames)
+        val selection = rank(groups, contentId, bingeOverride, preferredServerNames, season, episode)
         // Local ranking excludes provider resolution and media I/O.
         val winnerLabel = if (selection == null) "none" else "yes"
         android.util.Log.i(
@@ -92,7 +92,9 @@ class PrefetchSelectionSupplier @Inject constructor(
         groups: List<AddonStreams>,
         contentId: String?,
         bingeOverride: String?,
-        preferredServerNames: Set<String>
+        preferredServerNames: Set<String>,
+        season: Int? = null,
+        episode: Int? = null
     ): PrefetchedSelection? {
         val settings = playerSettingsDataStore.playerSettings.first()
         if (settings.streamAutoPlayMode == StreamAutoPlayMode.MANUAL) return null
@@ -129,7 +131,9 @@ class PrefetchSelectionSupplier @Inject constructor(
             installedAddonNames = installedAddonOrder.toSet(),
             selectedAddons = settings.streamAutoPlaySelectedAddons,
             selectedPlugins = settings.streamAutoPlaySelectedPlugins,
-            preferredBingeGroup = preferredBingeGroup
+            preferredBingeGroup = preferredBingeGroup,
+            season = season,
+            episode = episode
         )
 
         // Same server order as the stream screen, so a winner ranked here also holds there.

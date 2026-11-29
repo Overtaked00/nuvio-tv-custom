@@ -744,7 +744,9 @@ class StreamScreenViewModel @Inject constructor(
                 installedAddonNames = installedAddonOrder.toSet(),
                 selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
                 selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,
-                preferredBingeGroup = persistedBingeGroup
+                preferredBingeGroup = persistedBingeGroup,
+                season = season,
+                episode = episode
             )
 
             suspend fun applySuccess(addonStreamGroups: List<AddonStreams>, isAllLoaded: Boolean) {

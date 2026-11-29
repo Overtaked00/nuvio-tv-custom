@@ -398,7 +398,8 @@ data class PlayerSettings(
     /** Play 25 and 30 fps at 25 and 30 Hz when the TV has them; off = 50 and 60 Hz. */
     val afrAllowLowRates: Boolean = false,
     // Stream selection settings
-    val streamAutoPlayMode: StreamAutoPlayMode = StreamAutoPlayMode.MANUAL,
+    // iGuani: Play starts the best source for this TV; "Always let me choose" (MANUAL) brings the list back.
+    val streamAutoPlayMode: StreamAutoPlayMode = StreamAutoPlayMode.SMART_BEST,
     val streamAutoPlaySource: StreamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES,
     val streamAutoPlaySelectedAddons: Set<String> = emptySet(),
     val streamAutoPlaySelectedPlugins: Set<String> = emptySet(),
@@ -409,7 +410,7 @@ data class PlayerSettings(
     val postPlayMovieThresholdPercent: Int = DEFAULT_POST_PLAY_MOVIE_THRESHOLD_PERCENT,
     val streamAutoPlayNextEpisodeEnabled: Boolean = false,
     val streamAutoPlayNextEpisodeFallbackEnabled: Boolean = true,
-    val streamAutoPlayFallbackOnFailure: Boolean = false,
+    val streamAutoPlayFallbackOnFailure: Boolean = true,
     val streamAutoPlayFallbackMaxSources: Int = DEFAULT_SOURCE_FALLBACK_MAX_SOURCES,
     val streamAutoPlayFallbackStartupTimeoutSeconds: Int = DEFAULT_SOURCE_STARTUP_TIMEOUT_SECONDS,
     val streamAutoPlayPreferBingeGroupForNextEpisode: Boolean = true,
@@ -427,7 +428,7 @@ data class PlayerSettings(
     /** How long each addon gets to return streams before it is abandoned. */
     val addonStreamTimeoutSeconds: Int = DEFAULT_ADDON_STREAM_TIMEOUT_SECONDS,
     val pluginSearchTimeoutSeconds: Int = DEFAULT_PLUGIN_SEARCH_TIMEOUT_SECONDS,
-    val speculativeStreamSearchEnabled: Boolean = false,
+    val speculativeStreamSearchEnabled: Boolean = true,
     val showSourceLineBadges: Boolean = true,
     val showSourceLineReleaseGroup: Boolean = true,
     val preloadNextEpisodeSources: Boolean = false,
@@ -517,7 +518,7 @@ data class PlayerSettings(
 
     companion object {
         /** How many further sources falling back may try after the auto-selected one fails. */
-        const val DEFAULT_SOURCE_FALLBACK_MAX_SOURCES = 3
+        const val DEFAULT_SOURCE_FALLBACK_MAX_SOURCES = 6
         const val MIN_SOURCE_FALLBACK_MAX_SOURCES = 1
         const val MAX_SOURCE_FALLBACK_MAX_SOURCES = 10
         /** How long a source may take to start before falling back treats it as failed, in seconds. */
@@ -592,8 +593,22 @@ data class PlayerSettings(
     }
 }
 
+/**
+ * iGuani: no stored mode (a new install) is SMART_BEST, and so is a stored MANUAL the viewer never
+ * chose (the old default). A MANUAL chosen in settings ([alwaysChoose]) stays MANUAL; other modes
+ * are kept as they are.
+ */
+internal fun iguaniEffectiveAutoPlayMode(stored: StreamAutoPlayMode?, alwaysChoose: Boolean): StreamAutoPlayMode =
+    when {
+        stored == null -> StreamAutoPlayMode.SMART_BEST
+        stored == StreamAutoPlayMode.MANUAL && !alwaysChoose -> StreamAutoPlayMode.SMART_BEST
+        else -> stored
+    }
+
 enum class StreamAutoPlayMode {
-    MANUAL, FIRST_STREAM, REGEX_MATCH, QUALITY_RANK
+    MANUAL, FIRST_STREAM, REGEX_MATCH, QUALITY_RANK,
+    /** iGuani: the source that starts at once and plays smoothly on this TV (SmartBestRank). */
+    SMART_BEST
 }
 
 enum class StreamListSort {
@@ -932,6 +947,12 @@ class PlayerSettingsDataStore @Inject constructor(
     private val streamAutoPlaySelectedPluginsKey = stringSetPreferencesKey("stream_auto_play_selected_plugins")
     private val streamAutoPlayRegexKey = stringPreferencesKey("stream_auto_play_regex")
     private val streamListSortKey = stringPreferencesKey("stream_list_sort")
+    /**
+     * iGuani: set when the viewer chose to pick sources themselves (Manual / Always let me choose).
+     * A stored MANUAL without it is the old default and reads as SMART_BEST, once and for good: the
+     * first explicit choice records it, and it syncs with the profile like the mode itself.
+     */
+    private val iguaniAlwaysChooseKey = booleanPreferencesKey("iguani_always_choose")
     private val postPlayRecommendationsEnabledKey = booleanPreferencesKey("post_play_recommendations_enabled")
     private val postPlayMovieThresholdPercentKey = intPreferencesKey("post_play_movie_threshold_percent")
     private val streamAutoPlayNextEpisodeEnabledKey = booleanPreferencesKey("stream_auto_play_next_episode_enabled")
@@ -1043,7 +1064,7 @@ class PlayerSettingsDataStore @Inject constructor(
         ioScope.launch {
             profileManager.activeProfileId.flatMapLatest { pid ->
                 com.nuvio.tv.core.stream.StreamPrefetchCache.updatePolicy(pid, false)
-                store(pid).data.map { prefs -> pid to (prefs.typed(speculativeStreamSearchEnabledKey) ?: false) }
+                store(pid).data.map { prefs -> pid to (prefs.typed(speculativeStreamSearchEnabledKey) ?: true) }
             }.collect { (pid, enabled) ->
                 if (pid == profileManager.activeProfileId.value) {
                     com.nuvio.tv.core.stream.StreamPrefetchCache.updatePolicy(pid, enabled)
@@ -1456,9 +1477,12 @@ class PlayerSettingsDataStore @Inject constructor(
                 afrSettleDelaySeconds = (prefs.typed(afrSettleDelaySecondsKey) ?: 0).coerceIn(0, AFR_SETTLE_DELAY_MAX_SECONDS),
                 afrAllowSeamlessSwitch = prefs.typed(afrAllowSeamlessSwitchKey) ?: false,
                 afrAllowLowRates = prefs.typed(afrAllowLowRatesKey) ?: false,
-                streamAutoPlayMode = prefs.typed(streamAutoPlayModeKey)?.let {
-                    runCatching { StreamAutoPlayMode.valueOf(it) }.getOrDefault(StreamAutoPlayMode.MANUAL)
-                } ?: StreamAutoPlayMode.MANUAL,
+                streamAutoPlayMode = iguaniEffectiveAutoPlayMode(
+                    stored = prefs.typed(streamAutoPlayModeKey)?.let {
+                        runCatching { StreamAutoPlayMode.valueOf(it) }.getOrNull()
+                    },
+                    alwaysChoose = prefs.typed(iguaniAlwaysChooseKey) == true
+                ),
                 streamAutoPlaySource = prefs.typed(streamAutoPlaySourceKey)?.let {
                     runCatching { StreamAutoPlaySource.valueOf(it) }.getOrDefault(StreamAutoPlaySource.ALL_SOURCES)
                 } ?: StreamAutoPlaySource.ALL_SOURCES,
@@ -1476,7 +1500,7 @@ class PlayerSettingsDataStore @Inject constructor(
                 ),
                 streamAutoPlayNextEpisodeEnabled = prefs.typed(streamAutoPlayNextEpisodeEnabledKey) ?: false,
                 streamAutoPlayNextEpisodeFallbackEnabled = prefs.typed(streamAutoPlayNextEpisodeFallbackEnabledKey) ?: true,
-                streamAutoPlayFallbackOnFailure = prefs.typed(streamAutoPlayFallbackOnFailureKey) ?: false,
+                streamAutoPlayFallbackOnFailure = prefs.typed(streamAutoPlayFallbackOnFailureKey) ?: true,
                 streamAutoPlayFallbackMaxSources = prefs.typed(streamAutoPlayFallbackMaxSourcesKey)
                     ?.coerceIn(
                         PlayerSettings.MIN_SOURCE_FALLBACK_MAX_SOURCES,
@@ -1496,7 +1520,7 @@ class PlayerSettingsDataStore @Inject constructor(
                 streamAutoPlayTimeoutSeconds = PlayerSettings.applyLegacyTimeoutSentinelMigration(
                     prefs.typed(streamAutoPlayTimeoutSecondsKey)
                 ),
-                speculativeStreamSearchEnabled = prefs.typed(speculativeStreamSearchEnabledKey) ?: false,
+                speculativeStreamSearchEnabled = prefs.typed(speculativeStreamSearchEnabledKey) ?: true,
                 addonStreamTimeoutSeconds = PlayerSettings.sanitizeAddonStreamTimeout(prefs.typed(addonStreamTimeoutSecondsKey)),
                 pluginSearchTimeoutSeconds = PlayerSettings.sanitizePluginSearchTimeout(prefs.typed(pluginSearchTimeoutSecondsKey)),
                 showSourceLineBadges = prefs.typed(showSourceLineBadgesKey) ?: true,
@@ -2118,6 +2142,24 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setStreamAutoPlayMode(mode: StreamAutoPlayMode) {
         store().edit { prefs ->
             prefs[streamAutoPlayModeKey] = mode.name
+            prefs[iguaniAlwaysChooseKey] = mode == StreamAutoPlayMode.MANUAL
+        }
+    }
+
+    /** iGuani "Always let me choose": on shows the source list every time, off starts the best one. */
+    suspend fun setAlwaysLetMeChoose(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[iguaniAlwaysChooseKey] = enabled
+            if (enabled) {
+                prefs[streamAutoPlayModeKey] = StreamAutoPlayMode.MANUAL.name
+            } else {
+                val stored = prefs.typed(streamAutoPlayModeKey)?.let {
+                    runCatching { StreamAutoPlayMode.valueOf(it) }.getOrNull()
+                }
+                if (stored == null || stored == StreamAutoPlayMode.MANUAL) {
+                    prefs[streamAutoPlayModeKey] = StreamAutoPlayMode.SMART_BEST.name
+                }
+            }
         }
     }
 

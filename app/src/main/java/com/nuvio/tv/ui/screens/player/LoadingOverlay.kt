@@ -68,6 +68,7 @@ fun LoadingOverlay(
     sourceLine: String? = null,
     filename: String? = null,
     progress: Float? = null,
+    pickLine: String? = null,
     modifier: Modifier = Modifier
 ) {
     var logoLoadFailed by remember(logoUrl) { mutableStateOf(false) }
@@ -238,7 +239,9 @@ fun LoadingOverlay(
                 // artwork stays at true centre and never shifts when the lane
                 // appears or grows.
                 val showHorizontalBar = progress != null && !showLogo
-                if (!sourceLine.isNullOrBlank() || !filename.isNullOrBlank() || !message.isNullOrBlank() || showHorizontalBar) {
+                if (!sourceLine.isNullOrBlank() || !filename.isNullOrBlank() || !message.isNullOrBlank() || showHorizontalBar ||
+                    !pickLine.isNullOrBlank()
+                ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
@@ -250,6 +253,35 @@ fun LoadingOverlay(
                             offset = androidx.compose.ui.geometry.Offset(0f, 2f),
                             blurRadius = 6f
                         )
+                        // iGuani: what auto-play picked, and that a failing source moves on by itself.
+                        if (!pickLine.isNullOrBlank()) {
+                            Text(
+                                text = stringResource(R.string.iguani_smart_best_loading_pick, pickLine),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color.White.copy(alpha = 0.92f),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(50))
+                                    .padding(horizontal = 14.dp, vertical = 5.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.iguani_smart_best_loading_hint),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    shadow = androidx.compose.ui.graphics.Shadow(
+                                        color = Color.Black.copy(alpha = 0.85f),
+                                        offset = androidx.compose.ui.geometry.Offset(0f, 2f),
+                                        blurRadius = 6f
+                                    )
+                                ),
+                                color = Color.White.copy(alpha = 0.66f),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 6.dp, bottom = 4.dp)
+                            )
+                        }
                         if (!sourceLine.isNullOrBlank()) {
                             Text(
                                 text = sourceLine,

@@ -35,7 +35,10 @@ object AutoPlaySelection {
         val installedAddonNames: Set<String>,
         val selectedAddons: Set<String>,
         val selectedPlugins: Set<String>,
-        val preferredBingeGroup: String?
+        val preferredBingeGroup: String?,
+        /** iGuani: the episode Play was pressed on, for SMART_BEST's episode checks; null for a movie. */
+        val season: Int? = null,
+        val episode: Int? = null
     )
 
     /**
@@ -60,6 +63,7 @@ object AutoPlaySelection {
         preferredBingeGroup = inputs.preferredBingeGroup,
         preferBingeGroupInSelection = inputs.preferredBingeGroup != null,
         bingeGroupOnly = bingeGroupOnly,
-        debridStreamPreferences = debridStreamPreferences
+        debridStreamPreferences = debridStreamPreferences,
+        target = if (inputs.season == null && inputs.episode == null) null else SmartBestRank.Target(inputs.season, inputs.episode)
     )
 }

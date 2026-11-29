@@ -266,7 +266,9 @@ fun HeroContentSection(
     onTruncationChanged: (Boolean) -> Unit = {},
     sourceSignal: com.nuvio.tv.core.stream.SourcePrefetchSignal? = null,
     sourceLineEnabled: Boolean = false,
-    heroLogoUrl: String? = null
+    heroLogoUrl: String? = null,
+    /** iGuani: opens the full source list for what Play would start; null hides the button. */
+    onChooseSourceClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val v2Hero = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
@@ -445,11 +447,18 @@ fun HeroContentSection(
                         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // iGuani: what Play will start, as a small line under its label.
+                        val pickLine = sourceSignal?.takeIf {
+                            sourceLineEnabled && onChooseSourceClick != null &&
+                                (it.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.RANKED ||
+                                    it.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.READY)
+                        }?.facts?.let { com.nuvio.tv.core.player.SmartBestRank.pickLine(it) }
                         PlayButton(
                             text = if (isPlayEnabled) nextToWatch?.displayText else stringResource(R.string.playback_unavailable),
                             enabled = isPlayEnabled,
                             onClick = onPlayClick,
                             onLongPress = onPlayLongPress,
+                            subLine = pickLine?.takeIf { isPlayEnabled },
                             focusRequester = playButtonFocusRequester,
                             restoreFocusToken = restorePlayFocusToken,
                             onFocusRestored = {
@@ -457,6 +466,13 @@ fun HeroContentSection(
                                 onPlayFocusRestored()
                             }
                         )
+
+                        if (onChooseSourceClick != null && isPlayEnabled) {
+                            ChooseSourceButton(
+                                onClick = onChooseSourceClick,
+                                onFocused = onHeroActionFocused
+                            )
+                        }
 
                         ActionIconButton(
                             icon = if (isInLibrary) Icons.Default.Check else null,
@@ -558,8 +574,9 @@ fun HeroContentSection(
                         }
                     }
 
-                    val sourceLineShown = sourceLineEnabled && sourceSignal != null
-                    if (sourceLineEnabled) {
+                    // iGuani: with Choose source shown, the pick sits under Play instead of this row.
+                    val sourceLineShown = sourceLineEnabled && sourceSignal != null && onChooseSourceClick == null
+                    if (sourceLineEnabled && onChooseSourceClick == null) {
                         Column(modifier = Modifier.animateContentSize()) {
                             if (sourceSignal != null) {
                                 Box(modifier = Modifier.heightIn(min = 24.dp)) {
@@ -609,7 +626,8 @@ internal fun PlayButton(
     onLongPress: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     restoreFocusToken: Int = 0,
-    onFocusRestored: () -> Unit = {}
+    onFocusRestored: () -> Unit = {},
+    subLine: String? = null
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val v2Cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle ==
@@ -725,10 +743,21 @@ internal fun PlayButton(
                 enter = fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.fast)),
                 exit = fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.quick))
             ) {
-                Text(
-                    text = text ?: stringResource(R.string.player_pill_play),
-                    style = MaterialTheme.typography.labelLarge
-                )
+                Column {
+                    Text(
+                        text = text ?: stringResource(R.string.player_pill_play),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    if (!subLine.isNullOrBlank()) {
+                        Text(
+                            text = "\u2713 $subLine",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isV2) Color(0xFF7CFF9B) else Color(0xFF1B7F3B),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
         }
     }

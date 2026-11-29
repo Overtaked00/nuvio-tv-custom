@@ -2643,6 +2643,11 @@ private fun MetaDetailsContent(
                         mdbListRatingOrder = mdbListRatingOrder,
                         sourceSignal = heroSourceSignal.value,
                         sourceLineEnabled = heroSourceLineEnabled,
+                        onChooseSourceClick = if (!shufflePoolEmpty && showManualPlayOption) {
+                            { heroPlayManualClick() }
+                        } else {
+                            null
+                        },
                         hideMetaInfoImdb = !showStandardOverallRatings,
                         tmdbRating = ratings.tmdb.takeIf { showStandardOverallRatings },
                         showFullReleaseDate = showFullReleaseDate,

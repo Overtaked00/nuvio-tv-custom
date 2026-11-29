@@ -97,8 +97,20 @@ internal fun PlaybackStreamSelectionSection(
             StreamAutoPlayMode.FIRST_STREAM -> stringResource(R.string.autoplay_mode_first)
             StreamAutoPlayMode.REGEX_MATCH -> stringResource(R.string.autoplay_mode_regex)
             StreamAutoPlayMode.QUALITY_RANK -> stringResource(R.string.autoplay_mode_quality)
+            StreamAutoPlayMode.SMART_BEST -> stringResource(R.string.autoplay_mode_smart_best)
         },
         onClick = { onOpenDialog(PlaybackDialog.STREAM_AUTO_PLAY_MODE) }
+    )
+
+    // iGuani: one switch back to the old way (the source list every time).
+    SettingsToggleRow(
+        title = stringResource(R.string.iguani_always_choose_title),
+        subtitle = stringResource(R.string.iguani_always_choose_desc),
+        checked = settings.streamAutoPlayMode == StreamAutoPlayMode.MANUAL,
+        onToggle = {
+            val enable = settings.streamAutoPlayMode != StreamAutoPlayMode.MANUAL
+            onUpdate { setAlwaysLetMeChoose(enable) }
+        }
     )
 
     if (onOpenConnectedServices != null) {
@@ -518,6 +530,7 @@ private fun StreamAutoPlayModeDialog(
     onDismiss: () -> Unit
 ) {
     val options = listOf(
+        SettingsPickerOption(StreamAutoPlayMode.SMART_BEST, stringResource(R.string.autoplay_mode_smart_best), stringResource(R.string.autoplay_mode_smart_best_desc)),
         SettingsPickerOption(StreamAutoPlayMode.MANUAL, stringResource(R.string.autoplay_mode_manual), stringResource(R.string.autoplay_mode_manual_desc)),
         SettingsPickerOption(StreamAutoPlayMode.FIRST_STREAM, stringResource(R.string.autoplay_mode_first), stringResource(R.string.autoplay_mode_first_desc)),
         SettingsPickerOption(StreamAutoPlayMode.REGEX_MATCH, stringResource(R.string.autoplay_mode_regex), stringResource(R.string.autoplay_mode_regex_desc)),
@@ -531,7 +544,7 @@ private fun StreamAutoPlayModeDialog(
         onOptionSelected = onModeSelected,
         onDismiss = onDismiss,
         width = 460.dp,
-        maxHeight = 320.dp
+        maxHeight = 400.dp
     )
 }
 
