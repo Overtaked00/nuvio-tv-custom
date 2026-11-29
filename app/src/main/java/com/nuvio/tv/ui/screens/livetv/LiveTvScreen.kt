@@ -65,7 +65,7 @@ private val Green = Color(0xFF3E9B2E)
 private val GreenText = Color(0xFF2C7A21)
 private val LiveRed = Color(0xFFE6282F)
 
-private val CATEGORIES = listOf(
+internal val CATEGORIES = listOf(
     "Recent", "★ Favorites", "All", "News", "Sports", "Entertainment", "Reality", "Food", "Kids", "Movies", "Live Games"
 )
 
@@ -73,7 +73,7 @@ private fun timeText(ms: Long): String = SimpleDateFormat("h:mm a", Locale.US).f
 private fun timeShort(ms: Long): String = SimpleDateFormat("h:mm", Locale.US).format(Date(ms))
 
 /** Channels for a chip, "your channels first" (most watched), then by channel number. */
-private fun channelsFor(category: String, all: List<LiveChannel>): List<LiveChannel> {
+internal fun channelsFor(category: String, all: List<LiveChannel>): List<LiveChannel> {
     val byUse = compareByDescending<LiveChannel> { LiveTvStore.watchCount(it.id) }.thenBy { it.num }
     return when (category) {
         "Recent" -> LiveTvStore.recent().mapNotNull { id -> all.firstOrNull { it.id == id } }

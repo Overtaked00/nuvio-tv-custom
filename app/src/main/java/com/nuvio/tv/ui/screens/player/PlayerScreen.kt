@@ -255,6 +255,8 @@ fun PlayerScreen(
     val savedUiState by viewModel.uiState.collectAsState()
     val isV2 = LocalV2Appearance.current != null
     val uiState = savedUiState.copy(controlLayout = com.nuvio.tv.data.local.PlayerControlLayout.effective(savedUiState.controlLayout, isV2))
+    // iGuani Live TV draws its own HUD over a live channel: the player's controls, clock and pause screen stay hidden.
+    val liveTvHud = com.nuvio.tv.ui.screens.livetv.LocalLiveTvHud.current
     val playerBadges = rememberPlayerBadges(viewModel, uiState)
     PartyPlayerBinding(viewModel)
     val partyState by rememberPartyRuntime().state.collectAsState()
@@ -816,6 +818,12 @@ fun PlayerScreen(
     LaunchedEffect(Unit) {
         if (uiState.error == null) {
             containerFocusRequester.requestFocus()
+        }
+    }
+    // The Live TV HUD or channel list closed: keys come back to the player.
+    LaunchedEffect(liveTvHud?.refocusPlayer) {
+        if ((liveTvHud?.refocusPlayer ?: 0) > 0 && uiState.error == null) {
+            runCatching { containerFocusRequester.requestFocus() }
         }
     }
     val prepareVisible by remember {
@@ -1644,7 +1652,7 @@ fun PlayerScreen(
             !uiState.showSubtitleDelayOverlay && !uiState.showSubtitleTimingDialog &&
             !uiState.showMoreDialog &&
             !uiState.isLive
-        val playerControlsVisible = uiState.showControls && uiState.error == null &&
+        val playerControlsVisible = liveTvHud == null && uiState.showControls && uiState.error == null &&
             !uiState.showLoadingOverlay && !uiState.showPauseOverlay &&
             !uiState.showStreamInfoOverlay &&
             !uiState.showPartyPanel &&
@@ -1975,7 +1983,7 @@ fun PlayerScreen(
             }
 
             PauseOverlay(
-                visible = uiState.showPauseOverlay && uiState.error == null &&
+                visible = liveTvHud == null && uiState.showPauseOverlay && uiState.error == null &&
                     !uiState.showLoadingOverlay && !postPlayRecommendationState.isVisible && !prepareVisible,
                 onClose = { viewModel.onEvent(PlayerEvent.OnDismissPauseOverlay) },
                 title = uiState.title,
@@ -2362,7 +2370,7 @@ fun PlayerScreen(
                     .zIndex(2.2f)
             )
 
-            val showClockOverlay = uiState.showControls &&
+            val showClockOverlay = liveTvHud == null && uiState.showControls &&
                 (!isV2 || !uiState.showPlaybackStatsOverlay) &&
                 uiState.osdClockEnabled &&
                 uiState.error == null &&
