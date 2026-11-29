@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +37,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -136,9 +139,17 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                     Text("Today", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(36.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 48.dp)) {
+                val chipRequesters = remember { CATEGORIES.associateWith { FocusRequester() } }
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
+                    // coming up from a channel column lands on the selected category, not the first chip
+                    modifier = Modifier.focusProperties {
+                        onEnter = { runCatching { chipRequesters.getValue(category).requestFocus() } }
+                    }
+                ) {
                     itemsIndexed(CATEGORIES) { _, c ->
-                        LiveChip(label = c, selected = c == category) {
+                        LiveChip(label = c, selected = c == category, requester = chipRequesters.getValue(c)) {
                             category = c
                             focusedIndex = 0
                         }
@@ -222,11 +233,11 @@ private fun Message(text: String) {
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun LiveChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun LiveChip(label: String, selected: Boolean, requester: FocusRequester, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Surface(
         onClick = onClick,
-        modifier = Modifier.onFocusChanged { focused = it.isFocused },
+        modifier = Modifier.focusRequester(requester).onFocusChanged { focused = it.isFocused },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Color.White else Color(0xFF22242C),
@@ -263,13 +274,15 @@ private fun ChannelColumn(
     val width by animateDpAsState(if (isFocusedColumn) 240.dp else 180.dp, label = "colWidth")
     val dim by animateFloatAsState(if (isFocusedColumn) 1f else 0.62f, label = "colDim")
     val cur = channel.nowProgram(now)
-    val next = channel.upNext(now, 3)
-    Column(
+    val next = channel.upNext(now, 40)          // the whole schedule we have (~14 h); the column scrolls
+    LazyColumn(
         modifier = Modifier
             .width(width)
             .fillMaxHeight()
-            .onFocusChanged { if (it.hasFocus) onColumnFocused() }
+            .onFocusChanged { if (it.hasFocus) onColumnFocused() },
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
+      item {
         // channel logo + number · name
         Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.Center) {
             if (channel.logo != null) {
@@ -292,12 +305,15 @@ private fun ChannelColumn(
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
+      }
+      item {
         NowCard(channel, cur, now, isFocusedColumn, dim, onPlay, onFavorite)
         Spacer(Modifier.height(6.dp))
-        next.forEach { p ->
-            UpNextTile(p, isFocusedColumn, dim, channel, storeTick) { onLaterShow(p) }
-            Spacer(Modifier.height(6.dp))
-        }
+      }
+      items(next, key = { it.startMs }) { p ->
+        UpNextTile(p, isFocusedColumn, dim, channel, storeTick) { onLaterShow(p) }
+        Spacer(Modifier.height(6.dp))
+      }
     }
 }
 
