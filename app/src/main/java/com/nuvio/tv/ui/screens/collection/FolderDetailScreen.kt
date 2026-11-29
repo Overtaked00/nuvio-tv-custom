@@ -725,7 +725,6 @@ private fun TabbedGridContent(
     }
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 /** iGuani: Home's Continue Watching (progress, resume) handed to service pages; their "cw-…" rows show it Home-style. */
 class IguaniContinueWatching(
     val items: List<ContinueWatchingItem>,
@@ -738,6 +737,7 @@ private fun ContinueWatchingItem.iguaniContentId(): String = when (this) {
     is ContinueWatchingItem.NextUp -> info.contentId
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun RowsContent(
     folder: com.nuvio.tv.domain.model.CollectionFolder? = null,
