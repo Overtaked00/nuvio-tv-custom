@@ -507,19 +507,20 @@ fun HeroContentSection(
                                 com.nuvio.tv.ui.screens.livetv.LiveTvRepository.load(tvContext)
                                 tvTick++
                             }
+                            val tvScope = androidx.compose.runtime.rememberCoroutineScope()
                             val tvOn = remember(tvTick, meta.name) { com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.isOn(meta.name) }
+                            // Only for a show the guide has in the next 14 h, or one already followed.
+                            val tvShown = remember(tvTick, meta.name) {
+                                tvOn || com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.airsWithin(meta.name, 14)
+                            }
                             val tvLine = remember(tvTick, meta.name) { com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.line(meta.name) }
-                            ActionIconButton(
+                            if (tvShown) ActionIconButton(
                                 icon = if (tvOn) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone,
                                 contentDescription = if (tvOn) "Reminding: new episodes on TV" else "New episodes on TV",
                                 onClick = {
                                     val on = com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.toggle(meta.name)
                                     tvTick++
-                                    android.widget.Toast.makeText(
-                                        tvContext,
-                                        if (on) "You'll get a reminder for new episodes" else "Reminder removed",
-                                        android.widget.Toast.LENGTH_LONG
-                                    ).show()
+                                    com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.announce(tvContext, tvScope, on, meta.name)
                                 },
                                 selected = tvOn,
                                 toggleable = true,
@@ -527,7 +528,7 @@ fun HeroContentSection(
                                 selectedContentColor = NuvioTheme.colors.OnSecondary,
                                 onFocused = onHeroActionFocused
                             )
-                            if (tvLine != null) {
+                            if (tvShown && tvLine != null) {
                                 Text(tvLine, style = MaterialTheme.typography.labelMedium, color = NuvioTheme.colors.TextSecondary, maxLines = 1)
                             }
                         }

@@ -113,6 +113,7 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
     var focusedIndex by remember { mutableIntStateOf(0) }
     var storeTick by remember { mutableIntStateOf(0) }       // bumps when favourites / reminders change
     var menuFor by remember { mutableStateOf<Pair<LiveChannel, LiveProgram>?>(null) }
+    val menuScope = androidx.compose.runtime.rememberCoroutineScope()
 
     val channels = remember(g, category, storeTick) { if (g == null) emptyList() else channelsFor(category, g.channels) }
     val focused = channels.getOrNull(focusedIndex.coerceIn(0, (channels.size - 1).coerceAtLeast(0)))
@@ -232,7 +233,7 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                     }
                     1 -> {
                         val on = LiveTvStore.toggleFollowShow(ch.id, ch.name, ch.num, p.title, p.startMs)
-                        Toast.makeText(context, if (on) "You'll get a reminder for new episodes" else "Reminder removed", Toast.LENGTH_LONG).show()
+                        NewEpisodesOnTv.announce(context, menuScope, on, p.title)
                     }
                     2 -> {
                         val on = LiveTvStore.toggleFavorite(ch.id)

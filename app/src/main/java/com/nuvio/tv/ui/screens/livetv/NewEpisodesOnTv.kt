@@ -1,5 +1,9 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import android.content.Context
+import android.widget.Toast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,6 +42,46 @@ object NewEpisodesOnTv {
             )
         )
         return true
+    }
+
+    /**
+     * The toast after "Remind me of new episodes" was turned on or off. Turned on, the show also goes to the Library on
+     * a confident TMDB match, and only then does the toast say so.
+     */
+    fun announce(context: Context, scope: CoroutineScope, on: Boolean, title: String) {
+        if (!on) {
+            Toast.makeText(context, "Reminder removed", Toast.LENGTH_LONG).show()
+            return
+        }
+        scope.launch {
+            val added = IguaniShowLibrary.addIfConfident(context, title)
+            Toast.makeText(
+                context,
+                "You'll get a reminder for new episodes" + if (added) "\n$title added to your Library and Calendar" else "",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    /** The show is on in the guide within [hours] from now (any airing), so the series-page button makes sense. */
+    fun airsWithin(title: String, hours: Int = 14, now: Long = System.currentTimeMillis()): Boolean {
+        val guide = LiveTvRepository.cached ?: return false
+        val until = now + hours * 3_600_000L
+        return guide.channels.any { ch -> ch.programs.any { it.endMs > now && it.startMs < until && it.title.equals(title, true) } }
+    }
+
+    /** "Wed 8:00 PM · CBS" for an airing of [title] on [date] (a new one first) when the show has a series reminder. */
+    fun calendarLine(title: String?, date: java.time.LocalDate?): String? {
+        if (title.isNullOrBlank() || date == null || !isOn(title)) return null
+        val guide = LiveTvRepository.cached ?: return null
+        val zone = java.time.ZoneId.systemDefault()
+        val airings = guide.channels.flatMap { ch ->
+            ch.programs.filter {
+                it.title.equals(title, true) && java.time.Instant.ofEpochMilli(it.startMs).atZone(zone).toLocalDate() == date
+            }.map { ch to it }
+        }
+        val (ch, p) = airings.sortedWith(compareBy({ if (it.second.isNew) 0 else 1 }, { it.second.startMs })).firstOrNull() ?: return null
+        return SimpleDateFormat("EEE h:mm a", Locale.US).format(Date(p.startMs)) + " · " + ch.name
     }
 
     /** "New episodes Wed 8:00 PM on CBS" when the guide lists the next new airing. */

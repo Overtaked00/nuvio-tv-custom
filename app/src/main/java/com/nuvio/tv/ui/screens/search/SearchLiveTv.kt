@@ -129,6 +129,7 @@ internal fun LiveTvSearchSection(
     if (hits.isEmpty()) return
     val context = LocalContext.current
     var dialogFor by remember { mutableStateOf<LiveTvHit?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Bumped when a reminder changes, so the cards and the dialog read the new state.
     var reminderTick by remember { mutableIntStateOf(0) }
     Column(modifier.fillMaxWidth()) {
@@ -180,7 +181,7 @@ internal fun LiveTvSearchSection(
                 // A series reminder: the reminder card pops 5 min before each NEW airing of the show on this
                 // channel (reruns, which the guide does not mark new, are skipped). Synced per profile.
                 val on = LiveTvStore.toggleFollowShow(ch.id, ch.name, ch.num, p.title, p.startMs)
-                Toast.makeText(context, if (on) "You'll get a reminder for new episodes" else "Reminder removed", Toast.LENGTH_LONG).show()
+                com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.announce(context, scope, on, p.title)
                 reminderTick++
                 dialogFor = null
             },
