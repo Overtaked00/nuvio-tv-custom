@@ -950,7 +950,7 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier, centered
         outgoing?.let {
             Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = if (current == null) 1f - alpha.value else 1f
-                if (modulateAlpha) compositingStrategy = CompositingStrategy.ModulateContentAlpha
+                if (modulateAlpha) compositingStrategy = CompositingStrategy.ModulateAlpha
             }, contentScale = ContentScale.Crop, alignment = imageAlignment)
         }
         current?.let {
@@ -958,7 +958,7 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier, centered
             // without a hero-sized offscreen pass on every crossfade frame.
             Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = alpha.value
-                if (modulateAlpha) compositingStrategy = CompositingStrategy.ModulateContentAlpha
+                if (modulateAlpha) compositingStrategy = CompositingStrategy.ModulateAlpha
             }, contentScale = ContentScale.Crop, alignment = imageAlignment)
         }
     }
