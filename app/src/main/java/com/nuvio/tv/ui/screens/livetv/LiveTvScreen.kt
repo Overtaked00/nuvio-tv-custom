@@ -69,6 +69,9 @@ internal val CATEGORIES = listOf(
     "Recent", "★ Favorites", "All", "News", "Sports", "Entertainment", "Reality", "Food", "Kids", "Movies", "Live Games"
 )
 
+/** How long focus rests on a category chip before it switches the content (focus-to-select). */
+internal const val CHIP_SELECT_DELAY_MS = 300L
+
 private fun timeText(ms: Long): String = SimpleDateFormat("h:mm a", Locale.US).format(Date(ms))
 private fun timeShort(ms: Long): String = SimpleDateFormat("h:mm", Locale.US).format(Date(ms))
 
@@ -140,6 +143,16 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                 }
                 Spacer(Modifier.width(36.dp))
                 val chipRequesters = remember { CATEGORIES.associateWith { FocusRequester() } }
+                // Focus selects, like a streaming app's category tabs: the chip that keeps focus for
+                // CHIP_SELECT_DELAY_MS switches the channels below, so sliding past chips loads none of them.
+                var focusedChip by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(focusedChip) {
+                    val c = focusedChip ?: return@LaunchedEffect
+                    if (c == category) return@LaunchedEffect
+                    delay(CHIP_SELECT_DELAY_MS)
+                    category = c
+                    focusedIndex = 0
+                }
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
@@ -149,7 +162,10 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                     }
                 ) {
                     itemsIndexed(CATEGORIES) { _, c ->
-                        LiveChip(label = c, selected = c == category, requester = chipRequesters.getValue(c)) {
+                        LiveChip(
+                            label = c, selected = c == category, requester = chipRequesters.getValue(c),
+                            onFocus = { has -> if (has) focusedChip = c else if (focusedChip == c) focusedChip = null }
+                        ) {
                             category = c
                             focusedIndex = 0
                         }
@@ -233,11 +249,17 @@ private fun Message(text: String) {
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun LiveChip(label: String, selected: Boolean, requester: FocusRequester, onClick: () -> Unit) {
+private fun LiveChip(
+    label: String, selected: Boolean, requester: FocusRequester,
+    onFocus: (Boolean) -> Unit = {}, onClick: () -> Unit
+) {
     var focused by remember { mutableStateOf(false) }
     Surface(
         onClick = onClick,
-        modifier = Modifier.focusRequester(requester).onFocusChanged { focused = it.isFocused },
+        modifier = Modifier.focusRequester(requester).onFocusChanged {
+            if (focused != it.isFocused) onFocus(it.isFocused)
+            focused = it.isFocused
+        },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Color.White else Color(0xFF22242C),

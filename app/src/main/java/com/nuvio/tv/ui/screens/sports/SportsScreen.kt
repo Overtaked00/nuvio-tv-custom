@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -79,10 +80,31 @@ private val Soft = Color(0xFFD7DAE4)
 private data class Pill(val id: String, val label: String)
 
 private val PILLS = listOf(
-    Pill("live", "Live now"), Pill("my", "★ My teams"), Pill("nfl", "NFL"), Pill("nba", "NBA"),
-    Pill("ncaab", "College BB"), Pill("nhl", "NHL"), Pill("soccer", "Soccer"), Pill("fights", "UFC · Boxing"),
+    Pill("live", "Live now"), Pill("my", "★ My teams"), Pill("all", "All"), Pill("nfl", "NFL"), Pill("ncaaf", "College FB"),
+    Pill("nba", "NBA"), Pill("ncaab", "College BB"), Pill("nhl", "NHL"), Pill("soccer", "Soccer"), Pill("fights", "UFC · Boxing"),
     Pill("motorsport", "F1"), Pill("later", "Later today"),
 )
+
+/** How long focus rests on a pill before it switches the games (focus-to-select). */
+private const val PILL_SELECT_DELAY_MS = 300L
+
+/**
+ * The pill a Home sports tile opens: its key comes from the tile's catalog ("sports-nba-live") or picture
+ * ("live_nba_hd.jpg"). Exact pill first, else the closest one, else All.
+ */
+fun sportsPillForKey(key: String?): String {
+    val k = key?.lowercase()?.trim().orEmpty()
+    if (PILLS.any { it.id == k }) return k
+    return when (k) {
+        "f1", "formula1", "nascar", "indycar", "racing", "motogp" -> "motorsport"
+        "ufc", "mma", "boxing", "fight", "wrestling", "wwe", "aew" -> "fights"
+        "football", "epl", "mls", "ucl", "laliga", "seriea", "bundesliga" -> "soccer"
+        "cbb", "ncaam", "ncaaw", "collegebasketball" -> "ncaab"
+        "cfb", "collegefootball" -> "ncaaf"
+        "livenow", "now" -> "live"
+        else -> "all"
+    }
+}
 
 private fun timeText(ms: Long): String = SimpleDateFormat("h:mm a", Locale.US).format(Date(ms))
 
@@ -130,6 +152,7 @@ private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<Strin
             Section("Starting soon", all.filter { it.isUpcoming && (it.startMs ?: Long.MAX_VALUE) <= now + 3 * 3_600_000L }.ordered(followed)),
         )
         "my" -> byState(all.filter { SportsStore.isMyGame(it, followed) })
+        "all" -> byState(all)
         "later" -> listOf(Section("Later today", all.filter { it.isUpcoming }.ordered(followed)))
         "soccer" -> soccerSections(all.filter { it.cat == "soccer" }, followed)
         else -> byState(all.filter { it.cat == pill })
@@ -156,7 +179,7 @@ private fun gameBrush(g: SportsGame, dark: Color, alpha: Float): Brush {
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit = onPlay) {
+fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit = onPlay, initialPill: String? = null) {
     val context = LocalContext.current
     SportsStore.init(context)
     var board by remember { mutableStateOf(SportsRepository.cached) }
@@ -175,7 +198,8 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
         }
     }
 
-    var pill by remember { mutableStateOf("live") }
+    val startPill = initialPill?.takeIf { id -> PILLS.any { it.id == id } }
+    var pill by remember { mutableStateOf(startPill ?: "live") }
     var storeTick by remember { mutableIntStateOf(0) }
     var heroId by remember { mutableStateOf<String?>(null) }
     var lastCardId by remember { mutableStateOf<String?>(null) }
@@ -198,6 +222,26 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     val liveCount = games.count { it.isLive }
 
     val pillRequesters = remember { PILLS.associate { it.id to FocusRequester() } }
+    val pillListState = rememberLazyListState()
+    // Opened from a Home sports tile: that sport's pill is selected and focused.
+    if (startPill != null) LaunchedEffect(Unit) {
+        pillListState.scrollToItem(PILLS.indexOfFirst { it.id == startPill }.coerceAtLeast(0))
+        repeat(10) {
+            if (runCatching { pillRequesters.getValue(startPill).requestFocus() }.isSuccess) return@LaunchedEffect
+            delay(50)
+        }
+    }
+    // Focus selects, like a streaming app's category tabs: the pill that keeps focus for PILL_SELECT_DELAY_MS
+    // switches the games below, so sliding past pills loads none of them. OK still selects at once.
+    var focusedPill by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(focusedPill) {
+        val id = focusedPill ?: return@LaunchedEffect
+        if (id == pill) return@LaunchedEffect
+        delay(PILL_SELECT_DELAY_MS)
+        pill = id
+        heroId = null
+        lastCardId = null
+    }
     val watchRequester = remember { FocusRequester() }
     val cardRequesters = remember { HashMap<String, FocusRequester>() }
 
@@ -217,6 +261,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
         Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 28.dp, top = 22.dp)) {
             Text("Sports", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             LazyRow(
+                state = pillListState,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp, end = 40.dp),
                 // coming up from the featured game lands on the selected pill, not the nearest one
@@ -231,6 +276,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                         selected = p.id == pill,
                         requester = pillRequesters.getValue(p.id),
                         down = if (hero != null) watchRequester else null,
+                        onFocus = { has -> if (has) focusedPill = p.id else if (focusedPill == p.id) focusedPill = null },
                     ) {
                         if (pill != p.id) {
                             pill = p.id
@@ -361,11 +407,12 @@ private fun SectionHeader(title: String, sub: String?, logo: String? = null) {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SportsPill(label: String, count: Int?, selected: Boolean, requester: FocusRequester, down: FocusRequester? = null,
-                       onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+                       onFocus: ((Boolean) -> Unit)? = null, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = Modifier.focusRequester(requester).focusProperties { if (down != null) this.down = down },
+        modifier = Modifier.focusRequester(requester).focusProperties { if (down != null) this.down = down }
+            .then(if (onFocus != null) Modifier.onFocusChanged { onFocus(it.isFocused) } else Modifier),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Color.White else Color(0xFF1E2028),

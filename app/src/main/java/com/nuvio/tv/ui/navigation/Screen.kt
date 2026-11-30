@@ -154,6 +154,10 @@ sealed class Screen(val route: String) {
     data object Library : Screen("library")
     data object LiveTv : Screen("live_tv")
     data object Sports : Screen("sports")
+    /** Sports opened on one sport's pill (from a Home sports tile). */
+    data object SportsPill : Screen("sports_pill/{pill}") {
+        fun createRoute(pill: String): String = "sports_pill/" + URLEncoder.encode(pill, "UTF-8").replace("+", "%20")
+    }
     data object SportsGame : Screen("sports_game/{gameId}") {
         fun createRoute(gameId: String): String = "sports_game/" + URLEncoder.encode(gameId, "UTF-8").replace("+", "%20")
     }

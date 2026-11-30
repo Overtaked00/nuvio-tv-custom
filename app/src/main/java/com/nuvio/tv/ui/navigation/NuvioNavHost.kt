@@ -120,6 +120,7 @@ private fun PlaybackNavHost(
     val context = LocalContext.current
     val scoutNav: com.nuvio.tv.ui.screens.scout.ScoutNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val scoutMixNav: com.nuvio.tv.ui.screens.scout.ScoutMixNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val sportsTileNav: com.nuvio.tv.ui.screens.sports.SportsTileNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     fun isStreamToPlayer(from: String, to: String): Boolean {
         return from.startsWith("stream/") && to.startsWith("player/")
     }
@@ -319,7 +320,10 @@ private fun PlaybackNavHost(
                 onNavigateToFolderDetail = { collectionId, folderId ->
                     val scoutTile = collectionId == com.nuvio.tv.core.scout.ScoutCatalogProvider.TILES_COLLECTION_ID
                     val surprise = if (scoutTile && folderId == com.nuvio.tv.core.scout.ScoutCatalogProvider.FOLDER_SURPRISE) scoutNav.surprisePick() else null
+                    // iGuani: a Home sports tile opens our Sports screen on that sport's pill.
+                    val sportsPill = if (scoutTile) null else sportsTileNav.pillFor(collectionId, folderId)
                     when {
+                        sportsPill != null -> navController.navigate(Screen.SportsPill.createRoute(sportsPill))
                         collectionId == com.nuvio.tv.core.scout.ScoutMixCatalogProvider.COLLECTION_ID &&
                             folderId == com.nuvio.tv.core.scout.ScoutMixCatalogProvider.FOLDER_MORE ->
                             navController.navigate(Screen.ScoutMixes.route)
@@ -1438,6 +1442,21 @@ private fun PlaybackNavHost(
                     navController.navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster, contentId = id, contentName = game.title))
                 },
                 onOpenGame = { game -> navController.navigate(Screen.SportsGame.createRoute(game.id)) }
+            )
+        }
+
+        // iGuani Sports opened from a Home sports tile, on that sport's pill
+        composable(
+            route = Screen.SportsPill.route,
+            arguments = listOf(navArgument("pill") { type = NavType.StringType })
+        ) { backStackEntry ->
+            com.nuvio.tv.ui.screens.sports.SportsScreen(
+                onPlay = { game ->
+                    val id = game.streamId ?: return@SportsScreen
+                    navController.navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster, contentId = id, contentName = game.title))
+                },
+                onOpenGame = { game -> navController.navigate(Screen.SportsGame.createRoute(game.id)) },
+                initialPill = backStackEntry.arguments?.getString("pill")
             )
         }
 
