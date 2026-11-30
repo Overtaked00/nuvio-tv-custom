@@ -17,10 +17,10 @@ import com.nuvio.tv.domain.model.StreamDebridCacheState
  * Order, best first:
  *  1. dropped: CAM/TS/TC/SCR/telesync, trailers/samples/extras, another episode's file
  *  2. fits: not a remux and within the size cap (movie 25 GB, episode 4 GB) before remux/over the cap
- *  3. audio in the title's original language (alone or in a MULTi/dual-audio file), then untagged,
+ *  3. audio: the original language plus an English track, then the original only, then untagged,
  *     then dub-only files in another language
- *  4. starts at once (debrid cached, direct link, media server) before unknown, before uncached/P2P
- *  5. non-English originals: says it has English subtitles before not saying so
+ *  4. non-English originals: says it has English subtitles (or comes with them) before not saying so
+ *  5. starts at once (debrid cached, direct link, media server) before unknown, before uncached/P2P
  *  6. 4K/1080p before 720p before lower/unknown
  *  7. movies 4-15 GB / episodes 0.4-2.5 GB (the smooth band) before other sizes
  *  8. resolution (4K before 1080p), then WEB-DL/BluRay encode before WEBRip before others
@@ -111,8 +111,8 @@ object SmartBestRank {
         // Smooth first: a remux or an over-the-cap file only wins when nothing fits.
         compareBy<Scored> { it.fitTier }
             .thenBy { it.languageTier }
-            .thenBy { it.startTier }
             .thenBy { it.subsTier }
+            .thenBy { it.startTier }
             .thenBy { it.resolutionGroup }
             .thenBy { it.bandTier }
             .thenBy { it.facts.resolutionRank }
@@ -192,22 +192,32 @@ object SmartBestRank {
     }
 
     /**
-     * 0 = carries the original-language audio (alone or in a multi/dual-audio file); 1 = no language
-     * tag (neutral; for an English original an untagged release is simply English); 2 = only other
-     * languages, i.e. a dub ("ITA", "Hindi", "Latino", "FRENCH", "DUBBED" when the original isn't that).
-     * Languages come from DirectDebridStreamFilter facts (the add-on's parsed languages, else words
-     * and codes in the name/title/description), plus MULTi / Dual Audio / DUBBED words here.
+     * 0 = the original-language audio AND an English track (dual/multi audio, for a non-English
+     * original; for an English original any English file); 1 = original-language audio only;
+     * 2 = no language tag, or MULTi/Dual Audio without naming the original (neutral);
+     * 3 = only other languages, i.e. a dub ("ITA", "Hindi", "Latino", "FRENCH", "DUBBED" when the
+     * original isn't that). Languages come from DirectDebridStreamFilter facts (the add-on's parsed
+     * languages, else language words and codes in the name/title/description), plus the MULTi /
+     * Dual Audio / DUBBED words here.
      */
     private fun languageTier(languages: List<DebridStreamLanguage>, text: String, original: String): Int {
-        val known = languages.filter { it != DebridStreamLanguage.UNKNOWN }
+        val known = languages.filter { it != DebridStreamLanguage.UNKNOWN && it != DebridStreamLanguage.MULTI }
         val hasOriginal = known.any { it.code == original }
-        val multi = DebridStreamLanguage.MULTI in known || MULTI_AUDIO.containsMatchIn(text)
+        val hasEnglish = known.any { it == DebridStreamLanguage.EN }
+        val multi = DebridStreamLanguage.MULTI in languages || MULTI_AUDIO.containsMatchIn(text)
         val dubbed = DUBBED.containsMatchIn(text)
         return when {
-            hasOriginal && !(dubbed && known.size == 1 && original != "en") -> 0
-            multi -> 1
-            known.isEmpty() -> if (dubbed) 2 else if (original == "en") 0 else 1
-            else -> 2
+            original == "en" -> when {
+                hasEnglish -> 0
+                known.isEmpty() -> if (dubbed) 3 else 0
+                multi -> 1
+                else -> 3
+            }
+            hasOriginal && (hasEnglish || (multi && known.size > 1)) -> 0
+            hasOriginal && !(dubbed && known.size == 1) -> 1
+            known.isEmpty() || (multi && !hasEnglish) -> if (dubbed && !multi) 3 else 2
+            multi -> 2
+            else -> 3
         }
     }
 
