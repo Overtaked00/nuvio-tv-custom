@@ -110,14 +110,16 @@ class SeekSettleTest {
     @Test
     fun theWaitOnlyComesWhileThumbnailsRun() {
         assertTrue(SeekSettle.applies(open = false, userPaused = false, inParty = false, playing = true, thumbnails = true))
-        assertFalse(SeekSettle.applies(open = false, userPaused = false, inParty = false, playing = true, thumbnails = false))
+        // iGuani: without thumbnails the film still stays put until the run ends.
+        assertTrue(SeekSettle.applies(open = false, userPaused = false, inParty = false, playing = true, thumbnails = false))
     }
 
     @Test
     fun pausedOrInAParty_theSeekGoesOnRelease() {
-        assertFalse(SeekSettle.applies(open = false, userPaused = true, inParty = false, playing = true, thumbnails = true))
+        // iGuani: paused, the frame stays too; only a party seeks on release.
+        assertTrue(SeekSettle.applies(open = false, userPaused = true, inParty = false, playing = true, thumbnails = true))
         assertFalse(SeekSettle.applies(open = false, userPaused = false, inParty = true, playing = true, thumbnails = true))
-        assertFalse(SeekSettle.applies(open = false, userPaused = false, inParty = false, playing = false, thumbnails = true))
+        assertTrue(SeekSettle.applies(open = false, userPaused = false, inParty = false, playing = false, thumbnails = true))
     }
 
     @Test
@@ -150,7 +152,8 @@ class SeekSettleTest {
                 thumbnails = thumbs, mode = SeekingMode.CONFIRM))
         }
         assertTrue(SeekSettle.waitsWhilePaused(SeekingMode.CONFIRM))
-        assertFalse(SeekSettle.waitsWhilePaused(SeekingMode.BALANCED))
+        assertTrue(SeekSettle.waitsWhilePaused(SeekingMode.BALANCED))
+        assertFalse(SeekSettle.waitsWhilePaused(SeekingMode.FAST))
     }
 
     @Test

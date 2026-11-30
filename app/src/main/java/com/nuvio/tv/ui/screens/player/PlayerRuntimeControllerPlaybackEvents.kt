@@ -2112,7 +2112,11 @@ fun PlayerRuntimeController.onEvent(
             scrubTapFrom = pendingPreviewSeekPosition
             val maxDuration = currentPlaybackDurationMs().takeIf { it >= 0 } ?: Long.MAX_VALUE
             val playbackPosition = currentPlaybackPositionMs()?.coerceAtLeast(0L) ?: 0L
-            if (seekSettleApplies()) seekSettle.press(playbackPosition)
+            if (seekSettleApplies()) {
+                seekSettle.press(playbackPosition)
+                // Freeze the picture from the first press, not only once the key comes up.
+                if (SeekSettle.holdsDuringWait(seekingMode)) holdPlaybackForScrub(always = true)
+            }
             if (scrubTapBase == null) scrubTapBase = pendingPreviewSeekPosition ?: playbackPosition
             // With thumbnails on, every step lands on the 10 s thumbnail grid.
             val target = SeekSettle.target(
@@ -3081,7 +3085,8 @@ internal fun PlayerRuntimeController.startScrubGlide(forward: Boolean, holdStart
     stopScrubGlide()
     scrubTapBase = null
     val end = (currentPlaybackDurationMs().takeIf { it > 0L } ?: Long.MAX_VALUE / 4).toDouble()
-    holdPlaybackForScrub()
+    // The picture stays on its frame while the cursor glides (mpv and without thumbnails too).
+    holdPlaybackForScrub(always = SeekSettle.holdsDuringWait(seekingMode))
     var cursor = (pendingPreviewSeekPosition ?: currentPlaybackPositionMs()?.coerceAtLeast(0L) ?: 0L)
         .toDouble().coerceIn(0.0, end)
     scrubGlideForward = forward

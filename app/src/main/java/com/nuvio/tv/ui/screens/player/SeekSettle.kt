@@ -66,8 +66,10 @@ internal class SeekSettle {
             mode: SeekingMode = SeekingMode.BALANCED
         ): Boolean = open || when (mode) {
             SeekingMode.FAST -> false
-            SeekingMode.CONFIRM -> !inParty
-            else -> !userPaused && !inParty && playing && thumbnails
+            // iGuani: like Netflix/YouTube, a run of seek keys never seeks the film while it goes on, paused or
+            // playing, with or without thumbnails: the picture stays on its frame, only the bar and the box move.
+            // A watch party still seeks on release so the other screens follow.
+            else -> !inParty
         }
 
         /**
@@ -79,8 +81,8 @@ internal class SeekSettle {
         /** Whether a run that waits out [waitMs] ends with the seek; on Confirm with OK only OK seeks. */
         fun seeksAfterWait(mode: SeekingMode): Boolean = mode != SeekingMode.CONFIRM
 
-        /** Whether a key release while paused goes on waiting rather than seeking at once. */
-        fun waitsWhilePaused(mode: SeekingMode): Boolean = mode == SeekingMode.CONFIRM
+        /** Whether a key release while paused goes on waiting rather than seeking at once (iGuani: always). */
+        fun waitsWhilePaused(mode: SeekingMode): Boolean = mode != SeekingMode.FAST
 
         /**
          * Where a step of [deltaMs] lands: from the pending target while one is open, else from where playback is.
