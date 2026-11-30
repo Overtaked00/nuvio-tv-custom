@@ -60,7 +60,7 @@ jobs:
           } >> "${GITHUB_ENV}"
 
       - name: Build
-        run: ./gradlew :app:assembleFullRelease --stacktrace
+        run: ./gradlew :app:assembleFullRelease -ParcVersionCode=$((2000 + ${{ github.run_number }})) --stacktrace   # new version number every build, so Fire TV refreshes its app tile
 
       - name: Publish release
         run: |
