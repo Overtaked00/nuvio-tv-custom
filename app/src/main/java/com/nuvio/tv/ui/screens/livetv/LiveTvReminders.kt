@@ -48,6 +48,31 @@ internal data class DueReminder(val key: String, val channelId: String, val chan
 /** The card pops this long before the start (or at the start for a reminder set later than that). */
 private const val LEAD_MS = 5 * 60_000L
 
+/** "title|startMs" -> new episode by TMDB's air dates, for airings the guide gave no isNew flag (filled ahead). */
+private val tmdbNew = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+/** A series reminder's airing counts as new: the guide's flag, else TMDB's air date (no match: every airing). */
+private fun countsAsNew(p: LiveProgram): Boolean = if (p.newKnown) p.isNew else tmdbNew["${p.title.lowercase()}|${p.startMs}"] ?: true
+
+/** Fills [tmdbNew] for unflagged airings of followed shows that are about to pop. */
+private suspend fun checkUnflaggedAirings(context: android.content.Context, now: Long) {
+    val guide = LiveTvRepository.cached ?: return
+    val zone = java.time.ZoneId.systemDefault()
+    for (r in LiveTvStore.reminders().filter { it.everyNew }) {
+        for (ch in guide.channels) {
+            if (r.channelId.isNotEmpty() && ch.id != r.channelId) continue
+            for (p in ch.programs) {
+                if (p.newKnown || !p.title.equals(r.title, true)) continue
+                if (p.startMs < now - 600_000L || p.startMs > now + LEAD_MS + 120_000L) continue
+                val key = "${p.title.lowercase()}|${p.startMs}"
+                if (tmdbNew.containsKey(key)) continue
+                val date = java.time.Instant.ofEpochMilli(p.startMs).atZone(zone).toLocalDate()
+                tmdbNew[key] = IguaniShowLibrary.airsNewOn(context, p.title, date) ?: true
+            }
+        }
+    }
+}
+
 private fun findDue(now: Long): DueReminder? {
     val guide = LiveTvRepository.cached
     for (r in LiveTvStore.reminders()) {
@@ -67,7 +92,7 @@ private fun findDue(now: Long): DueReminder? {
             var p: LiveProgram? = null
             for (c in candidates) {
                 p = c.programs.firstOrNull {
-                    it.isNew && it.title.equals(r.title, ignoreCase = true) && now >= it.startMs - LEAD_MS && now < it.startMs + 600_000L
+                    countsAsNew(it) && it.title.equals(r.title, ignoreCase = true) && now >= it.startMs - LEAD_MS && now < it.startMs + 600_000L
                 }
                 if (p != null) { ch = c; break }
             }
@@ -161,6 +186,7 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
                     LiveTvRepository.load(context, maxAgeMs = 30 * 60_000L)
                     lastGuideLoad = now
                 }
+                if (reminders.any { it.everyNew }) runCatching { checkUnflaggedAirings(context, now) }
                 if (LiveTvReminderAlerts.due == null) {
                     findDue(now)?.let {
                         LiveTvStore.markAnnounced(it.key)

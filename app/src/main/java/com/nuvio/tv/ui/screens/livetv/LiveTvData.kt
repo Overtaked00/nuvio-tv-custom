@@ -28,6 +28,8 @@ data class LiveProgram(
     val desc: String?,
     val img: String?,
     val isNew: Boolean,
+    /** False when the guide gave no isNew flag for this airing (then TMDB's air dates decide, see LiveTvReminders). */
+    val newKnown: Boolean = true,
 )
 
 data class LiveChannel(
@@ -88,6 +90,7 @@ object LiveTvRepository {
                     desc = p.optStringOrNull("desc"),
                     img = p.optStringOrNull("img"),
                     isNew = p.optBoolean("isNew", false),
+                    newKnown = p.has("isNew") && !p.isNull("isNew"),
                 )
             }
             val id = c.optString("id", "")
