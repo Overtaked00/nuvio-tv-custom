@@ -458,7 +458,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                         if (p != null) {
                             val on = LiveTvStore.toggleFollowShow(id, channel?.name ?: "", channel?.num ?: 0, p.title, p.startMs)
                             showTick++
-                            toast(if (on) "Reminder set · every new ${p.title}" else "Stopped reminders for ${p.title}")
+                            toast(if (on) "You'll get a reminder for new episodes" else "Reminder removed")
                         }
                     },
                     onFavorite = {

@@ -358,7 +358,7 @@ internal fun LiveTvPlayerHud(
                     // A series reminder for the programme on now: a reminder pops for each new airing.
                     if (model.showTitle != null) {
                         HudPillButton(if (model.followingShow) Icons.Filled.Check else Icons.Filled.Repeat,
-                            if (model.followingShow) "Following show ✓" else "Every new episode", requesters.getValue(HudButton.SHOW),
+                            if (model.followingShow) "Reminding: new eps ✓" else "Remind: new eps", requesters.getValue(HudButton.SHOW),
                             { onButtonFocused(HudButton.SHOW) }, actions.onFollowShow)
                     }
                 }

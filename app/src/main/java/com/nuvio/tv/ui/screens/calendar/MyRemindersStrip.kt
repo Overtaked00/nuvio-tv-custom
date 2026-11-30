@@ -63,7 +63,8 @@ internal sealed class MyReminder(val key: String, val atMs: Long, val title: Str
     /** A series reminder ("every new episode") has [atMs] = its next new airing, or [NO_TIME] when none is listed. */
     class Tv(val reminder: LiveTvStore.Reminder, val channel: LiveChannel?, atMs: Long, title: String) :
         MyReminder("tv|${reminder.key}|$atMs", atMs, title,
-            reminder.channelName + if (reminder.everyNew) " · every new episode" else "", channel?.logo)
+            if (reminder.everyNew) listOf("new episodes", channel?.name ?: reminder.channelName).filter { it.isNotBlank() }.joinToString(" · ")
+            else reminder.channelName, channel?.logo)
 
     /** [teamOnly]: no alert of its own, it shows because the viewer follows a team playing. */
     class Game(val game: SportsGame, val teamOnly: Boolean) :
@@ -99,8 +100,10 @@ internal fun myReminders(now: Long): List<MyReminder> {
             if (r.startMs > now) out += MyReminder.Tv(r, ch, r.startMs, r.title)
         } else {
             // "Every new episode": its next new airing in the guide, when there is one; listed last otherwise.
-            val next = ch?.programs?.firstOrNull { it.isNew && it.title.equals(r.title, true) && it.startMs > now }
-            out += MyReminder.Tv(r, ch, next?.startMs ?: NO_TIME, next?.title ?: r.title)
+            val anyChannel = r.channelId.isEmpty()
+            val found = if (anyChannel) com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.nextAiring(r.title, now)
+                else ch?.programs?.firstOrNull { it.isNew && it.title.equals(r.title, true) && it.startMs > now }?.let { ch to it }
+            out += MyReminder.Tv(r, found?.first ?: ch, found?.second?.startMs ?: NO_TIME, found?.second?.title ?: r.title)
         }
     }
     val board = SportsRepository.cached
@@ -184,7 +187,7 @@ internal fun MyRemindersStrip(
                         }
                     }
                 }
-                Toast.makeText(context, "Reminder removed · ${item.title}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Reminder removed", Toast.LENGTH_LONG).show()
                 tick++
             }
         )

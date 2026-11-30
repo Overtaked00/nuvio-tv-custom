@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -113,8 +114,8 @@ private fun laterText(startMs: Long): String {
 
 private val LiveRed = Color(0xFFE6282F)
 
-/** A programme starting this soon shows "starts in N min" in yellow. */
-private const val SOON_MS = 10 * 60_000L
+/** A programme starting this soon shows "starts in N min · 8:00 PM" in yellow. */
+private const val SOON_MS = 15 * 60_000L
 
 /** "On Live TV": channel logo, programme title, and on now (time left) or the time it airs. Nothing when no match. */
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -127,7 +128,9 @@ internal fun LiveTvSearchSection(
 ) {
     if (hits.isEmpty()) return
     val context = LocalContext.current
-    var laterFor by remember { mutableStateOf<LiveTvHit?>(null) }
+    var dialogFor by remember { mutableStateOf<LiveTvHit?>(null) }
+    // Bumped when a reminder changes, so the cards and the dialog read the new state.
+    var reminderTick by remember { mutableIntStateOf(0) }
     Column(modifier.fillMaxWidth()) {
         Text(
             text = "On Live TV",
@@ -140,43 +143,62 @@ internal fun LiveTvSearchSection(
             contentPadding = PaddingValues(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, top = 4.dp, bottom = 8.dp)
         ) {
             items(hits, key = { "${it.channel.id}|${it.program.startMs}" }) { hit ->
-                LiveTvHitCard(hit, now) {
-                    laterFor = hit   // on now: Watch now / Every new episode; later: Remind me too
+                val reminded = remember(reminderTick, hit) {
+                    !hit.onNow && LiveTvStore.hasReminder(hit.channel.id, hit.program.title, hit.program.startMs)
                 }
+                LiveTvHitCard(hit, now, reminded) { dialogFor = hit }
             }
         }
     }
-    laterFor?.let { hit ->
-        LaterAiringDialog(
+    dialogFor?.let { hit ->
+        val p = hit.program
+        val ch = hit.channel
+        val state = remember(reminderTick, hit) {
+            ReminderState(
+                once = !hit.onNow && LiveTvStore.reminders().any { !it.everyNew && it.channelId == ch.id && it.startMs == p.startMs },
+                series = LiveTvStore.followsShow(ch.id, p.title)
+            )
+        }
+        AiringDialog(
             hit = hit,
-            onDismiss = { laterFor = null },
-            onRemind = { everyNew ->
-                val p = hit.program
-                LiveTvStore.addReminder(
-                    LiveTvStore.Reminder(hit.channel.id, hit.channel.name, hit.channel.num, p.title, p.startMs, everyNew = everyNew)
-                )
-                if (everyNew) {
-                    // A series reminder: the reminder overlay pops for each NEW airing on this channel (reruns,
-                    // which the guide does not mark new, are skipped). Synced per profile with the Live TV lists.
-                    Toast.makeText(context, "Reminder set · every new ${p.title} on ${hit.channel.name}", Toast.LENGTH_LONG).show()
-                    laterFor = null
-                    return@LaterAiringDialog
+            state = state,
+            onDismiss = { dialogFor = null },
+            onRemindOnce = {
+                if (state.once) {
+                    LiveTvStore.removeReminder(LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = false).key)
+                    Toast.makeText(context, "Reminder removed", Toast.LENGTH_LONG).show()
+                } else {
+                    LiveTvStore.addReminder(
+                        LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = false, setAtMs = System.currentTimeMillis())
+                    )
+                    Toast.makeText(context, "Reminder set · ${p.title} · ${clock(p.startMs)}\nI'll pop up 5 min before it starts", Toast.LENGTH_LONG).show()
                 }
-                // A short confirmation at the bottom (a long toast is ~3.5 s).
-                Toast.makeText(context, "Reminder set · ${p.title} · ${clock(p.startMs)}", Toast.LENGTH_LONG).show()
-                laterFor = null
+                reminderTick++
+                dialogFor = null
+            },
+            onNewEpisodes = {
+                // A series reminder: the reminder card pops 5 min before each NEW airing of the show on this
+                // channel (reruns, which the guide does not mark new, are skipped). Synced per profile.
+                val on = LiveTvStore.toggleFollowShow(ch.id, ch.name, ch.num, p.title, p.startMs)
+                Toast.makeText(context, if (on) "You'll get a reminder for new episodes" else "Reminder removed", Toast.LENGTH_LONG).show()
+                reminderTick++
+                dialogFor = null
             },
             onWatchNow = {
-                laterFor = null
-                onTune(hit.channel)
+                dialogFor = null
+                onTune(ch)
             }
         )
     }
 }
 
+private class ReminderState(val once: Boolean, val series: Boolean)
+
+private val Yellow = Color(0xFFFFD24A)
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun LiveTvHitCard(hit: LiveTvHit, now: Long, onClick: () -> Unit) {
+private fun LiveTvHitCard(hit: LiveTvHit, now: Long, reminded: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     val context = LocalContext.current
     Card(
@@ -206,52 +228,70 @@ private fun LiveTvHitCard(hit: LiveTvHit, now: Long, onClick: () -> Unit) {
                 Text(hit.program.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
-                if (hit.onNow) {
-                    val left = ((hit.program.endMs - now) / 60_000L).coerceAtLeast(1)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.clip(RoundedCornerShape(4.dp)).background(LiveRed).padding(horizontal = 5.dp, vertical = 1.dp)) {
-                            Text("LIVE", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                val p = hit.program
+                when {
+                    hit.onNow -> {
+                        val left = ((p.endMs - now) / 60_000L).coerceAtLeast(1)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Tag("LIVE", LiveRed, Color.White)
+                            Spacer(Modifier.width(6.dp))
+                            Text("on now · $left min left", color = LiveRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        val frac = ((now - p.startMs).toFloat() / (p.endMs - p.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                        Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3D48))) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(LiveRed))
+                        }
+                    }
+                    reminded -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Tag("🔔", Yellow, Color(0xFF0C0C10))
                         Spacer(Modifier.width(6.dp))
-                        Text("on now · $left min left", color = LiveRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${clock(p.startMs)} · reminder set", color = Yellow, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
-                    val p = hit.program
-                    val frac = ((now - p.startMs).toFloat() / (p.endMs - p.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3D48))) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(LiveRed))
+                    p.startMs - now <= SOON_MS -> {
+                        val mins = ((p.startMs - now + 59_999L) / 60_000L).coerceAtLeast(1)
+                        Text("starts in $mins min · ${clock(p.startMs)}", color = Yellow, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
-                } else if (hit.program.startMs - now <= SOON_MS) {
-                    val mins = ((hit.program.startMs - now + 59_999L) / 60_000L).coerceAtLeast(1)
-                    Text("starts in $mins min", color = Color(0xFFFFD24A), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                } else {
-                    Text(laterText(hit.program.startMs), color = Color(0xFFB4B7C3), fontSize = 12.sp, maxLines = 1)
+                    else -> Text(laterText(p.startMs), color = Color(0xFFB4B7C3), fontSize = 12.sp, maxLines = 1)
                 }
-                Text("${hit.channel.name}", color = Color(0xFF8A8E99), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(hit.channel.name, color = Color(0xFF8A8E99), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
 
+@Composable
+private fun Tag(text: String, bg: Color, fg: Color) {
+    Box(Modifier.clip(RoundedCornerShape(4.dp)).background(bg).padding(horizontal = 5.dp, vertical = 1.dp)) {
+        Text(text, color = fg, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+/** First button focused. Later: Remind me / Remind me of new episodes / Watch what's on now. On now: Watch now / new
+ *  episodes. Already set: Cancel reminder / new episodes (or Stop new-episode reminders) / Watch what's on now. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun LaterAiringDialog(hit: LiveTvHit, onDismiss: () -> Unit, onRemind: (everyNew: Boolean) -> Unit, onWatchNow: () -> Unit) {
+private fun AiringDialog(
+    hit: LiveTvHit, state: ReminderState, onDismiss: () -> Unit,
+    onRemindOnce: () -> Unit, onNewEpisodes: () -> Unit, onWatchNow: () -> Unit
+) {
     val first = remember { FocusRequester() }
+    val newEpisodes = if (state.series) "🔕  Stop new-episode reminders" else "🔁  Remind me of new episodes"
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.width(440.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B1D25)).padding(24.dp)) {
+        Column(Modifier.width(460.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B1D25)).padding(24.dp)) {
             Text(hit.program.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2)
             Text((if (hit.onNow) "on now" else laterText(hit.program.startMs)) + "  ·  ${hit.channel.name}",
                 color = Color(0xFFB4B7C3), fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
             if (hit.onNow) {
                 DialogRow("▶  Watch now", Modifier.focusRequester(first), onWatchNow)
                 Spacer(Modifier.height(8.dp))
-                DialogRow("🔁  Every new episode", Modifier) { onRemind(true) }
+                DialogRow(newEpisodes, Modifier, onNewEpisodes)
             } else {
-                DialogRow("🔔  Remind me", Modifier.focusRequester(first)) { onRemind(false) }
+                DialogRow(if (state.once) "🔕  Cancel reminder" else "🔔  Remind me", Modifier.focusRequester(first), onRemindOnce)
                 Spacer(Modifier.height(8.dp))
-                DialogRow("🔁  Every new episode", Modifier) { onRemind(true) }
+                DialogRow(newEpisodes, Modifier, onNewEpisodes)
                 Spacer(Modifier.height(8.dp))
-                DialogRow("▶  Watch ${hit.channel.name} now", Modifier, onWatchNow)
+                DialogRow("▶  Watch what's on ${hit.channel.name} now", Modifier, onWatchNow)
             }
         }
     }

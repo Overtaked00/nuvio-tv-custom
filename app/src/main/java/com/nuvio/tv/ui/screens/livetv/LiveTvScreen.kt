@@ -225,14 +225,14 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                         LiveTvStore.reminders()
                             .filter { it.channelId == ch.id && (it.startMs == p.startMs || (it.everyNew && it.title == p.title)) }
                             .forEach { LiveTvStore.removeReminder(it.key) }
-                        Toast.makeText(context, "Reminder removed · ${p.title}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Reminder removed", Toast.LENGTH_LONG).show()
                     } else {
-                        LiveTvStore.addReminder(LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = false))
-                        Toast.makeText(context, "Reminder set · ${p.title} · ${timeText(p.startMs)}", Toast.LENGTH_LONG).show()
+                        LiveTvStore.addReminder(LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = false, setAtMs = System.currentTimeMillis()))
+                        Toast.makeText(context, "Reminder set · ${p.title} · ${timeText(p.startMs)}\nI'll pop up 5 min before it starts", Toast.LENGTH_LONG).show()
                     }
                     1 -> {
-                        LiveTvStore.addReminder(LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = true))
-                        Toast.makeText(context, "🔔 We'll remind you for every new ${p.title}", Toast.LENGTH_SHORT).show()
+                        val on = LiveTvStore.toggleFollowShow(ch.id, ch.name, ch.num, p.title, p.startMs)
+                        Toast.makeText(context, if (on) "You'll get a reminder for new episodes" else "Reminder removed", Toast.LENGTH_LONG).show()
                     }
                     2 -> {
                         val on = LiveTvStore.toggleFavorite(ch.id)
@@ -480,7 +480,7 @@ private fun ReminderMenu(channel: LiveChannel, program: LiveProgram, onDismiss: 
             val reminded = remember { LiveTvStore.hasReminder(channel.id, program.title, program.startMs) }
             val options = listOf(
                 if (reminded) "🔕  Remove reminder" else "🔔  Remind me",
-                "🔔  Remind me every new episode",
+                if (LiveTvStore.followsShow(channel.id, program.title)) "🔕  Stop new-episode reminders" else "🔁  Remind me of new episodes",
                 if (LiveTvStore.isFavorite(channel.id)) "★  Remove channel from favorites" else "★  Favorite channel"
             )
             options.forEachIndexed { i, label ->

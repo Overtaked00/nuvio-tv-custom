@@ -43,27 +43,38 @@ import java.util.Locale
 
 /** A reminder that is due: what to show and which channel to switch to. */
 internal data class DueReminder(val key: String, val channelId: String, val channelName: String, val channelNum: Int,
-                               val title: String, val startMs: Long, val isNew: Boolean)
+                               val title: String, val startMs: Long, val isNew: Boolean, val series: Boolean = false)
+
+/** The card pops this long before the start (or at the start for a reminder set later than that). */
+private const val LEAD_MS = 5 * 60_000L
 
 private fun findDue(now: Long): DueReminder? {
     val guide = LiveTvRepository.cached
     for (r in LiveTvStore.reminders()) {
         if (!r.everyNew) {
             val key = "once|${r.channelId}|${r.startMs}"
-            // pops from 70 s before the start until 10 min after
-            if (now >= r.startMs - 70_000L && now < r.startMs + 600_000L && !LiveTvStore.announced(key)) {
+            // pops 5 min before the start (at the start when it was set later than that), until 10 min after
+            val popAt = if (r.setAtMs > r.startMs - LEAD_MS) r.startMs else r.startMs - LEAD_MS
+            if (now >= popAt && now < r.startMs + 600_000L && !LiveTvStore.announced(key)) {
                 val isNew = guide?.channels?.firstOrNull { it.id == r.channelId }?.programs
                     ?.firstOrNull { it.startMs == r.startMs }?.isNew == true
                 return DueReminder(key, r.channelId, r.channelName, r.channelNum, r.title, r.startMs, isNew)
             }
         } else {
-            val ch = guide?.channels?.firstOrNull { it.id == r.channelId } ?: continue
-            val p = ch.programs.firstOrNull {
-                it.isNew && it.title.equals(r.title, ignoreCase = true) && now >= it.startMs - 70_000L && now < it.startMs + 600_000L
-            } ?: continue
-            val key = "rule|${r.channelId}|${p.startMs}"
+            // A rule without a channel (set from a series page) matches the show's new airings on any channel.
+            val candidates = guide?.channels?.filter { r.channelId.isEmpty() || it.id == r.channelId } ?: continue
+            var ch: LiveChannel? = null
+            var p: LiveProgram? = null
+            for (c in candidates) {
+                p = c.programs.firstOrNull {
+                    it.isNew && it.title.equals(r.title, ignoreCase = true) && now >= it.startMs - LEAD_MS && now < it.startMs + 600_000L
+                }
+                if (p != null) { ch = c; break }
+            }
+            if (ch == null || p == null) continue
+            val key = "rule|${ch.id}|${p.startMs}"
             if (!LiveTvStore.announced(key)) {
-                return DueReminder(key, ch.id, ch.name, ch.num, p.title, p.startMs, true)
+                return DueReminder(key, ch.id, ch.name, ch.num, p.title, p.startMs, true, series = true)
             }
         }
     }
@@ -177,10 +188,13 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
                 .border(BorderStroke(if (armed) 3.dp else 0.dp, if (armed) Color(0xFF3E9B2E) else Color.Transparent), RoundedCornerShape(22.dp))
                 .padding(20.dp)
         ) {
-            val mins = ((d.startMs - System.currentTimeMillis()) / 60_000L)
-            Text("🔔  Reminder", color = Color(0xFF2C7A21), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            val mins = ((d.startMs - System.currentTimeMillis() + 59_999L) / 60_000L)
+            val clock = SimpleDateFormat("h:mm a", Locale.US).format(Date(d.startMs))
+            val starts = if (mins >= 1) "STARTS IN $mins MIN" else "STARTING NOW"
+            Text(if (d.series) "🔔  NEW EPISODE · $starts" else "🔔  $starts · $clock",
+                color = Color(0xFF2C7A21), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text(
-                if (mins >= 1) "${d.title} starts in $mins min" else "${d.title} is starting",
+                d.title,
                 color = Color(0xFF0C0C10), fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                 modifier = Modifier.padding(top = 4.dp)
             )

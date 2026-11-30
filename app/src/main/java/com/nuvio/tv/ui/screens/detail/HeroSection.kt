@@ -104,6 +104,8 @@ import com.nuvio.tv.ui.components.SynopsisDescription
 import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Visibility
@@ -492,6 +494,43 @@ fun HeroContentSection(
                             busy = isLibraryPending,
                             onFocused = onHeroActionFocused
                         )
+
+                        // iGuani: New episodes on TV (a series reminder by title; see NewEpisodesOnTv).
+                        val showOnTvButton = isSeriesApi && meta.status?.let { st ->
+                            listOf("ended", "cancel").none { st.contains(it, ignoreCase = true) }
+                        } != false
+                        if (showOnTvButton) {
+                            val tvContext = androidx.compose.ui.platform.LocalContext.current
+                            var tvTick by remember(meta.id) { mutableStateOf(0) }
+                            LaunchedEffect(meta.id) {
+                                com.nuvio.tv.ui.screens.livetv.LiveTvStore.init(tvContext)
+                                com.nuvio.tv.ui.screens.livetv.LiveTvRepository.load(tvContext)
+                                tvTick++
+                            }
+                            val tvOn = remember(tvTick, meta.name) { com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.isOn(meta.name) }
+                            val tvLine = remember(tvTick, meta.name) { com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.line(meta.name) }
+                            ActionIconButton(
+                                icon = if (tvOn) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone,
+                                contentDescription = if (tvOn) "Reminding: new episodes on TV" else "New episodes on TV",
+                                onClick = {
+                                    val on = com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.toggle(meta.name)
+                                    tvTick++
+                                    android.widget.Toast.makeText(
+                                        tvContext,
+                                        if (on) "You'll get a reminder for new episodes" else "Reminder removed",
+                                        android.widget.Toast.LENGTH_LONG
+                                    ).show()
+                                },
+                                selected = tvOn,
+                                toggleable = true,
+                                selectedContainerColor = NuvioTheme.colors.Secondary,
+                                selectedContentColor = NuvioTheme.colors.OnSecondary,
+                                onFocused = onHeroActionFocused
+                            )
+                            if (tvLine != null) {
+                                Text(tvLine, style = MaterialTheme.typography.labelMedium, color = NuvioTheme.colors.TextSecondary, maxLines = 1)
+                            }
+                        }
 
                         if (meta.isWatchedAsOneItem()) {
                             ActionIconButton(

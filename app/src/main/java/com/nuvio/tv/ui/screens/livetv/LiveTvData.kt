@@ -188,6 +188,8 @@ object LiveTvStore {
         val startMs: Long,
         /** "Every new episode": matches any NEW airing of [title] on this channel. */
         val everyNew: Boolean,
+        /** When it was set (0 = unknown): set less than 5 min before the start, it pops at the start. */
+        val setAtMs: Long = 0L,
     ) {
         val key: String get() = if (everyNew) "rule|$channelId|$title" else "once|$channelId|$startMs"
     }
@@ -205,6 +207,7 @@ object LiveTvStore {
                     title = o.optString("title"),
                     startMs = o.optLong("startMs"),
                     everyNew = o.optBoolean("everyNew"),
+                    setAtMs = o.optLong("setAt", 0L),
                 )
             }
         }.getOrDefault(emptyList())
@@ -216,6 +219,7 @@ object LiveTvStore {
             arr.put(JSONObject().apply {
                 put("channelId", r.channelId); put("channelName", r.channelName); put("channelNum", r.channelNum)
                 put("title", r.title); put("startMs", r.startMs); put("everyNew", r.everyNew)
+                if (r.setAtMs > 0L) put("setAt", r.setAtMs)
             })
         }
         prefs?.edit()?.putString("reminders", arr.toString())?.apply()
