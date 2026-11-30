@@ -159,7 +159,11 @@ fun SearchScreen(
     onNavigateToSeeAll: (catalogId: String, addonId: String, type: String) -> Unit = { _, _, _ -> },
     onOpenDiscover: () -> Unit = {},
     onAskScout: (String) -> Unit = {},
-    askAccess: com.nuvio.tv.ui.screens.scout.ask.AskAccessViewModel = hiltViewModel()
+    askAccess: com.nuvio.tv.ui.screens.scout.ask.AskAccessViewModel = hiltViewModel(),
+    /** iGuani: a game from the Games row ("sports:…" id) opens our game page. */
+    onOpenSportsGame: (String) -> Unit = {},
+    /** iGuani: an "On Live TV" result tunes its channel like the Live TV page. */
+    onTuneLiveChannel: (com.nuvio.tv.ui.screens.livetv.LiveChannel) -> Unit = {}
 ) {
     val askHasKey by askAccess.hasKey.collectAsState()
     var askLineFocusCount by remember { mutableStateOf(0) }
@@ -392,7 +396,15 @@ fun SearchScreen(
     // Stable list of non-empty catalog rows — mirrors ClassicHomeContent's
     // visibleHomeRows pattern so the LazyColumn receives a remember'd list.
     val visibleCatalogRows = remember(uiState.catalogRows) {
+        // iGuani: the sports add-on's row is called "Games" (it has upcoming games too, not only live ones).
         uiState.catalogRows.filter { it.items.isNotEmpty() }
+            .map { if (it.isSportsGamesRow()) it.copy(catalogName = "Games") else it }
+    }
+    // iGuani: programmes in the Live TV guide matching the search, on now or later today.
+    val liveTvGuide = rememberLiveTvGuide()
+    val liveTvNow = remember(trimmedSubmittedQuery, liveTvGuide) { System.currentTimeMillis() }
+    val liveTvHits = remember(trimmedSubmittedQuery, liveTvGuide, liveTvNow) {
+        liveTvHits(liveTvGuide, trimmedSubmittedQuery, liveTvNow)
     }
     // Down from the field can come before a target is known; the first row with titles takes it then.
     val firstRealRowKey = remember(visibleCatalogRows) {
@@ -843,7 +855,7 @@ fun SearchScreen(
                         }
                     }
 
-                    !uiState.isSearching && !hasPendingUnsubmittedQuery && visibleCatalogRows.isEmpty() -> {
+                    !uiState.isSearching && !hasPendingUnsubmittedQuery && visibleCatalogRows.isEmpty() && liveTvHits.isEmpty() -> {
                         item {
                             EmptyScreenState(
                                 title = stringResource(R.string.search_no_results_title),
@@ -891,8 +903,8 @@ fun SearchScreen(
                                     null
                                 },
                                 showPosterLabels = uiState.posterLabelsEnabled,
-                                showAddonName = uiState.catalogAddonNameEnabled,
-                                showCatalogTypeSuffix = uiState.catalogTypeSuffixEnabled,
+                                showAddonName = uiState.catalogAddonNameEnabled && !catalogRow.isSportsGamesRow(),
+                                showCatalogTypeSuffix = uiState.catalogTypeSuffixEnabled && !catalogRow.isSportsGamesRow(),
                                 enableRowFocusRestorer = true,
                                 rowFocusRequester = rowFocusRequester,
                                 entryFocusRequester = entryFocusRequester,
@@ -951,7 +963,13 @@ fun SearchScreen(
                                     val backdrop = viewModel.getCachedBackdrop(id, type)
                                         ?: clickedItem?.backdropUrl
                                     HeroBackdropState.update(backdrop)
-                                    onNavigateToDetail(id, type, addonBaseUrl)
+                                    if (catalogRow.isSportsGamesRow() && id.startsWith("sports:", true) &&
+                                        !id.startsWith("sports:ch:", true)
+                                    ) {
+                                        onOpenSportsGame(id)
+                                    } else {
+                                        onNavigateToDetail(id, type, addonBaseUrl)
+                                    }
                                 },
                                 onItemLongPress = { item, addonBaseUrl ->
                                     posterOptionsRowKey = catalogKey
@@ -965,6 +983,18 @@ fun SearchScreen(
                                     )
                                 }
                             )
+                        }
+
+                        // iGuani: "On Live TV" below Shows, Movies and Games; nothing when the guide has no match.
+                        if (liveTvHits.isNotEmpty()) {
+                            item(key = "search_on_live_tv", contentType = "live_tv_row") {
+                                LiveTvSearchSection(
+                                    hits = liveTvHits,
+                                    now = liveTvNow,
+                                    onTune = onTuneLiveChannel,
+                                    modifier = Modifier.padding(bottom = 24.dp)
+                                )
+                            }
                         }
 
                         // Results are up but more catalogs are still answering, as on mobile.
@@ -1520,3 +1550,7 @@ private fun SearchInputField(
         }
     }
 }
+
+/** iGuani: the sports add-on's search row (live and upcoming games, 24/7 channels). */
+internal fun com.nuvio.tv.domain.model.CatalogRow.isSportsGamesRow(): Boolean =
+    addonId == "community.sportslive.merged" && catalogId == "sports-search"

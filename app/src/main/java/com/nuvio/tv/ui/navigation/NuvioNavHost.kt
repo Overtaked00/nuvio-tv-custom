@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.navigation
 
 import com.nuvio.tv.ui.screens.livetv.tuneLiveChannel
+import kotlinx.coroutines.launch
 import android.os.SystemClock
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.components.PlaybackAvailabilityProvider
@@ -121,6 +122,7 @@ private fun PlaybackNavHost(
     val scoutNav: com.nuvio.tv.ui.screens.scout.ScoutNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val scoutMixNav: com.nuvio.tv.ui.screens.scout.ScoutMixNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val sportsTileNav: com.nuvio.tv.ui.screens.sports.SportsTileNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val searchNavScope = androidx.compose.runtime.rememberCoroutineScope()
     fun isStreamToPlayer(from: String, to: String): Boolean {
         return from.startsWith("stream/") && to.startsWith("player/")
     }
@@ -1370,7 +1372,29 @@ private fun PlaybackNavHost(
                         Screen.CatalogSeeAll.createRoute(catalogId, addonId, type, fromSearch = true)
                     )
                 },
-                onOpenDiscover = { navController.navigate(Screen.Discover.route) }
+                onOpenDiscover = { navController.navigate(Screen.Discover.route) },
+                onOpenSportsGame = { streamId ->
+                    // The search row knows the game by its stream id ("sports:…"); our game page by the
+                    // scoreboard id. Two-team games open the game page; others play like a Sports card.
+                    searchNavScope.launch {
+                        val game = com.nuvio.tv.ui.screens.sports.SportsRepository.gameForStreamId(streamId)
+                        when {
+                            game != null && game.kind == "team" ->
+                                navController.navigate(Screen.SportsGame.createRoute(game.id))
+                            else -> navController.navigate(
+                                Screen.Stream.createRoute(
+                                    videoId = streamId, contentType = "tv", title = game?.title ?: "Live game",
+                                    poster = game?.poster, contentId = streamId, contentName = game?.title
+                                )
+                            )
+                        }
+                    }
+                },
+                onTuneLiveChannel = { channel ->
+                    val all = com.nuvio.tv.ui.screens.livetv.LiveTvRepository.cached?.channels ?: listOf(channel)
+                    com.nuvio.tv.ui.screens.livetv.LiveTvSession.start(all, channel)
+                    navController.tuneLiveChannel(channel, replacePlayback = false)
+                }
             )
         }
 

@@ -138,6 +138,12 @@ object SportsRepository {
         return SportsBoard(out, System.currentTimeMillis())
     }
 
+    /** The scoreboard game a "sports:…" stream id belongs to (search results know games by that id). */
+    suspend fun gameForStreamId(streamId: String): SportsGame? {
+        cached?.games?.firstOrNull { it.streamId.equals(streamId, true) }?.let { return it }
+        return load()?.games?.firstOrNull { it.streamId.equals(streamId, true) }
+    }
+
     /** Today's board; on a network failure the last good copy. */
     suspend fun load(): SportsBoard? = withContext(Dispatchers.IO) {
         val fresh = runCatching {
