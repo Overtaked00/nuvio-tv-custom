@@ -1354,7 +1354,8 @@ internal fun ModernRowSection(
                 null
             }
 
-            Box {
+            // Its own layer: a row scrolling or its ring gliding re-records this row only.
+            Box(if (com.nuvio.tv.ui.v2.quality.PerfSwitches.rowLayers) Modifier.graphicsLayer() else Modifier) {
             LazyRow(
                 state = rowListState,
                 modifier = Modifier
@@ -2245,6 +2246,16 @@ private fun FocusGifOverlay(
     contentScale: ContentScale
 ) {
     if (!focused.value) return
+    // Small TVs: the tile shows its still while focus passes by and plays its animation once focus rests.
+    val waitForRest = com.nuvio.tv.ui.v2.quality.PerfSwitches.run { smallTv && motionWaitsForRest }
+    var rested by remember { mutableStateOf(!waitForRest) }
+    if (!rested) {
+        LaunchedEffect(Unit) {
+            delay(com.nuvio.tv.ui.v2.quality.PerfSwitches.REST_BEFORE_MOTION_MS)
+            rested = true
+        }
+        return
+    }
     val context = LocalContext.current
     val gifModel = remember(context, focusGifUrl, requestWidthPx, requestHeightPx) {
         ImageRequest.Builder(context)

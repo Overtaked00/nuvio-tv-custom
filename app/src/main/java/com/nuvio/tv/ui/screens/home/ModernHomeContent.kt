@@ -927,6 +927,20 @@ fun ModernHomeContent(
                         !heroTrailerUrlsState.value.first.isNullOrBlank()
                 }
             }
+            // Small TVs: a service's slideshow starts once focus has rested on its tile, never while passing by.
+            val collectionVideoWaitsForRest = com.nuvio.tv.ui.v2.quality.PerfSwitches.run { smallTv && motionWaitsForRest }
+            val restedCollectionFocusKey = remember { mutableStateOf<String?>(null) }
+            if (collectionVideoWaitsForRest) {
+                // Focus is read in the effect only, so a focus move does not recompose this screen.
+                LaunchedEffect(Unit) {
+                    snapshotFlow { (focusedCatalogSelection.value?.payload as? ModernPayload.CollectionFolder)?.focusKey }
+                        .collectLatest { key ->
+                            if (key == null) return@collectLatest
+                            delay(com.nuvio.tv.ui.v2.quality.PerfSwitches.REST_BEFORE_MOTION_MS)
+                            restedCollectionFocusKey.value = key
+                        }
+                }
+            }
             val shouldPlayCollectionHeroVideoState = remember(
                 isScrollStoppedState,
                 collectionHeroVideoUrl,
@@ -942,6 +956,8 @@ fun ModernHomeContent(
                         !isRapidHorizontalNav.value &&
                         focusedCatalogSelection.value?.focusKey ==
                             (settledCarouselItemState.value?.payload as? ModernPayload.CollectionFolder)?.focusKey &&
+                        (!collectionVideoWaitsForRest ||
+                            restedCollectionFocusKey.value == focusedCatalogSelection.value?.focusKey) &&
                         !collectionHeroVideoUrl.isNullOrBlank() &&
                         collectionHeroVideoPlaybackKey != null &&
                         endedCollectionHeroVideoPlaybackKey != collectionHeroVideoPlaybackKey

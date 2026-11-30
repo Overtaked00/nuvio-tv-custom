@@ -45,7 +45,10 @@ internal fun heroTransferUrl(url: String, width: Int): String {
     val prefix = "https://image.tmdb.org/t/p/"
     val path = url.removePrefix(prefix).substringAfter('/', "")
     if (path.isBlank()) return url
-    val size = when { width <= 780 -> "w780"; width <= 1600 -> "w1280"; else -> "original" }
+    // Small TVs: a 1920-wide screen gets w1280 rather than the ~3840 px original, which takes over half a
+    // second to decode there and twice the memory and upload time once scaled.
+    val smallTv = com.nuvio.tv.ui.v2.quality.PerfSwitches.smallTv && com.nuvio.tv.ui.v2.quality.PerfSwitches.smallHeroPicture
+    val size = when { width <= 780 -> "w780"; width <= 1600 || (smallTv && width <= 1920) -> "w1280"; else -> "original" }
     return "$prefix$size/$path"
 }
 

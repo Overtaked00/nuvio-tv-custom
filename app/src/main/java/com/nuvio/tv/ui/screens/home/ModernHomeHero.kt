@@ -107,7 +107,12 @@ internal fun ModernHeroScene(
     // on sidebar entry; other glass controls retain their existing capture/quality policy.
     val sidebarSource = com.nuvio.tv.ui.v2.components.LocalSidebarBackdropSource.current
     Box(modifier.then(if (sidebarSource != null) Modifier.hazeSource(sidebarSource) else Modifier)
-        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        .graphicsLayer {
+            compositingStrategy = CompositingStrategy.Offscreen
+            // The offscreen buffer already ends at the hero's edges; clipping says so, so a crossfade or a
+            // slideshow frame repaints the hero only, not the whole screen (unclipped layers damage everything).
+            clip = com.nuvio.tv.ui.v2.quality.PerfSwitches.clipHeroDamage
+        }) {
         ModernHeroMediaLayer(
             artwork = state().artwork,
             preparedImage = state().preparedImage,
@@ -931,6 +936,7 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier, centered
     var current by remember { mutableStateOf(image) }
     var outgoing by remember { mutableStateOf<coil3.Image?>(null) }
     val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    val modulateAlpha = com.nuvio.tv.ui.v2.quality.PerfSwitches.heroModulateAlpha
     LaunchedEffect(image) {
         if (image !== current) {
             outgoing = current
@@ -944,11 +950,16 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier, centered
         outgoing?.let {
             Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = if (current == null) 1f - alpha.value else 1f
+                if (modulateAlpha) compositingStrategy = CompositingStrategy.ModulateContentAlpha
             }, contentScale = ContentScale.Crop, alignment = imageAlignment)
         }
         current?.let {
-            Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
-                contentScale = ContentScale.Crop, alignment = imageAlignment)
+            // One picture is one draw: fading its paint looks the same as fading an offscreen copy of it,
+            // without a hero-sized offscreen pass on every crossfade frame.
+            Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer {
+                this.alpha = alpha.value
+                if (modulateAlpha) compositingStrategy = CompositingStrategy.ModulateContentAlpha
+            }, contentScale = ContentScale.Crop, alignment = imageAlignment)
         }
     }
 }

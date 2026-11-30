@@ -141,6 +141,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).let { am ->
             val info = ActivityManager.MemoryInfo().also(am::getMemoryInfo)
             com.nuvio.tv.core.image.HomeLoadLevel.init(info.totalMem, am.isLowRamDevice, Runtime.getRuntime().availableProcessors())
+            com.nuvio.tv.ui.v2.quality.PerfSwitches.init(info.totalMem, am.isLowRamDevice)
         }
         super.onCreate()
         com.nuvio.tv.core.util.StartupLatencyTrace.coldOnce("app_injected")

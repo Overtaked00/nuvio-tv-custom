@@ -508,7 +508,12 @@ internal fun ModernHomeRowsList(
                 .height(rowsViewportHeight)
                 .padding(bottom = catalogBottomPadding)
                 .clipToBounds()
-                .graphicsLayer { alpha = trailerContentAlpha() }
+                .graphicsLayer {
+                    alpha = trailerContentAlpha()
+                    // Already clipped by clipToBounds above; clipping the layer too keeps a row scroll's repaint
+                    // inside the rows instead of the whole screen.
+                    clip = com.nuvio.tv.ui.v2.quality.PerfSwitches.clipRowsDamage
+                }
                 .focusRequester(contentFocusRequester)
                 .focusRestorer { focusRestorerRequester() }
                 .onPreviewKeyEvent { event ->

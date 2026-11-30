@@ -3,7 +3,9 @@ package com.nuvio.tv.ui.screens.home
 import android.content.Context
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.size.Precision
 import coil3.size.Scale
+import com.nuvio.tv.ui.v2.quality.PerfSwitches
 
 /** The compositor and neighbour prefetch share dimensions, URL sizing and cache identity. */
 internal object HeroImageRequests {
@@ -24,6 +26,11 @@ internal object HeroImageRequests {
         return ImageRequest.Builder(context).data(source)
             .memoryCacheKey(backdropKey(source, width, height))
             .size(width, height).scale(Scale.FILL).crossfade(false)
+            .apply {
+                // Small TVs keep the w1280 picture at its own size; the hero scales it on screen instead of
+                // holding (and uploading) a bitmap twice as large.
+                if (PerfSwitches.smallTv && PerfSwitches.smallHeroPicture) precision(Precision.INEXACT)
+            }
     }
 
     fun logo(context: Context, url: String): ImageRequest.Builder {
