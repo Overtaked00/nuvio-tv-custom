@@ -96,6 +96,7 @@ import com.nuvio.tv.domain.model.MDBListRatings
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.NextToWatch
 import com.nuvio.tv.domain.model.isWatchedAsOneItem
+import com.nuvio.tv.domain.model.resolveContentLanguage
 import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.MDBListRatingsRow
@@ -452,7 +453,11 @@ fun HeroContentSection(
                             sourceLineEnabled && onChooseSourceClick != null &&
                                 (it.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.RANKED ||
                                     it.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.READY)
-                        }?.facts?.let { com.nuvio.tv.core.player.SmartBestRank.pickLine(it) }
+                        }?.facts?.let {
+                            com.nuvio.tv.core.player.SmartBestRank.pickLine(
+                                it, originalLanguage = meta.resolveContentLanguage()
+                            )
+                        }
                         PlayButton(
                             text = if (isPlayEnabled) nextToWatch?.displayText else stringResource(R.string.playback_unavailable),
                             enabled = isPlayEnabled,

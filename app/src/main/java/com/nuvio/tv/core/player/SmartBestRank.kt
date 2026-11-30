@@ -274,16 +274,20 @@ object SmartBestRank {
     }
 
     /** "1080p · WEB-DL · 6.2 GB · English" for the detail page's line under Play; null when nothing is known. */
-    fun pickLine(facts: DirectDebridStreamFilter.StreamFacts, sizeBytes: Long? = null): String? {
+    fun pickLine(
+        facts: DirectDebridStreamFilter.StreamFacts,
+        sizeBytes: Long? = null,
+        originalLanguage: String? = null
+    ): String? {
+        val original = languageCode(originalLanguage) ?: "en"
+        val known = facts.languages.filter { it != DebridStreamLanguage.UNKNOWN && it != DebridStreamLanguage.MULTI }
+        // The audio that will play: the original when the file has it, else what the file says it is.
+        val audio = known.firstOrNull { it.code == original } ?: known.firstOrNull()
         val parts = listOfNotNull(
             facts.resolution.takeIf { it != DebridStreamResolution.UNKNOWN }?.label,
             facts.quality.takeIf { it != DebridStreamQuality.UNKNOWN }?.label,
             sizeLabel(sizeBytes ?: facts.size),
-            when {
-                DebridStreamLanguage.EN in facts.languages -> DebridStreamLanguage.EN.label
-                DebridStreamLanguage.MULTI in facts.languages -> DebridStreamLanguage.MULTI.label
-                else -> facts.languages.firstOrNull { it != DebridStreamLanguage.UNKNOWN }?.label
-            }
+            audio?.label ?: DebridStreamLanguage.MULTI.label.takeIf { DebridStreamLanguage.MULTI in facts.languages }
         )
         return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
     }
