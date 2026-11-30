@@ -749,8 +749,13 @@ internal fun calendarNoTimeLabel(row: CalendarRow): Int =
 
 /** The announced time, else the service's usual hour as an estimate ("About 7:00 PM"). */
 @Composable
-internal fun calendarTimeText(row: CalendarRow, formats: CalendarFormats): String? =
-    row.time?.let(formats::time) ?: row.usualTime?.let { stringResource(R.string.calendar_time_about, formats.time(it)) }
+internal fun calendarTimeText(row: CalendarRow, formats: CalendarFormats): String? {
+    // iGuani: a show with a Live TV series reminder shows its airing from the guide ("Wed 8:00 PM · CBS").
+    val onTv = if (row.isFilm) null else remember(row.key, row.name, row.date) {
+        com.nuvio.tv.ui.screens.livetv.NewEpisodesOnTv.calendarLine(row.name, row.date)
+    }
+    return onTv ?: row.time?.let(formats::time) ?: row.usualTime?.let { stringResource(R.string.calendar_time_about, formats.time(it)) }
+}
 
 /** The time and, where it helps, the date for the right of a row; nothing for shows without a date. */
 @Composable
