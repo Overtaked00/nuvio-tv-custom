@@ -465,6 +465,35 @@ internal fun LiveChannelListPanel(
     val rowRequesters = remember(channels) { channels.associate { it.id to FocusRequester() } }
     val pillRequesters = remember(pills) { pills.associateWith { FocusRequester() } }
     var opened by remember { mutableStateOf(false) }
+    // TV-guide style: ▲ on the first channel goes to the selected pill; pills select on focus (300 ms);
+    // ▼ from a pill goes back to the list; ◀ ▶ in the list hop to the previous / next category.
+    var focusedRow by remember { mutableIntStateOf(-1) }
+    var focusedPill by remember { mutableStateOf<String?>(null) }
+    var focusListAfterSwitch by remember { mutableStateOf(false) }
+    LaunchedEffect(focusedPill) {
+        val p = focusedPill ?: return@LaunchedEffect
+        if (p == category) return@LaunchedEffect
+        delay(CHIP_SELECT_DELAY_MS)
+        category = p
+        onInteraction()
+    }
+    LaunchedEffect(channels) {
+        if (!opened) return@LaunchedEffect
+        listState.scrollToItem(0)
+        if (focusListAfterSwitch && channels.isNotEmpty()) {
+            focusListAfterSwitch = false
+            withFrameNanos { }
+            runCatching { rowRequesters.getValue(channels.first().id).requestFocus() }
+        }
+    }
+    fun hop(step: Int): Boolean {
+        val i = pills.indexOf(category) + step
+        if (i !in pills.indices) return false
+        category = pills[i]
+        focusListAfterSwitch = true
+        onInteraction()
+        return true
+    }
     LaunchedEffect(Unit) {
         val idx = channels.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
         if (channels.isNotEmpty()) {
@@ -493,7 +522,21 @@ internal fun LiveChannelListPanel(
                     val selected = p == category
                     Surface(
                         onClick = { category = p; onInteraction() },
-                        modifier = Modifier.focusRequester(pillRequesters.getValue(p)),
+                        modifier = Modifier.focusRequester(pillRequesters.getValue(p))
+                            .onFocusChanged { if (it.isFocused) focusedPill = p else if (focusedPill == p) focusedPill = null }
+                            .onPreviewKeyEvent { e ->
+                                val n = e.nativeKeyEvent
+                                if (n.keyCode == AndroidKeyEvent.KEYCODE_DPAD_DOWN) {
+                                    if (n.action == AndroidKeyEvent.ACTION_DOWN && channels.isNotEmpty()) {
+                                        onInteraction()
+                                        if (p != category) { category = p; focusListAfterSwitch = true }
+                                        else runCatching {
+                                            rowRequesters.getValue(channels[listState.firstVisibleItemIndex.coerceIn(0, channels.size - 1)].id).requestFocus()
+                                        }
+                                    }
+                                    true
+                                } else false
+                            },
                         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = if (selected) Color.White else Color(0xE622242C),
@@ -524,21 +567,35 @@ internal fun LiveChannelListPanel(
                 contentPadding = PaddingValues(top = 4.dp, bottom = 40.dp, end = 8.dp),
                 modifier = Modifier.weight(1f).onPreviewKeyEvent { e ->
                     val n = e.nativeKeyEvent
-                    if (n.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT) {
-                        if (n.action == AndroidKeyEvent.ACTION_DOWN && opened) onClose()
-                        true
-                    } else false
+                    val down = n.action == AndroidKeyEvent.ACTION_DOWN
+                    when (n.keyCode) {
+                        // ◀ ▶ hop category; ▶ on the last category closes the list (as ▶ always did)
+                        AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> {
+                            if (down && opened && !hop(+1)) onClose()
+                            true
+                        }
+                        AndroidKeyEvent.KEYCODE_DPAD_LEFT -> {
+                            if (down && opened) hop(-1)
+                            true
+                        }
+                        AndroidKeyEvent.KEYCODE_DPAD_UP -> if (focusedRow == 0) {
+                            if (down) runCatching { pillRequesters.getValue(category).requestFocus() }
+                            true
+                        } else false
+                        else -> false
+                    }
                 }
             ) {
-                itemsIndexed(channels, key = { _, c -> c.id }) { _, ch ->
-                    ChannelListRow(ch, now, watching = ch.id == currentId, requester = rowRequesters.getValue(ch.id)) {
+                itemsIndexed(channels, key = { _, c -> c.id }) { index, ch ->
+                    ChannelListRow(ch, now, watching = ch.id == currentId, requester = rowRequesters.getValue(ch.id),
+                        onFocused = { focusedRow = index }) {
                         onTune(ch, channels)
                     }
                 }
             }
         }
         Text(
-            "▲▼ browse  ·  OK watch  ·  ▶ close",
+            "▲ at top: categories  ·  ◀▶ change category  ·  OK watch  ·  BACK close",
             color = Color(0xFFB4B7C3), fontSize = 13.sp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 32.dp, bottom = 22.dp)
                 .clip(RoundedCornerShape(8.dp)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 5.dp)
@@ -548,12 +605,18 @@ internal fun LiveChannelListPanel(
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun ChannelListRow(channel: LiveChannel, now: Long, watching: Boolean, requester: FocusRequester, onClick: () -> Unit) {
+private fun ChannelListRow(
+    channel: LiveChannel, now: Long, watching: Boolean, requester: FocusRequester,
+    onFocused: () -> Unit = {}, onClick: () -> Unit
+) {
     var focused by remember { mutableStateOf(false) }
     val cur = channel.nowProgram(now)
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(54.dp).focusRequester(requester).onFocusChanged { focused = it.isFocused },
+        modifier = Modifier.fillMaxWidth().height(54.dp).focusRequester(requester).onFocusChanged {
+            focused = it.isFocused
+            if (it.isFocused) onFocused()
+        },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (watching) Color(0xF01E3A26) else Color(0xE61C1D24),
