@@ -534,12 +534,12 @@ internal fun PlayerRuntimeController.initializePlayer(
             }
             applyEffectiveAudioDelay()
             cachedDecoderPriority = playerSettings.decoderPriority
-            val preferredAudioLanguages = resolvePreferredAudioLanguages(
+            val preferredAudioLanguages = liveAudioLanguagesOr(resolvePreferredAudioLanguages(
                 preferredAudioLanguage = playerSettings.preferredAudioLanguage,
                 secondaryPreferredAudioLanguage = playerSettings.secondaryPreferredAudioLanguage,
                 deviceLanguages = resolveDeviceAudioLanguages(),
                 contentOriginalLanguage = contentLanguage
-            )
+            ))
             mpvPreferredAudioLanguages = preferredAudioLanguages
             mpvHi10pGnextSoftwareFallbackEnabledSetting =
                 playerSettings.mpvHi10pGnextSoftwareFallbackEnabled
@@ -3289,6 +3289,14 @@ internal suspend fun PlayerRuntimeController.resolveAutoInternalPlayerEngine(): 
         if (isAnime) InternalPlayerEngine.MVP_PLAYER else InternalPlayerEngine.EXOPLAYER
     }
 }
+
+/**
+ * iGuani: live channels and games ("sports:" ids) prefer English audio. Several feeds carry a dubbed track first
+ * (pol/bul/spa voice-over) next to the English one; without English the stream's default plays as before, and the
+ * Audio menu still changes it.
+ */
+internal fun PlayerRuntimeController.liveAudioLanguagesOr(resolved: List<String>): List<String> =
+    if (currentVideoId?.startsWith("sports:", ignoreCase = true) == true) listOf("en") else resolved
 
 internal fun resolvePreferredAudioLanguages(
     preferredAudioLanguage: String,

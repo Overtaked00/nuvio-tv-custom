@@ -531,12 +531,12 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
                 mpvView?.let { applyMpvDirectDecodeMode(it) }
             }
 
-            val resolvedAudioLanguages = resolvePreferredAudioLanguages(
+            val resolvedAudioLanguages = liveAudioLanguagesOr(resolvePreferredAudioLanguages(
                 preferredAudioLanguage = settings.preferredAudioLanguage,
                 secondaryPreferredAudioLanguage = settings.secondaryPreferredAudioLanguage,
                 deviceLanguages = resolveDeviceAudioLanguages(),
                 contentOriginalLanguage = contentLanguage
-            )
+            ))
             if (resolvedAudioLanguages != mpvPreferredAudioLanguages) {
                 mpvPreferredAudioLanguages = resolvedAudioLanguages
                 if (isUsingMpvEngine()) {

@@ -212,12 +212,12 @@ private suspend fun PlayerRuntimeController.enrichDescriptionFromTmdb(id: String
             if (!hasUserAudioSelection) {
                 val playerSettings = playerSettingsDataStore.playerSettings.first()
                 if (playerSettings.preferredAudioLanguage == AudioLanguageOption.ORIGINAL) {
-                    val resolved = resolvePreferredAudioLanguages(
+                    val resolved = liveAudioLanguagesOr(resolvePreferredAudioLanguages(
                         preferredAudioLanguage = playerSettings.preferredAudioLanguage,
                         secondaryPreferredAudioLanguage = playerSettings.secondaryPreferredAudioLanguage,
                         deviceLanguages = resolveDeviceAudioLanguages(),
                         contentOriginalLanguage = tmdbLang
-                    )
+                    ))
                     if (resolved.isNotEmpty()) {
                         _exoPlayer?.let { player ->
                             player.trackSelectionParameters = player.trackSelectionParameters
