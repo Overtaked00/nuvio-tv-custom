@@ -167,11 +167,13 @@ internal fun ModernHeroMediaLayer(
     val latestTrailerRendered = rememberUpdatedState(heroTrailerFirstFrameRendered)
     val shouldPlay by remember { derivedStateOf { latestShouldPlay.value() } }
     val trailerRendered by remember { derivedStateOf { latestTrailerRendered.value() } }
-    val transitionProgressState = animateFloatAsState(
-        targetValue = if (shouldPlay && trailerRendered) 1f else 0f,
-        animationSpec = tween(durationMillis = 480),
-        label = "heroBackdropTrailerCrossfadeProgress"
-    )
+    // Fades the picture into the video. When the video stops (focus moved on) its view is removed at once,
+    // so the picture has to be back at once too: animating it back up showed the black under it each step.
+    val transitionProgressState = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(shouldPlay && trailerRendered) {
+        if (shouldPlay && trailerRendered) transitionProgressState.animateTo(1f, tween(durationMillis = 480))
+        else transitionProgressState.snapTo(0f)
+    }
     val localContext = LocalContext.current
     val artworkAccent = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
 
@@ -293,6 +295,8 @@ internal fun ModernHeroMediaLayer(
       }
     }
 }
+
+private const val HERO_PICTURE_HOLD_MS = 2_500L
 
 private val FULL_SCREEN_HERO_SCRIM = listOf(0.0f to 1f, 0.22f to 0.90f, 0.46f to 0.80f, 0.76f to 0.42f, 1.0f to 0f)
 
@@ -939,6 +943,11 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier, centered
     val modulateAlpha = com.nuvio.tv.ui.v2.quality.PerfSwitches.heroModulateAlpha
     LaunchedEffect(image) {
         if (image !== current) {
+            // While the next title's picture is still decoding the scene briefly has no picture (the 450 ms
+            // text timeout, a slow first try). Fading the shown picture out then would go through black on
+            // every step along a row; keep it until the new picture is ready and crossfade old -> new.
+            // Only a title that really has no picture fades out, after the first decode window.
+            if (image == null && current != null) delay(HERO_PICTURE_HOLD_MS)
             outgoing = current
             current = image
             alpha.snapTo(0f)
