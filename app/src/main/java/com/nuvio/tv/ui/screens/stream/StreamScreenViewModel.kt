@@ -746,7 +746,8 @@ class StreamScreenViewModel @Inject constructor(
                 selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,
                 preferredBingeGroup = persistedBingeGroup,
                 season = season,
-                episode = episode
+                episode = episode,
+                originalLanguage = com.nuvio.tv.core.player.SmartBestRank.languageCode(contentLanguage)
             )
 
             suspend fun applySuccess(addonStreamGroups: List<AddonStreams>, isAllLoaded: Boolean) {

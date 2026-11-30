@@ -177,7 +177,9 @@ class HomeViewModel @Inject constructor(
         val season: Int?,
         val episode: Int?,
         /** Needed to read the binge-group cache the stream screen reads. */
-        val contentId: String?
+        val contentId: String?,
+        /** iGuani: the title's original language, for Best for this TV's audio ranking. */
+        val contentLanguage: String? = null
     )
 
     private fun cwPrefetchTargetOf(item: ContinueWatchingItem?): CwPrefetchTarget? = when (item) {
@@ -186,14 +188,16 @@ class HomeViewModel @Inject constructor(
             item.progress.videoId,
             item.progress.season,
             item.progress.episode,
-            item.progress.contentId
+            item.progress.contentId,
+            item.contentLanguage
         )
         is ContinueWatchingItem.NextUp -> CwPrefetchTarget(
             item.info.contentType,
             item.info.videoId,
             item.info.season,
             item.info.episode,
-            item.info.contentId
+            item.info.contentId,
+            item.info.contentLanguage
         )
         null -> null
     }
@@ -227,7 +231,8 @@ class HomeViewModel @Inject constructor(
                             season = target.season,
                             episode = target.episode,
                             type = target.type,
-                            videoId = target.videoId
+                            videoId = target.videoId,
+                            originalLanguage = target.contentLanguage
                         )
                     }
                 )
@@ -284,7 +289,8 @@ class HomeViewModel @Inject constructor(
                             season = target.season,
                             episode = target.episode,
                             type = target.type,
-                            videoId = target.videoId
+                            videoId = target.videoId,
+                            originalLanguage = target.contentLanguage
                         )
                     }
                 )

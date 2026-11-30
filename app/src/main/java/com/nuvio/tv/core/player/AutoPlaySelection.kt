@@ -38,7 +38,9 @@ object AutoPlaySelection {
         val preferredBingeGroup: String?,
         /** iGuani: the episode Play was pressed on, for SMART_BEST's episode checks; null for a movie. */
         val season: Int? = null,
-        val episode: Int? = null
+        val episode: Int? = null,
+        /** iGuani: the title's original language (ISO 639-1), for SMART_BEST's audio ranking. */
+        val originalLanguage: String? = null
     )
 
     /**
@@ -64,6 +66,6 @@ object AutoPlaySelection {
         preferBingeGroupInSelection = inputs.preferredBingeGroup != null,
         bingeGroupOnly = bingeGroupOnly,
         debridStreamPreferences = debridStreamPreferences,
-        target = if (inputs.season == null && inputs.episode == null) null else SmartBestRank.Target(inputs.season, inputs.episode)
+        target = SmartBestRank.Target(inputs.season, inputs.episode, inputs.originalLanguage)
     )
 }

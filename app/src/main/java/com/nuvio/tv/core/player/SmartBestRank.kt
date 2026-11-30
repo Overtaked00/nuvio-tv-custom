@@ -57,9 +57,17 @@ object SmartBestRank {
     )
 
     /** Season and episode the viewer pressed Play on, when it is an episode. */
-    data class Target(val season: Int?, val episode: Int?) {
+    /**
+     * What Play was pressed on: the episode (null for a movie) and the title's original language
+     * (ISO 639-1 from the meta/TMDB, e.g. "en", "ja", "ko", "es"); null = unknown, read as English.
+     */
+    data class Target(val season: Int?, val episode: Int?, val originalLanguage: String? = null) {
         val isEpisode: Boolean get() = episode != null
     }
+
+    /** The title's original language as ISO 639-1 ("Japanese", "jpn", "ja" -> "ja"); null when unknown. */
+    fun languageCode(language: String?): String? =
+        com.nuvio.tv.domain.model.normalizeLanguageCode(language)?.takeIf { it.length == 2 }
 
     private class Scored(
         val index: Int,
@@ -68,6 +76,7 @@ object SmartBestRank {
         val episodeSized: Boolean,
         val dropReason: String?,
         val languageTier: Int,
+        val subsTier: Int,
         val startTier: Int,
         val fitTier: Int,
         val resolutionGroup: Int,
@@ -100,6 +109,7 @@ object SmartBestRank {
         compareBy<Scored> { it.languageTier }
             .thenBy { it.startTier }
             .thenBy { it.fitTier }
+            .thenBy { it.subsTier }
             .thenBy { it.resolutionGroup }
             .thenBy { it.bandTier }
             .thenBy { it.facts.resolutionRank }
@@ -120,7 +130,7 @@ object SmartBestRank {
         val facts = DirectDebridStreamFilter.factsFor(stream, preferences)
         val text = textOf(stream)
         val episodeTags = EPISODE_TAG.findAll(text).toList()
-        val episodeSized = target?.isEpisode == true || (target == null && episodeTags.isNotEmpty())
+        val episodeSized = target?.isEpisode == true || (target?.season == null && episodeTags.isNotEmpty())
         val dropReason = when {
             facts.quality in BAD_QUALITIES || BAD_SOURCE.containsMatchIn(text) -> "cam/ts"
             NOT_THE_TITLE.containsMatchIn(text) -> "extra"
@@ -128,14 +138,12 @@ object SmartBestRank {
                 episodeTags.none { matchesEpisode(it, target) } -> "other episode"
             else -> null
         }
-        val languages = facts.languages
-        val hasEnglish = DebridStreamLanguage.EN in languages || DebridStreamLanguage.MULTI in languages
-        val languageTier = when {
-            hasEnglish -> 0
-            languages.isEmpty() || languages.all { it == DebridStreamLanguage.UNKNOWN } ->
-                if (DUBBED.containsMatchIn(text)) 1 else 0
-            else -> 1
-        }
+        val original = target?.originalLanguage?.trim()?.lowercase()?.takeIf { it.length == 2 } ?: "en"
+        val languageTier = languageTier(facts.languages, text, original)
+        // Non-English originals: a release that says it carries English subtitles goes first (rank only).
+        val subsTier = if (original == "en" || ENGLISH_SUBS.containsMatchIn(text) ||
+            stream.subtitles.any { it.lang.startsWith("en", ignoreCase = true) }
+        ) 0 else 1
         val size = facts.size
         val cap = if (episodeSized) EPISODE_CAP else MOVIE_CAP
         val isRemux = facts.quality == DebridStreamQuality.BLURAY_REMUX
@@ -170,6 +178,7 @@ object SmartBestRank {
             episodeSized = episodeSized,
             dropReason = dropReason,
             languageTier = languageTier,
+            subsTier = subsTier,
             startTier = startTier(stream, text),
             fitTier = fitTier,
             resolutionGroup = resolutionGroup,
@@ -178,6 +187,32 @@ object SmartBestRank {
             encodeTier = encodeTier
         )
     }
+
+    /**
+     * 0 = carries the original-language audio (alone or in a multi/dual-audio file); 1 = no language
+     * tag (neutral; for an English original an untagged release is simply English); 2 = only other
+     * languages, i.e. a dub ("ITA", "Hindi", "Latino", "FRENCH", "DUBBED" when the original isn't that).
+     * Languages come from DirectDebridStreamFilter facts (the add-on's parsed languages, else words
+     * and codes in the name/title/description), plus MULTi / Dual Audio / DUBBED words here.
+     */
+    private fun languageTier(languages: List<DebridStreamLanguage>, text: String, original: String): Int {
+        val known = languages.filter { it != DebridStreamLanguage.UNKNOWN }
+        val hasOriginal = known.any { it.code == original }
+        val multi = DebridStreamLanguage.MULTI in known || MULTI_AUDIO.containsMatchIn(text)
+        val dubbed = DUBBED.containsMatchIn(text)
+        return when {
+            hasOriginal && !(dubbed && known.size == 1 && original != "en") -> 0
+            multi -> 1
+            known.isEmpty() -> if (dubbed) 2 else if (original == "en") 0 else 1
+            else -> 2
+        }
+    }
+
+    private val MULTI_AUDIO = Regex("(?<![a-z0-9])(multi|dual[ ._-]?audio|multi[ ._-]?audio)(?![a-z0-9])", RegexOption.IGNORE_CASE)
+    private val ENGLISH_SUBS = Regex(
+        "(?<![a-z0-9])(esubs?|eng[ ._-]?subs?|english[ ._-]?sub(s|bed|titles?)?|subbed|multi[ ._-]?subs?|msubs?)(?![a-z0-9])|\\bsubs?\\b",
+        RegexOption.IGNORE_CASE
+    )
 
     private val BAD_QUALITIES = setOf(
         DebridStreamQuality.CAM, DebridStreamQuality.TS, DebridStreamQuality.TC, DebridStreamQuality.SCR
@@ -222,7 +257,7 @@ object SmartBestRank {
             val head = ranked.take(5).mapIndexed { i, s ->
                 "#${i + 1} ${s.facts.resolution.label} ${s.facts.quality.label} ${sizeLabel(s.facts.size) ?: "?"} " +
                     "lang=${s.facts.languages.joinToString("+") { it.code }.ifEmpty { "-" }} " +
-                    "tiers[lang=${s.languageTier} start=${s.startTier} fit=${s.fitTier} res=${s.resolutionGroup} " +
+                    "tiers[lang=${s.languageTier} subs=${s.subsTier} start=${s.startTier} fit=${s.fitTier} res=${s.resolutionGroup} " +
                     "band=${s.bandTier} q=${s.qualityTier} enc=${s.encodeTier}] " +
                     "${s.stream.addonName} | ${(s.stream.behaviorHints?.filename ?: s.stream.title ?: s.stream.name).orEmpty().replace('\n', ' ').take(90)}"
             }

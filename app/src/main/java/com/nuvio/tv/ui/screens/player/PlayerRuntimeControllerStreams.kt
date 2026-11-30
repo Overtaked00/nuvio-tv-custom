@@ -1658,8 +1658,9 @@ private suspend fun PlayerRuntimeController.selectEpisodeAutoPlayStream(
         installedAddonNames = installedAddonNames,
         selectedAddons = settings.streamAutoPlaySelectedAddons,
         selectedPlugins = settings.streamAutoPlaySelectedPlugins,
-        target = com.nuvio.tv.core.player.SmartBestRank.Target(video.season, video.episode)
-            .takeIf { video.season != null || video.episode != null }
+        target = com.nuvio.tv.core.player.SmartBestRank.Target(
+            video.season, video.episode, com.nuvio.tv.core.player.SmartBestRank.languageCode(contentLanguage)
+        )
     )
 }
 
@@ -2449,7 +2450,8 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                             null
                         },
                         season = nextVideo.season,
-                        episode = nextVideo.episode
+                        episode = nextVideo.episode,
+                        originalLanguage = com.nuvio.tv.core.player.SmartBestRank.languageCode(contentLanguage)
                     ),
                     debridStreamPreferences = debridStreamPreferences,
                     bingeGroupOnly = bingeGroupOnlyManualMode
@@ -2500,7 +2502,8 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                             selectedPlugins = effectiveSelectedPlugins,
                             preferredBingeGroup = currentStreamBingeGroup,
                             season = nextVideo.season,
-                            episode = nextVideo.episode
+                            episode = nextVideo.episode,
+                            originalLanguage = com.nuvio.tv.core.player.SmartBestRank.languageCode(contentLanguage)
                         ),
                         debridStreamPreferences = debridStreamPreferences,
                         bingeGroupOnly = true

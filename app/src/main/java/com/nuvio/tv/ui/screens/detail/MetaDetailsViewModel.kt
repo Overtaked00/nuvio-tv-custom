@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.detail
 
+import com.nuvio.tv.domain.model.resolveContentLanguage
 import com.nuvio.tv.core.stream.withFileSizeVisibility
 import com.nuvio.tv.core.stream.withSourceLineVisibility
 import kotlinx.coroutines.flow.stateIn
@@ -324,7 +325,8 @@ class MetaDetailsViewModel @Inject constructor(
                         episode = episode,
                         uiKey = if (source != "episode_focus") key else null,
                         type = type,
-                        videoId = videoId
+                        videoId = videoId,
+                        originalLanguage = _uiState.value.meta?.resolveContentLanguage()
                     )
                 }
             )

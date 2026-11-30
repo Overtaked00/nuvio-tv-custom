@@ -95,7 +95,8 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
                 failedAddonName = failedAddonName,
                 failedInfoHash = failedInfoHash,
                 season = season,
-                episode = episode
+                episode = episode,
+                originalLanguage = contentLanguage
             )
             if (next == null) {
                 val searchDone = !sources.isLoadingSourceStreams &&
@@ -151,7 +152,8 @@ internal fun nextSourceFallbackCandidate(
     failedAddonName: String?,
     failedInfoHash: String?,
     season: Int? = null,
-    episode: Int? = null
+    episode: Int? = null,
+    originalLanguage: String? = null
 ): Stream? {
     val untried = streams.filterNot { stream ->
         stream.sourceFallbackKey() in triedKeys ||
@@ -166,8 +168,9 @@ internal fun nextSourceFallbackCandidate(
         installedAddonNames = installedAddonNames,
         selectedAddons = settings.streamAutoPlaySelectedAddons,
         selectedPlugins = settings.streamAutoPlaySelectedPlugins,
-        target = com.nuvio.tv.core.player.SmartBestRank.Target(season, episode)
-            .takeIf { season != null || episode != null }
+        target = com.nuvio.tv.core.player.SmartBestRank.Target(
+            season, episode, com.nuvio.tv.core.player.SmartBestRank.languageCode(originalLanguage)
+        )
     )
 }
 

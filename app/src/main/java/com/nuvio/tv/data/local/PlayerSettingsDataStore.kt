@@ -354,7 +354,8 @@ data class PlayerSettings(
     val nightMode: NightModeLevel = NightModeLevel.OFF,
     val nightModeLastOn: NightModeLevel = NightModeLevel.DEFAULT_ON,
     val rememberAudioDelayPerDevice: Boolean = true,
-    val preferredAudioLanguage: String = AudioLanguageOption.DEVICE,
+    // iGuani: the title's own language (Korean drama in Korean, anime in Japanese); a per-show choice still wins.
+    val preferredAudioLanguage: String = AudioLanguageOption.ORIGINAL,
     val secondaryPreferredAudioLanguage: String? = null,
     val loadingOverlayEnabled: Boolean = true,
     val showPlayerLoadingStatus: Boolean = true,
@@ -905,6 +906,8 @@ class PlayerSettingsDataStore @Inject constructor(
     private val rememberAudioDelayPerDeviceKey = booleanPreferencesKey("remember_audio_delay_per_device")
     private val preferredAudioLanguageKey = stringPreferencesKey("preferred_audio_language")
     private val secondaryPreferredAudioLanguageKey = stringPreferencesKey("secondary_preferred_audio_language")
+    /** iGuani: set once the viewer picks an audio language, so a chosen Device stays Device. */
+    private val iguaniAudioChosenKey = booleanPreferencesKey("iguani_audio_language_chosen")
     private val loadingOverlayEnabledKey = booleanPreferencesKey("loading_overlay_enabled")
     private val showPlayerLoadingStatusKey = booleanPreferencesKey("show_player_loading_status")
     private val showPlayerLoadingSourceKey = booleanPreferencesKey("show_player_loading_source")
@@ -1432,7 +1435,10 @@ class PlayerSettingsDataStore @Inject constructor(
                 nightModeLastOn = NightModeLevel.lastOnFromKey(prefs.typed(nightModeLastOnKey)),
                 rememberAudioDelayPerDevice = prefs.typed(rememberAudioDelayPerDeviceKey) ?: true,
                 preferredAudioLanguage = normalizeSelectableLanguageCode(
-                    prefs.typed(preferredAudioLanguageKey) ?: AudioLanguageOption.DEVICE
+                    prefs.typed(preferredAudioLanguageKey)
+                        // iGuani: the old default (Device) the viewer never picked reads as Original.
+                        ?.takeUnless { it == AudioLanguageOption.DEVICE && prefs.typed(iguaniAudioChosenKey) != true }
+                        ?: AudioLanguageOption.ORIGINAL
                 ),
                 secondaryPreferredAudioLanguage = prefs.typed(secondaryPreferredAudioLanguageKey)
                     ?.let(::normalizeSecondaryAudioLanguageCode),
@@ -1995,7 +2001,10 @@ class PlayerSettingsDataStore @Inject constructor(
     }
 
     suspend fun setPreferredAudioLanguage(language: String) {
-        store().edit { it[preferredAudioLanguageKey] = normalizeSelectableLanguageCode(language.ifBlank { AudioLanguageOption.DEVICE }) }
+        store().edit {
+            it[preferredAudioLanguageKey] = normalizeSelectableLanguageCode(language.ifBlank { AudioLanguageOption.DEVICE })
+            it[iguaniAudioChosenKey] = true
+        }
     }
 
     suspend fun setSecondaryPreferredAudioLanguage(language: String?) {
