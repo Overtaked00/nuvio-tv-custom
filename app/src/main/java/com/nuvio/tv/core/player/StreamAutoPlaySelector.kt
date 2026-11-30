@@ -49,10 +49,11 @@ object StreamAutoPlaySelector {
             group.streams.any { !it.pluginSourceName.isNullOrBlank() } ||
                 (installedOrder.isNotEmpty() && group.addonName !in installedOrder)
         }
+        // Then what this TV measured: links that keep up first, links that stalled here last (LiveLinkSpeed).
         val recommendedFirst = plugins.map { group ->
-            group.copy(streams = group.streams.sortedByDescending { isRecommendedLink(it) })
+            group.copy(streams = LiveLinkSpeed.order(videoId, group.streams.sortedByDescending { isRecommendedLink(it) }))
         }
-        return recommendedFirst + addons
+        return recommendedFirst + addons.map { group -> group.copy(streams = LiveLinkSpeed.order(videoId, group.streams)) }
     }
 
     private fun isRecommendedLink(stream: Stream): Boolean =

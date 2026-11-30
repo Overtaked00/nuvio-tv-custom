@@ -751,6 +751,13 @@ class StreamScreenViewModel @Inject constructor(
             )
 
             suspend fun applySuccess(addonStreamGroups: List<AddonStreams>, isAllLoaded: Boolean) {
+                // iGuani: tuning a live channel/game, measure the top 3 links on this TV first (2.5 s at most) so the
+                // one that keeps up starts (see LiveLinkSpeed); later list loads reuse the result.
+                if (isAllLoaded && videoId.startsWith("sports:", ignoreCase = true) && !autoPlayHandledForSession) {
+                    val top = StreamAutoPlaySelector.liveLinksFirst(addonStreamGroups, videoId, installedAddonOrder)
+                        .flatMap { it.streams }
+                    com.nuvio.tv.core.player.LiveLinkSpeed.measure(top, count = 3, budgetMs = 2_500L)
+                }
                 val applyT0 = SystemClock.elapsedRealtime()
                 val orderedAddonStreams = StreamAutoPlaySelector.liveLinksFirst(
                     StreamAutoPlaySelector.orderAddonStreams(
