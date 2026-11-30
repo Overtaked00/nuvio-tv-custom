@@ -359,7 +359,9 @@ object NuvioExoPlayerPerformanceHelper {
         context: Context? = null,
         chunkOverheadMb: Int = 0,
         fileBitrateBps: Long = 0L,
-        topUpPieceBytes: Long = com.nuvio.tv.core.player.BufferTopUp.DEFAULT_PIECE_BYTES
+        topUpPieceBytes: Long = com.nuvio.tv.core.player.BufferTopUp.DEFAULT_PIECE_BYTES,
+        /** iGuani: live streams resume after a stall only with this much buffered (null = the setting). */
+        liveAfterRebufferMs: Int? = null
     ): DefaultLoadControl {
         return if (enabled) {
             val effectiveTargetBufferMb = (targetBufferSizeMb - chunkOverheadMb)
@@ -400,7 +402,9 @@ object NuvioExoPlayerPerformanceHelper {
                 minBufferMs = minBufferMs,
                 maxBufferMs = maxBufferMs,
                 bufferForPlaybackMs = bufferForPlaybackMs,
-                bufferForPlaybackAfterRebufferMs = bufferForPlaybackAfterRebufferMs,
+                bufferForPlaybackAfterRebufferMs = liveAfterRebufferMs
+                    ?.let { maxOf(bufferForPlaybackAfterRebufferMs, it).coerceAtMost(minBufferMs) }
+                    ?: bufferForPlaybackAfterRebufferMs,
                 targetBufferBytes = targetBufferBytes,
                 // The byte target has to gate everything the allocator holds, or the back buffer
                 // is charged on top of it and the configured size is not a limit at all.
