@@ -96,7 +96,7 @@ internal val discoverLocationMigration = object : DataMigration<Preferences> {
 
 @Singleton
 class ProfileDataStoreFactory @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext internal val context: Context
 ) {
     private val cache = ConcurrentHashMap<String, ScopedDataStore>()
     private val deletedProfileIds = ConcurrentHashMap.newKeySet<Int>()

@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -72,6 +73,7 @@ private const val FOREGROUND_PULL_DELAY_MS = 2500L
 private const val FOREGROUND_PULL_MIN_INTERVAL_MS = 60_000L
 private const val SETTINGS_SYNC_PLATFORM = "tv"
 private const val PLAYER_SETTINGS_FEATURE = "player_settings"
+private const val IGUANI_PUSH_DEBOUNCE_MS = 5000L
 
 private val catalogKeysExcludedFromProfileSettingsBlob = setOf(
     "home_catalog_order_keys",
@@ -232,6 +234,7 @@ class ProfileSettingsSyncService @Inject constructor(
     private var lastForegroundPullAtMs: Long = 0L
     private var pushRetryJob: Job? = null
     private var pushRetryProfileId: Int? = null
+    private var iguaniSyncJob: Job? = null
 
     private val syncedFeatures = listOf(
         "theme_settings",
@@ -251,6 +254,51 @@ class ProfileSettingsSyncService @Inject constructor(
 
     init {
         observeLocalSettingsChangesAndSync()
+        observeIGuaniData()
+    }
+
+    /**
+     * iGuani's Live TV / Sports lists ride in this blob as `features.iguani_data` (not in [syncedFeatures], so the
+     * DataStore import/signature code never touches them). A local edit, after [IGUANI_PUSH_DEBOUNCE_MS], runs a
+     * pull: the pull merges the account copy into the TV's and pushes when the account is missing something.
+     */
+    private fun observeIGuaniData() {
+        runCatching { IGuaniLocalSync.init(profileDataStoreFactory.context) }
+        IGuaniLocalSync.onLocalChange = { profileId ->
+            iguaniSyncJob?.cancel()
+            iguaniSyncJob = scope.launch {
+                delay(IGUANI_PUSH_DEBOUNCE_MS)
+                if (!authManager.isAuthenticated) return@launch
+                if (profileManager.activeProfileId.value != profileId) return@launch
+                pullCurrentProfileFromRemote()
+            }
+        }
+        scope.launch {
+            profileManager.activeProfileReady.first { it }
+            profileManager.activeProfileId.collect { IGuaniLocalSync.setActiveProfile(it) }
+        }
+    }
+
+    private fun iguaniJson(profileId: Int): JsonObject? = runCatching {
+        IGuaniLocalSync.export(profileId)?.let { Json.parseToJsonElement(it.toString()).jsonObject }
+    }.onFailure { Log.w(TAG, "Could not export iGuani data", it) }.getOrNull()
+
+    /** Merges the account's iGuani data into the TV's; true when the account copy needs the TV's push. */
+    private fun mergeIGuani(profileId: Int, blob: JsonObject?): Boolean = runCatching {
+        val remote = (blob?.get("features") as? JsonObject)?.get(IGuaniLocalSync.FEATURE) as? JsonObject
+        IGuaniLocalSync.mergeRemote(profileId, remote?.let { org.json.JSONObject(it.toString()) })
+    }.onFailure { Log.w(TAG, "Could not merge iGuani data", it) }.getOrDefault(false)
+
+    private suspend fun pushIGuaniIfNeeded(profileId: Int, needed: Boolean) {
+        if (!needed) return
+        try {
+            pushProfileToRemote(profileId)
+            Log.i(TAG, "Pushed iGuani data for profile $profileId")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to push iGuani data", e.forLog())
+        }
     }
 
     private suspend fun <T> withJwtRefreshRetry(block: suspend () -> T): T {
@@ -291,6 +339,7 @@ class ProfileSettingsSyncService @Inject constructor(
                 if (pending != null && currentUserId != null) {
                     if (shouldPushPendingInsteadOfApplyingRemote(pending, currentUserId)) {
                         try {
+                            mergeIGuani(profileId, runCatching { pullProfileFromRemote(profileId) }.getOrNull())
                             pushProfileToRemote(profileId)
                         } catch (e: CancellationException) {
                             throw e
@@ -308,21 +357,29 @@ class ProfileSettingsSyncService @Inject constructor(
                 val blob = pullProfileFromRemote(profileId)
                 lastForegroundPullAtMs = SystemClock.elapsedRealtime()
                 StartupLatencyTrace.mark("settings_pull_response")
+                val iguaniNeedsPush = mergeIGuani(profileId, blob)
                 if (blob == null) {
                     Log.d(TAG, "No remote profile settings blob for profile $profileId; keeping local settings")
+                    pushIGuaniIfNeeded(profileId, iguaniNeedsPush)
                     return@withLock Result.success(inheritedPluginSettingsApplied)
                 }
 
                 val featuresJson = blob["features"]?.jsonObject
-                    ?: return@withLock Result.success(inheritedPluginSettingsApplied)
+                if (featuresJson == null) {
+                    pushIGuaniIfNeeded(profileId, iguaniNeedsPush)
+                    return@withLock Result.success(inheritedPluginSettingsApplied)
+                }
                 val remoteSignature = buildSettingsSignature(featuresJson)
                 val localSignature = buildSettingsSignature(profileId)
                 if (remoteSignature == localSignature) {
                     Log.d(TAG, "Remote profile settings already match local for profile $profileId")
+                    pushIGuaniIfNeeded(profileId, iguaniNeedsPush)
                     return@withLock Result.success(inheritedPluginSettingsApplied)
                 }
 
                 applySettingsBlob(profileId, featuresJson, remoteSignature)
+                // after the account's settings are applied, so this push carries them back unchanged
+                pushIGuaniIfNeeded(profileId, iguaniNeedsPush)
                 Log.d(TAG, "Applied remote profile settings blob for profile $profileId")
                 Result.success(true)
             } catch (e: Exception) {
@@ -590,6 +647,7 @@ class ProfileSettingsSyncService @Inject constructor(
                 }
                 put(feature, serialized)
             }
+            iguaniJson(profileId)?.let { put(IGuaniLocalSync.FEATURE, it) }
         }
 
         return buildJsonObject {

@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.sports
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nuvio.tv.core.sync.IGuaniLocalSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -158,14 +159,14 @@ object SportsRepository {
     }
 }
 
-/** The viewer's followed teams (small, so SharedPreferences, like LiveTvStore). */
+/**
+ * The viewer's followed teams, game alerts and alert settings (small, so SharedPreferences, like LiveTvStore), one
+ * copy per profile; synced to the Nuvio account through [IGuaniLocalSync] (all but the announced list).
+ */
 object SportsStore {
-    private const val PREFS = "iguani_sports"
-    private var prefs: SharedPreferences? = null
+    private val prefs: SharedPreferences? get() = IGuaniLocalSync.prefs(IGuaniLocalSync.SPORTS_PREFS)
 
-    fun init(context: Context) {
-        if (prefs == null) prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    }
+    fun init(context: Context) = IGuaniLocalSync.init(context)
 
     fun teams(): Set<String> = prefs?.getStringSet("teams", emptySet()).orEmpty()
 
@@ -176,6 +177,7 @@ object SportsStore {
         val now = teams().toMutableSet()
         val on = if (key in now) { now.remove(key); false } else { now.add(key); true }
         prefs?.edit()?.putStringSet("teams", now)?.apply()
+        IGuaniLocalSync.changed()
         return on
     }
 
@@ -186,6 +188,7 @@ object SportsStore {
         val now = prefs?.getStringSet(name, emptySet()).orEmpty().toMutableSet()
         val on = if (id in now) { now.remove(id); false } else { now.add(id); true }
         prefs?.edit()?.putStringSet(name, now)?.apply()
+        IGuaniLocalSync.changed()
         return on
     }
 
@@ -199,12 +202,12 @@ object SportsStore {
 
     var muted: Boolean
         get() = prefs?.getBoolean("muted", false) ?: false
-        set(v) { prefs?.edit()?.putBoolean("muted", v)?.apply() }
+        set(v) { prefs?.edit()?.putBoolean("muted", v)?.apply(); IGuaniLocalSync.changed() }
 
     /** Optional score ticker at the bottom of the app (off by default). */
     var ticker: Boolean
         get() = prefs?.getBoolean("ticker", false) ?: false
-        set(v) { prefs?.edit()?.putBoolean("ticker", v)?.apply() }
+        set(v) { prefs?.edit()?.putBoolean("ticker", v)?.apply(); IGuaniLocalSync.changed() }
 
     /** Something to watch for: followed teams, alerts, reminders or the ticker. */
     fun anythingWatched(): Boolean = teams().isNotEmpty() || closeAlerts().isNotEmpty() || reminders().isNotEmpty() || ticker

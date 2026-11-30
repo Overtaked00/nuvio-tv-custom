@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.livetv
 import android.content.Context
 import android.content.SharedPreferences
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.sync.IGuaniLocalSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -140,14 +141,14 @@ object LiveTvRepository {
         }
 }
 
-/** Favourites, recent channels, watch counts and reminders (small, so SharedPreferences). */
+/**
+ * Favourites, recent channels, watch counts and reminders (small, so SharedPreferences), one copy per profile.
+ * Favourites, recent channels and reminders sync to the Nuvio account through [IGuaniLocalSync].
+ */
 object LiveTvStore {
-    private const val PREFS = "iguani_livetv"
-    private var prefs: SharedPreferences? = null
+    private val prefs: SharedPreferences? get() = IGuaniLocalSync.prefs(IGuaniLocalSync.LIVE_PREFS)
 
-    fun init(context: Context) {
-        if (prefs == null) prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    }
+    fun init(context: Context) = IGuaniLocalSync.init(context)
 
     private fun set(key: String): Set<String> = prefs?.getStringSet(key, emptySet()).orEmpty()
 
@@ -160,6 +161,7 @@ object LiveTvStore {
         val now = favorites().toMutableSet()
         val on = if (id in now) { now.remove(id); false } else { now.add(id); true }
         prefs?.edit()?.putStringSet("favorites", now)?.apply()
+        IGuaniLocalSync.changed()
         return on
     }
 
@@ -174,6 +176,7 @@ object LiveTvStore {
             ?.putString("recent", list.joinToString("\n"))
             ?.putInt("count_$id", watchCount(id) + 1)
             ?.apply()
+        IGuaniLocalSync.changed()
     }
 
     // ---------- reminders ----------
@@ -216,6 +219,7 @@ object LiveTvStore {
             })
         }
         prefs?.edit()?.putString("reminders", arr.toString())?.apply()
+        IGuaniLocalSync.changed()
     }
 
     fun addReminder(r: Reminder) = save(reminders().filter { it.key != r.key } + r)
