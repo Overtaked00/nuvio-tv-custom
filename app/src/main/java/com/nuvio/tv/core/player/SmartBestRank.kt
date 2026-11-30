@@ -16,14 +16,16 @@ import com.nuvio.tv.domain.model.StreamDebridCacheState
  *
  * Order, best first:
  *  1. dropped: CAM/TS/TC/SCR/telesync, trailers/samples/extras, another episode's file
- *  2. English (or multi, or no language tag) before foreign-only / dubbed-only audio
- *  3. starts at once (debrid cached, direct link, media server) before unknown, before uncached/P2P
- *  4. fits: not a remux and within the size cap (movie 25 GB, episode 4 GB) before remux/over the cap
- *  5. 4K/1080p before 720p before lower/unknown
- *  6. movies 4-15 GB / episodes 0.4-2.5 GB (the smooth band) before other sizes
- *  7. resolution (4K before 1080p), then WEB-DL/BluRay encode before WEBRip before others
- *  8. the stock facts: HDR/DV, audio, channels; AV1 last when the TV has no AV1 hardware decoder
- *  9. size: largest first inside the cap, smallest first over it; ties keep incoming order
+ *  2. fits: not a remux and within the size cap (movie 25 GB, episode 4 GB) before remux/over the cap
+ *  3. audio in the title's original language (alone or in a MULTi/dual-audio file), then untagged,
+ *     then dub-only files in another language
+ *  4. starts at once (debrid cached, direct link, media server) before unknown, before uncached/P2P
+ *  5. non-English originals: says it has English subtitles before not saying so
+ *  6. 4K/1080p before 720p before lower/unknown
+ *  7. movies 4-15 GB / episodes 0.4-2.5 GB (the smooth band) before other sizes
+ *  8. resolution (4K before 1080p), then WEB-DL/BluRay encode before WEBRip before others
+ *  9. the stock facts: HDR/DV, audio, channels; AV1 last when the TV has no AV1 hardware decoder
+ * 10. size: largest first inside the cap, smallest first over it; ties keep incoming order
  */
 object SmartBestRank {
     private const val TAG = "SmartBest"
@@ -106,9 +108,10 @@ object SmartBestRank {
     }
 
     private val order: Comparator<Scored> =
-        compareBy<Scored> { it.languageTier }
+        // Smooth first: a remux or an over-the-cap file only wins when nothing fits.
+        compareBy<Scored> { it.fitTier }
+            .thenBy { it.languageTier }
             .thenBy { it.startTier }
-            .thenBy { it.fitTier }
             .thenBy { it.subsTier }
             .thenBy { it.resolutionGroup }
             .thenBy { it.bandTier }
