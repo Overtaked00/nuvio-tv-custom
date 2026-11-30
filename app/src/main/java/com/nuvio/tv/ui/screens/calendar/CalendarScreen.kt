@@ -136,7 +136,10 @@ fun CalendarScreen(
     viewModel: CalendarViewModel = hiltViewModel(),
     showBuiltInHeader: Boolean = true,
     onOpenTitle: (CalendarRow) -> Unit,
-    onWatch: (CalendarWatchTarget) -> Unit = {}
+    onWatch: (CalendarWatchTarget) -> Unit = {},
+    /** iGuani "My reminders": Watch now on a Live TV reminder / a game reminder. */
+    onTuneLiveChannel: (com.nuvio.tv.ui.screens.livetv.LiveChannel) -> Unit = {},
+    onOpenSportsGame: (com.nuvio.tv.ui.screens.sports.SportsGame) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val viewMode by viewModel.viewMode.collectAsState()
@@ -196,6 +199,12 @@ fun CalendarScreen(
                 onViewMode = viewModel::setViewMode
             )
             Spacer(Modifier.height(NuvioTheme.spacing.lg))
+            // iGuani: Live TV and game reminders, soonest first; nothing when there are none.
+            MyRemindersStrip(
+                onTuneChannel = onTuneLiveChannel,
+                onOpenGame = onOpenSportsGame,
+                modifier = Modifier.padding(bottom = NuvioTheme.spacing.md)
+            )
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when (uiState.phase) {
                     CalendarPhase.READY -> when (viewMode) {

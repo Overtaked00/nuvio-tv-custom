@@ -1,6 +1,8 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -21,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,7 +42,7 @@ import java.util.Date
 import java.util.Locale
 
 /** A reminder that is due: what to show and which channel to switch to. */
-private data class DueReminder(val key: String, val channelId: String, val channelName: String, val channelNum: Int,
+internal data class DueReminder(val key: String, val channelId: String, val channelName: String, val channelNum: Int,
                                val title: String, val startMs: Long, val isNew: Boolean)
 
 private fun findDue(now: Long): DueReminder? {
@@ -66,15 +71,75 @@ private fun findDue(now: Long): DueReminder? {
 }
 
 /**
- * Shows due Live TV reminders anywhere in iGuani ("Survivor starts in 1 min · Switch now / Later").
- * Drawn over the app by MainActivity; checks every 30 s and keeps the guide fresh for "every new episode" rules.
+ * The reminder card's state and keys. Like the sports alerts it never takes focus, so a film keeps playing and keeps
+ * its keys: ☰ Menu "arms" the card, ◀ ▶ pick Watch now / Dismiss, OK presses, Back puts it away.
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
+object LiveTvReminderAlerts {
+    internal val armed = mutableStateOf(false)
+    internal val selected = mutableIntStateOf(0)
+    internal val touched = mutableLongStateOf(0L)
+    internal var due by mutableStateOf<DueReminder?>(null)
+    internal var onWatch: ((DueReminder) -> Unit)? = null
+    private val swallowUp = HashSet<Key>()
+
+    internal fun dismiss() {
+        due = null
+        armed.value = false
+    }
+
+    private fun press(index: Int) {
+        val d = due ?: return
+        dismiss()
+        if (index == 0) onWatch?.invoke(d)
+    }
+
+    /** Root key handler (see sportsAlertKeys): true for keys the card used. */
+    fun onKey(key: Key, down: Boolean): Boolean {
+        if (!down) return swallowUp.remove(key)
+        due ?: return false
+        if (!armed.value) {
+            if (key != Key.Menu) return false
+            armed.value = true
+            selected.intValue = 0
+            touched.longValue = System.currentTimeMillis()
+            swallowUp += key
+            return true
+        }
+        touched.longValue = System.currentTimeMillis()
+        when (key) {
+            Key.DirectionLeft -> selected.intValue = 0
+            Key.DirectionRight -> selected.intValue = 1
+            Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> press(selected.intValue)
+            Key.Back, Key.Escape, Key.Menu -> armed.value = false
+            else -> {}
+        }
+        swallowUp += key
+        return true
+    }
+}
+
+/**
+ * Shows due Live TV reminders anywhere in iGuani ("Survivor starts in 1 min · Watch now / Dismiss").
+ * Drawn over the app by MainActivity; checks every 30 s and keeps the guide fresh for "every new episode" rules.
+ * It never pauses or takes focus from what is playing, and fades after ~15 s. Watch now leaves the film the normal
+ * way (the player saves its progress when it closes), as the sports alerts' Switch to game does.
+ */
 @Composable
 fun LiveTvReminderOverlay(navController: NavHostController) {
     val context = LocalContext.current
     LiveTvStore.init(context)
-    var due by remember { mutableStateOf<DueReminder?>(null) }
+    LiveTvReminderAlerts.onWatch = { d ->
+        val guide = LiveTvRepository.cached
+        val ch = guide?.channels?.firstOrNull { it.id == d.channelId }
+        if (guide != null && ch != null) {
+            LiveTvSession.start(guide.channels, ch)
+            navController.tuneLiveChannel(ch, replacePlayback = false)
+        } else {
+            navController.navigate(
+                Screen.Stream.createRoute(videoId = d.channelId, contentType = "tv", title = d.channelName, poster = ch?.logo)
+            )
+        }
+    }
     LaunchedEffect(Unit) {
         var lastGuideLoad = 0L
         while (true) {
@@ -85,10 +150,12 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
                     LiveTvRepository.load(context, maxAgeMs = 30 * 60_000L)
                     lastGuideLoad = now
                 }
-                if (due == null) {
+                if (LiveTvReminderAlerts.due == null) {
                     findDue(now)?.let {
                         LiveTvStore.markAnnounced(it.key)
-                        due = it
+                        LiveTvReminderAlerts.armed.value = false
+                        LiveTvReminderAlerts.selected.intValue = 0
+                        LiveTvReminderAlerts.due = it
                     }
                 }
                 LiveTvStore.pruneOld(now)
@@ -96,15 +163,19 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
             delay(30_000)
         }
     }
-    val d = due ?: return
-    LaunchedEffect(d.key) {
-        delay(60_000)                 // the card goes away by itself after a minute
-        if (due?.key == d.key) due = null
+    val d = LiveTvReminderAlerts.due ?: return
+    val armed = LiveTvReminderAlerts.armed.value
+    val touched = LiveTvReminderAlerts.touched.longValue
+    LaunchedEffect(d.key, armed, touched) {
+        delay(if (armed) 20_000 else 15_000)  // goes away by itself; longer while being used
+        if (LiveTvReminderAlerts.due?.key == d.key) LiveTvReminderAlerts.dismiss()
     }
-    val switchFocus = remember(d.key) { FocusRequester() }
+    val selected = LiveTvReminderAlerts.selected.intValue
     Box(Modifier.fillMaxSize().padding(top = 36.dp, end = 48.dp), contentAlignment = Alignment.TopEnd) {
         Column(
-            Modifier.width(470.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFFAFAFC)).padding(20.dp)
+            Modifier.width(470.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFFAFAFC))
+                .border(BorderStroke(if (armed) 3.dp else 0.dp, if (armed) Color(0xFF3E9B2E) else Color.Transparent), RoundedCornerShape(22.dp))
+                .padding(20.dp)
         ) {
             val mins = ((d.startMs - System.currentTimeMillis()) / 60_000L)
             Text("🔔  Reminder", color = Color(0xFF2C7A21), fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -118,41 +189,23 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
                     " · " + SimpleDateFormat("h:mm a", Locale.US).format(Date(d.startMs)),
                 color = Color(0xFF5A5C66), fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ReminderButton("Switch now", primary = true, modifier = Modifier.focusRequester(switchFocus)) {
-                    due = null
-                    val guide = LiveTvRepository.cached
-                    val ch = guide?.channels?.firstOrNull { it.id == d.channelId }
-                    if (guide != null && ch != null) {
-                        LiveTvSession.start(guide.channels, ch)
-                        LiveTvStore.recordWatch(ch.id)
-                    }
-                    navController.navigate(
-                        Screen.Stream.createRoute(videoId = d.channelId, contentType = "tv", title = d.channelName, poster = ch?.logo)
-                    )
-                }
-                ReminderButton("Later", primary = false) { due = null }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                ReminderChip("Watch now", primary = true, highlighted = !armed || selected == 0, ring = armed && selected == 0)
+                ReminderChip("Dismiss", primary = false, highlighted = false, ring = armed && selected == 1)
             }
+            if (!armed) Text("☰ Menu to choose", color = Color(0xFF8A8E99), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         }
     }
-    LaunchedEffect(d.key) { runCatching { switchFocus.requestFocus() } }
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun ReminderButton(label: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (primary) Color(0xFF3E9B2E) else Color(0xFFE6E8EE),
-            contentColor = if (primary) Color.White else Color(0xFF282A32),
-            focusedContainerColor = if (primary) Color(0xFF2C7A21) else Color(0xFFCDD0D8),
-            focusedContentColor = if (primary) Color.White else Color(0xFF0C0C10)
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f)
+private fun ReminderChip(label: String, primary: Boolean, highlighted: Boolean, ring: Boolean) {
+    Box(
+        Modifier.clip(RoundedCornerShape(50))
+            .background(if (primary && highlighted) Color(0xFF3E9B2E) else Color(0xFFE6E8EE))
+            .border(BorderStroke(if (ring) 3.dp else 0.dp, if (ring) Color(0xFF0C0C10) else Color.Transparent), RoundedCornerShape(50))
+            .padding(horizontal = 22.dp, vertical = 10.dp)
     ) {
-        Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp))
+        Text(label, color = if (primary && highlighted) Color.White else Color(0xFF282A32), fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
 }

@@ -105,6 +105,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     var behindMs by remember(id) { mutableLongStateOf(0L) }
     var resumedFromBehindAt by remember(id) { mutableLongStateOf(0L) }
     var favorite by remember(id) { mutableStateOf(LiveTvStore.isFavorite(id)) }
+    var showTick by remember { mutableIntStateOf(0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var linksRequested by remember(id) { mutableStateOf(false) }
     val requesters = remember { HudButton.ALL.associateWith { FocusRequester() } }
@@ -415,6 +416,10 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                 qualityLabel(playerViewModel.exoPlayer?.videoSize?.height?.takeIf { it > 0 } ?: controller.currentVideoHeight),
                 audioLabel(playerState)?.takeIf { it != "Default" && it != "Unknown" }
             ).joinToString(" · ")
+            val showOnNow = channel?.programs?.firstOrNull { it.startMs <= now && now < it.endMs }
+            val followingShow = remember(showTick, id, showOnNow?.title) {
+                showOnNow != null && LiveTvStore.followsShow(id, showOnNow.title)
+            }
             LiveTvPlayerHud(
                 model = LiveHudModel(
                     channel = channel,
@@ -431,6 +436,8 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                     subtitleText = if (hasSubtitleTracks(playerState)) subtitleLabel(playerState) else null,
                     audioText = audioLabel(playerState),
                     isFavorite = favorite,
+                    showTitle = showOnNow?.title,
+                    followingShow = followingShow,
                 ),
                 actions = LiveHudActions(
                     onPlayPause = { if (paused) resume() else pause() },
@@ -446,6 +453,14 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                         controller.onEvent(PlayerEvent.OnShowAudioOverlay, showPlaybackControls = false)
                     },
                     onSwitchLink = { switchLink() },
+                    onFollowShow = {
+                        val p = showOnNow
+                        if (p != null) {
+                            val on = LiveTvStore.toggleFollowShow(id, channel?.name ?: "", channel?.num ?: 0, p.title, p.startMs)
+                            showTick++
+                            toast(if (on) "Reminder set · every new ${p.title}" else "Stopped reminders for ${p.title}")
+                        }
+                    },
                     onFavorite = {
                         favorite = LiveTvStore.toggleFavorite(id)
                         toast(if (favorite) "★ ${channel?.name ?: "Channel"} added to favorites" else "${channel?.name ?: "Channel"} removed from favorites")

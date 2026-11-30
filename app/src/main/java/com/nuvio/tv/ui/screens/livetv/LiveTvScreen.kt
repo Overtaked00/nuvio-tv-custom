@@ -220,9 +220,15 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
             onDismiss = { menuFor = null },
             onChoice = { choice ->
                 when (choice) {
-                    0 -> {
+                    0 -> if (LiveTvStore.hasReminder(ch.id, p.title, p.startMs)) {
+                        // Removes this airing's reminder and an "every new episode" rule that covers it.
+                        LiveTvStore.reminders()
+                            .filter { it.channelId == ch.id && (it.startMs == p.startMs || (it.everyNew && it.title == p.title)) }
+                            .forEach { LiveTvStore.removeReminder(it.key) }
+                        Toast.makeText(context, "Reminder removed · ${p.title}", Toast.LENGTH_SHORT).show()
+                    } else {
                         LiveTvStore.addReminder(LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = false))
-                        Toast.makeText(context, "🔔 We'll remind you at ${timeText(p.startMs)}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Reminder set · ${p.title} · ${timeText(p.startMs)}", Toast.LENGTH_LONG).show()
                     }
                     1 -> {
                         LiveTvStore.addReminder(LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = true))
@@ -471,8 +477,9 @@ private fun ReminderMenu(channel: LiveChannel, program: LiveProgram, onDismiss: 
             Text(program.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2)
             Text("${timeText(program.startMs)}  ·  Ch ${channel.num} ${channel.name}", color = Color(0xFFB4B7C3), fontSize = 15.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
+            val reminded = remember { LiveTvStore.hasReminder(channel.id, program.title, program.startMs) }
             val options = listOf(
-                "🔔  Remind me",
+                if (reminded) "🔕  Remove reminder" else "🔔  Remind me",
                 "🔔  Remind me every new episode",
                 if (LiveTvStore.isFavorite(channel.id)) "★  Remove channel from favorites" else "★  Favorite channel"
             )

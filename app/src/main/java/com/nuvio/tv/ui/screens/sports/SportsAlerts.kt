@@ -197,8 +197,10 @@ object SportsAlerts {
 /** Put on the app's root box: lets ☰ Menu reach an alert card without moving focus. */
 fun Modifier.sportsAlertKeys(): Modifier = onPreviewKeyEvent { e ->
     when (e.type) {
-        KeyEventType.KeyDown -> SportsAlerts.onKey(e.key, down = true)
-        KeyEventType.KeyUp -> SportsAlerts.onKey(e.key, down = false)
+        KeyEventType.KeyDown -> SportsAlerts.onKey(e.key, down = true) ||
+            com.nuvio.tv.ui.screens.livetv.LiveTvReminderAlerts.onKey(e.key, down = true)
+        KeyEventType.KeyUp -> SportsAlerts.onKey(e.key, down = false) ||
+            com.nuvio.tv.ui.screens.livetv.LiveTvReminderAlerts.onKey(e.key, down = false)
         else -> false
     }
 }

@@ -1510,7 +1510,18 @@ private fun PlaybackNavHost(
                     val itemId = row.contentId ?: return@CalendarScreen
                     navController.navigate(Screen.Detail.createRoute(itemId, row.apiType))
                 },
-                onWatch = { target -> navController.openCalendarWatchTarget(target) }
+                onWatch = { target -> navController.openCalendarWatchTarget(target) },
+                onTuneLiveChannel = { channel ->
+                    val all = com.nuvio.tv.ui.screens.livetv.LiveTvRepository.cached?.channels ?: listOf(channel)
+                    com.nuvio.tv.ui.screens.livetv.LiveTvSession.start(all, channel)
+                    navController.tuneLiveChannel(channel, replacePlayback = false)
+                },
+                onOpenSportsGame = { game ->
+                    if (game.kind == "team") navController.navigate(Screen.SportsGame.createRoute(game.id))
+                    else game.streamId?.let { id ->
+                        navController.navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster, contentId = id, contentName = game.title))
+                    }
+                }
             )
         }
 

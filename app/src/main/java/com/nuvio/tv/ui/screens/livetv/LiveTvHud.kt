@@ -28,7 +28,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -174,6 +176,9 @@ internal class LiveHudModel(
     val subtitleText: String?,
     val audioText: String?,
     val isFavorite: Boolean,
+    /** The programme on now, for "Every new episode"; null when the guide has none. */
+    val showTitle: String? = null,
+    val followingShow: Boolean = false,
 )
 
 internal class LiveHudActions(
@@ -185,6 +190,7 @@ internal class LiveHudActions(
     val onAudio: () -> Unit,
     val onSwitchLink: () -> Unit,
     val onFavorite: () -> Unit,
+    val onFollowShow: () -> Unit = {},
 )
 
 internal object HudButton {
@@ -196,7 +202,8 @@ internal object HudButton {
     const val AUDIO = "audio"
     const val SWITCH = "switch"
     const val FAV = "fav"
-    val ALL = listOf(PAUSE, LIVE, CHANNELS, GUIDE, SUBS, AUDIO, SWITCH, FAV)
+    const val SHOW = "show"
+    val ALL = listOf(PAUSE, LIVE, CHANNELS, GUIDE, SUBS, AUDIO, SWITCH, FAV, SHOW)
 }
 
 /**
@@ -348,6 +355,12 @@ internal fun LiveTvPlayerHud(
                     HudPillButton(if (model.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                         if (model.isFavorite) "Favorited" else "Favorite", requesters.getValue(HudButton.FAV),
                         { onButtonFocused(HudButton.FAV) }, actions.onFavorite)
+                    // A series reminder for the programme on now: a reminder pops for each new airing.
+                    if (model.showTitle != null) {
+                        HudPillButton(if (model.followingShow) Icons.Filled.Check else Icons.Filled.Repeat,
+                            if (model.followingShow) "Following show ✓" else "Every new episode", requesters.getValue(HudButton.SHOW),
+                            { onButtonFocused(HudButton.SHOW) }, actions.onFollowShow)
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))

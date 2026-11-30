@@ -226,6 +226,20 @@ object LiveTvStore {
 
     fun removeReminder(key: String) = save(reminders().filter { it.key != key })
 
+    /** A series reminder ("every new episode") for [title] on this channel is set. */
+    fun followsShow(channelId: String, title: String): Boolean =
+        reminders().any { it.everyNew && it.channelId == channelId && it.title.equals(title, true) }
+
+    /** Turns the series reminder for [title] on this channel on or off; returns the new state. */
+    fun toggleFollowShow(channelId: String, channelName: String, channelNum: Int, title: String, startMs: Long): Boolean {
+        if (followsShow(channelId, title)) {
+            save(reminders().filterNot { it.everyNew && it.channelId == channelId && it.title.equals(title, true) })
+            return false
+        }
+        addReminder(Reminder(channelId, channelName, channelNum, title, startMs, everyNew = true))
+        return true
+    }
+
     fun hasReminder(channelId: String, title: String, startMs: Long): Boolean = reminders().any {
         it.channelId == channelId && (it.startMs == startMs || (it.everyNew && it.title == title))
     }
