@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -68,7 +69,8 @@ fun LoadingOverlay(
     sourceLine: String? = null,
     filename: String? = null,
     progress: Float? = null,
-    pickLine: String? = null,
+    /** iGuani: a clean loader (green moving bar + one friendly line) instead of the technical lane. */
+    friendly: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var logoLoadFailed by remember(logoUrl) { mutableStateOf(false) }
@@ -239,9 +241,13 @@ fun LoadingOverlay(
                 // artwork stays at true centre and never shifts when the lane
                 // appears or grows.
                 val showHorizontalBar = progress != null && !showLogo
-                if (!sourceLine.isNullOrBlank() || !filename.isNullOrBlank() || !message.isNullOrBlank() || showHorizontalBar ||
-                    !pickLine.isNullOrBlank()
-                ) {
+                if (friendly) {
+                    FriendlyLoaderLane(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.xxl)
+                    )
+                } else if (!sourceLine.isNullOrBlank() || !filename.isNullOrBlank() || !message.isNullOrBlank() || showHorizontalBar) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
@@ -253,35 +259,6 @@ fun LoadingOverlay(
                             offset = androidx.compose.ui.geometry.Offset(0f, 2f),
                             blurRadius = 6f
                         )
-                        // iGuani: what auto-play picked, and that a failing source moves on by itself.
-                        if (!pickLine.isNullOrBlank()) {
-                            Text(
-                                text = stringResource(R.string.iguani_smart_best_loading_pick, pickLine),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = Color.White.copy(alpha = 0.92f),
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                modifier = Modifier
-                                    .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(50))
-                                    .padding(horizontal = 14.dp, vertical = 5.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.iguani_smart_best_loading_hint),
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    shadow = androidx.compose.ui.graphics.Shadow(
-                                        color = Color.Black.copy(alpha = 0.85f),
-                                        offset = androidx.compose.ui.geometry.Offset(0f, 2f),
-                                        blurRadius = 6f
-                                    )
-                                ),
-                                color = Color.White.copy(alpha = 0.66f),
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 6.dp, bottom = 4.dp)
-                            )
-                        }
                         if (!sourceLine.isNullOrBlank()) {
                             Text(
                                 text = sourceLine,
@@ -362,6 +339,54 @@ fun LoadingOverlay(
                     }
                 }
             }
+        }
+    }
+}
+
+
+/** iGuani: like the Live TV tuning screen — a green bar that keeps moving and one short line that changes. */
+@Composable
+private fun FriendlyLoaderLane(modifier: Modifier = Modifier) {
+    val lines = listOf(
+        stringResource(R.string.iguani_loading_getting_ready),
+        stringResource(R.string.iguani_loading_almost_there)
+    )
+    var step by remember { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(4_000)
+        step = 1
+    }
+    val sweep = rememberInfiniteTransition(label = "friendlyLoader")
+    val x by sweep.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1_100, easing = LinearEasing), RepeatMode.Restart),
+        label = "friendlyLoaderX"
+    )
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        Box(
+            Modifier
+                .width(280.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Color(0x33FFFFFF), RoundedCornerShape(2.dp))
+        ) {
+            Box(
+                Modifier
+                    .height(4.dp)
+                    .width(90.dp)
+                    .offset(x = (280 + 90).dp * x - 90.dp)
+                    .background(Color(0xFF3DDC84), RoundedCornerShape(2.dp))
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Crossfade(targetState = lines[step], animationSpec = tween(400), label = "friendlyLoaderLine") { line ->
+            Text(
+                text = line,
+                style = MaterialTheme.typography.labelLarge,
+                color = Color(0xFFC8CBD6),
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

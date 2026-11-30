@@ -121,10 +121,6 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
             )
             switchToSourceStream(playable)
             autoSelectedSourceUrl = currentStreamUrl
-            // iGuani: the loading screen names the next best it moved on to.
-            com.nuvio.tv.core.player.SmartBestRank.pickLine(next)?.let { line ->
-                _uiState.update { it.copy(smartPickLine = line) }
-            }
             sourceFallbackTriedKeys += "url:$currentStreamUrl"
             return@launch
         }

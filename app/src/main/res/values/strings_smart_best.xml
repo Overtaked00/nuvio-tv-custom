@@ -6,6 +6,6 @@
     <string name="iguani_always_choose_title">Always let me choose</string>
     <string name="iguani_always_choose_desc">Show the list of sources every time instead of starting the best one by itself.</string>
     <string name="iguani_choose_source">Choose source</string>
-    <string name="iguani_smart_best_loading_pick">Best for this TV: %1$s</string>
-    <string name="iguani_smart_best_loading_hint">Starting… if this one fails, the next best starts by itself</string>
+    <string name="iguani_loading_getting_ready">Getting it ready…</string>
+    <string name="iguani_loading_almost_there">Almost there…</string>
 </resources>

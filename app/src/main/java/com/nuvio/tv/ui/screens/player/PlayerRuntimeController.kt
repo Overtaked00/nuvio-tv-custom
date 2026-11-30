@@ -429,14 +429,6 @@ class PlayerRuntimeController(
             currentStreamFileIdx = navigationArgs.fileIdx,
             currentStreamAddonName = navigationArgs.addonName,
             currentStreamDescription = navigationArgs.streamDescription,
-            smartPickLine = if (navigationArgs.autoPlayNav) {
-                com.nuvio.tv.core.player.SmartBestRank.pickLine(
-                    name = streamName,
-                    description = navigationArgs.streamDescription,
-                    filename = navigationArgs.filename,
-                    sizeBytes = navigationArgs.videoSize
-                )
-            } else null,
             releaseYear = year,
             contentType = contentType,
             backdrop = backdrop,

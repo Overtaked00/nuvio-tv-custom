@@ -1962,11 +1962,9 @@ fun PlayerScreen(
                     uiState.showPlayerLoadingSource && !uiState.isEpisodeAutoPlaySearching
                 },
                 progress = uiState.loadingProgress.takeUnless { uiState.isEpisodeAutoPlaySearching },
-                pickLine = uiState.smartPickLine.takeIf {
-                    uiState.streamAutoPlayMode == StreamAutoPlayMode.SMART_BEST &&
-                        !uiState.isEpisodeAutoPlaySearching &&
-                        uiState.currentVideoId?.startsWith("sports:", ignoreCase = true) != true
-                },
+                // iGuani: a movie or episode Play started by itself gets the clean loader (no technical lines).
+                friendly = uiState.streamAutoPlayMode == StreamAutoPlayMode.SMART_BEST &&
+                    uiState.currentVideoId?.startsWith("sports:", ignoreCase = true) != true,
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(2f)

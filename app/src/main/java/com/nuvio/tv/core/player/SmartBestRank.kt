@@ -7,7 +7,6 @@ import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.DebridStreamQuality
 import com.nuvio.tv.domain.model.DebridStreamResolution
 import com.nuvio.tv.domain.model.Stream
-import com.nuvio.tv.domain.model.StreamBehaviorHints
 import com.nuvio.tv.domain.model.StreamDebridCacheState
 
 /**
@@ -236,10 +235,7 @@ object SmartBestRank {
         }
     }
 
-    /** "1080p · WEB-DL · 6.2 GB · English" for a picked stream; null when nothing is known about it. */
-    fun pickLine(stream: Stream, preferences: DebridStreamPreferences? = null): String? =
-        runCatching { pickLine(DirectDebridStreamFilter.factsFor(stream, preferences ?: DEFAULT_PREFERENCES)) }.getOrNull()
-
+    /** "1080p · WEB-DL · 6.2 GB · English" for the detail page's line under Play; null when nothing is known. */
     fun pickLine(facts: DirectDebridStreamFilter.StreamFacts, sizeBytes: Long? = null): String? {
         val parts = listOfNotNull(
             facts.resolution.takeIf { it != DebridStreamResolution.UNKNOWN }?.label,
@@ -252,33 +248,6 @@ object SmartBestRank {
             }
         )
         return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
-    }
-
-    /** The pick line for what the player was started with (name, description, file name and size). */
-    fun pickLine(name: String?, description: String?, filename: String?, sizeBytes: Long?): String? {
-        if (name.isNullOrBlank() && description.isNullOrBlank() && filename.isNullOrBlank()) return null
-        return pickLine(
-            Stream(
-                name = name,
-                title = null,
-                description = description,
-                url = null,
-                ytId = null,
-                infoHash = null,
-                fileIdx = null,
-                externalUrl = null,
-                behaviorHints = StreamBehaviorHints(
-                    notWebReady = null,
-                    bingeGroup = null,
-                    countryWhitelist = null,
-                    proxyHeaders = null,
-                    videoSize = sizeBytes?.takeIf { it > 0 },
-                    filename = filename
-                ),
-                addonName = "",
-                addonLogo = null
-            )
-        )
     }
 
     private fun sizeLabel(bytes: Long?): String? {
