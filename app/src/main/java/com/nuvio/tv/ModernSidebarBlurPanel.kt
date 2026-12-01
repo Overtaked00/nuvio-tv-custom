@@ -202,7 +202,8 @@ internal fun ModernSidebarBlurPanel(
             }
         }
 
-        Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
+        // The header above is drawn md lower (offset): keep a clear gap of about the item spacing under it.
+        Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg + NuvioTheme.spacing.md))
 
         Column(
             modifier = Modifier

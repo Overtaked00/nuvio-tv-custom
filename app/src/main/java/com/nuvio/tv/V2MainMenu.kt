@@ -64,6 +64,10 @@ private val MenuRowGap = 4.dp
 private val MenuStartPadding = 20.dp
 private val MenuWordmarkHeight = 26.dp
 private val MenuTextShadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1f), 8f)
+/** Clear space kept between the profile row (and the logo) and the pages, so the focused page never touches it. */
+private val MenuProfileGap = 22.dp
+/** Smallest page row; with many pages (iGuani has 8+) rows shrink to this before the group reaches the profile. */
+private val MenuMinRowHeight = 36.dp
 
 /**
  * Row height that keeps the centred group clear of the profile and the logo, for example with six pages at the
@@ -71,8 +75,9 @@ private val MenuTextShadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1
  */
 internal fun menuRowHeight(innerHeight: Dp, rows: Int): Dp {
     if (rows <= 0) return MenuRowHeight
-    val group = innerHeight - (MenuRowHeight + 8.dp) * 2
-    return ((group - MenuRowGap * (rows - 1)) / rows).coerceIn(40.dp, MenuRowHeight)
+    // The open menu and the closed icons both use this, so the closed rail lines up with the open rows.
+    val group = innerHeight - (MenuRowHeight + MenuProfileGap) * 2
+    return ((group - MenuRowGap * (rows - 1)) / rows).coerceIn(MenuMinRowHeight, MenuRowHeight)
 }
 
 /**
