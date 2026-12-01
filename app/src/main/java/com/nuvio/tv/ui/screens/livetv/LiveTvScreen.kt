@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -127,7 +128,7 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
 
     val channels = remember(g, category, storeTick) { if (g == null) emptyList() else channelsFor(category, g.channels) }
     val focused = channels.getOrNull(focusedIndex.coerceIn(0, (channels.size - 1).coerceAtLeast(0)))
-    val ambient = focused?.nowProgram(now)?.img
+    val ambient = focused?.nowProgram(now)?.ownImage(focused)   // never a blurred, blown-up channel logo
 
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF09090C))) {
         // ambient background: the focused show's picture, blurred and darkened
@@ -303,6 +304,34 @@ private fun LoadFailed(onRetry: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { retry.requestFocus() } }
 }
 
+private val ArtPanel = Color(0xFF20222C)
+
+/**
+ * A programme's picture. When it has none of its own (no img, or img is just the channel logo), the channel logo is
+ * drawn centered on a dark panel at [logoFraction] of the panel height (ContentScale.Fit) instead of cropped to fill;
+ * no logo either: the channel name.
+ */
+@Composable
+private fun ProgramArt(channel: LiveChannel, p: LiveProgram?, modifier: Modifier, logoFraction: Float, logoPadding: Dp) {
+    val own = p?.ownImage(channel)
+    if (own != null) {
+        AsyncImage(model = own, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+        return
+    }
+    Box(modifier.background(ArtPanel).padding(logoPadding), contentAlignment = Alignment.Center) {
+        val logo = channel.logo
+        if (logo != null) {
+            AsyncImage(
+                model = logo, contentDescription = channel.name, contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxHeight(logoFraction).fillMaxWidth(0.8f)
+            )
+        } else {
+            Text(channel.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+
 @Composable
 private fun Message(text: String) {
     Box(Modifier.fillMaxWidth().padding(top = 120.dp), contentAlignment = Alignment.TopCenter) {
@@ -432,14 +461,7 @@ private fun NowCard(
     ) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(if (isFocusedColumn) 120.dp else 108.dp)) {
-                if (p?.img != null) {
-                    AsyncImage(model = p.img, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                } else {
-                    Box(Modifier.fillMaxSize().background(Color(0xFF7A1C24)), contentAlignment = Alignment.Center) {
-                        Text(channel.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(16.dp))
-                    }
-                }
+                ProgramArt(channel, p, Modifier.fillMaxSize(), logoFraction = 0.45f, logoPadding = 16.dp)
                 Box(
                     Modifier.padding(12.dp).clip(RoundedCornerShape(8.dp)).background(LiveRed)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -505,9 +527,9 @@ private fun UpNextTile(p: LiveProgram, isFocusedColumn: Boolean, dim: Float, cha
         )
     ) {
         Row(Modifier.fillMaxSize().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (p.img != null) {
-                AsyncImage(model = p.img, contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(70.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp)))
+            if (p.img != null || channel.logo != null) {
+                ProgramArt(channel, p, Modifier.width(70.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp)),
+                    logoFraction = 0.6f, logoPadding = 4.dp)
                 Spacer(Modifier.width(12.dp))
             } else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {

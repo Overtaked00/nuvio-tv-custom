@@ -71,7 +71,7 @@ fun LiveTvTuningScreen(
 
     Box(modifier.fillMaxSize().background(Color(0xFF09090C)), contentAlignment = Alignment.Center) {
         // soft ambient picture of what's on, if we have one
-        program?.img?.let {
+        program?.ownImage(channel)?.let {   // not the channel logo blown up
             AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().blur(50.dp).alpha(0.35f))
         }

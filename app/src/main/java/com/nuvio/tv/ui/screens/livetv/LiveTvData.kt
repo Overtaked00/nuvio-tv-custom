@@ -51,6 +51,18 @@ data class LiveChannel(
     }
 }
 
+/**
+ * The programme's OWN picture, or null when it has none: the guide sets img to the channel logo when TMDB has no
+ * picture, and a logo drawn as show art (ContentScale.Crop) comes out stretched and cropped. Callers draw the logo
+ * centered on a dark panel instead.
+ */
+fun LiveProgram.ownImage(channel: LiveChannel?): String? {
+    val i = img?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val logo = channel?.logo?.trim()?.takeIf { it.isNotEmpty() } ?: return i
+    fun norm(u: String) = u.substringAfter("://").trimEnd('/').lowercase()
+    return if (norm(i) == norm(logo)) null else i
+}
+
 data class LiveGuide(val updatedMs: Long, val categories: List<String>, val channels: List<LiveChannel>)
 
 object LiveTvRepository {
