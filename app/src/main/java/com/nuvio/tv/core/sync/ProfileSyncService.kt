@@ -59,8 +59,67 @@ class ProfileSyncService @Inject constructor(
     private val offlinePinStore: com.nuvio.tv.core.profile.OfflinePinStore
 ) {
     private val pullMutex = Mutex()
+    private val pushMutex = Mutex()
     private var pullFreshness = ProfilePullFreshness()
     private var lastPulledProfiles = emptyList<UserProfile>()
+
+    /**
+     * iGuani: profiles the user deleted on this device in this session. Only these may be missing from a push;
+     * any other profile the account has but this device does not (e.g. "seema" on a box that only knows "Jose")
+     * is kept. Twice a device with a partial list wiped the account's second profile via sync_push_profiles.
+     */
+    private val deletedByUserThisSession = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
+
+    /** Call when the user explicitly deletes profile [profileId] on this device, before the push that follows. */
+    fun markDeletedByUser(profileId: Int) {
+        deletedByUserThisSession.add(profileId)
+        Log.i(TAG, "Profile $profileId deleted by the user on this device; the next push may drop it from the account")
+    }
+
+    private fun SupabaseProfile.toUserProfile() = UserProfile(
+        id = profileIndex,
+        name = name,
+        avatarColorHex = avatarColorHex,
+        usesPrimaryAddons = usesPrimaryAddons,
+        usesPrimaryPlugins = usesPrimaryPlugins,
+        avatarId = avatarId,
+        avatarUrl = avatarUrl,
+        profileBackgroundId = profileBackgroundId,
+        profileBackgroundUrl = profileBackgroundUrl
+    )
+
+    private suspend fun fetchRemoteProfiles(): List<UserProfile> = withJwtRefreshRetry {
+        postgrest.rpc("sync_pull_profiles")
+    }.decodeList<SupabaseProfile>().map { it.toUserProfile() }
+
+    /**
+     * iGuani: a pull that never removes anything. Reads the account's current list and adds every remote profile
+     * this device lacks (unless the user deleted it here this session) to the local list. Returns the account's
+     * list as read, so a push can check it never sends fewer profiles than the account has.
+     */
+    suspend fun mergeRemoteIntoLocal(): Result<List<UserProfile>> = withContext(Dispatchers.IO) {
+        if (authManager.authState.value !is AuthState.FullAccount) {
+            return@withContext Result.failure(IllegalStateException("Not signed in"))
+        }
+        try {
+            val remote = fetchRemoteProfiles()
+            val local = profileDataStore.profilesList.first()
+            val localIds = local.map { it.id }.toSet()
+            val missing = remote.filter { it.id !in localIds && it.id !in deletedByUserThisSession }
+            if (missing.isNotEmpty()) {
+                missing.forEach { profileDataStore.upsertProfile(it) }
+                profileManager.onProfilesReplaced(localIds, local + missing)
+                Log.w(TAG, "Profile merge: kept ${missing.size} account profile(s) this device did not have: " +
+                    missing.joinToString { "${it.id}:${it.name}" })
+            }
+            Result.success(remote)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to read the account's profiles before a merge", e.forLog())
+            Result.failure(e)
+        }
+    }
 
     private suspend fun <T> withJwtRefreshRetry(block: suspend () -> T): T {
         return try {
@@ -71,9 +130,35 @@ class ProfileSyncService @Inject constructor(
         }
     }
 
-    suspend fun pushToRemote(): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun pushToRemote(): Result<Unit> = withContext(Dispatchers.IO) { pushMutex.withLock {
         try {
-            val profiles = profileManager.profiles.value
+            // iGuani: sync_push_profiles replaces the account's whole list, so never push blind. Read the account's
+            // list first (also covers app start: no push goes out before this device has seen the account's list),
+            // fold in remote profiles this device lacks, and refuse to drop any profile the user did not delete here.
+            val remote = mergeRemoteIntoLocal().getOrElse { error ->
+                Log.w(TAG, "Profile push SKIPPED: could not read the account's profiles first (${error.message})")
+                return@withLock Result.failure(error)
+            }
+            val local = profileDataStore.profilesList.first()
+            val localIds = local.map { it.id }.toSet()
+            val keptFromRemote = remote.filter { it.id !in localIds && it.id !in deletedByUserThisSession }
+            val profiles = (local + keptFromRemote).sortedBy { it.id }
+            val pushedIds = profiles.map { it.id }.toSet()
+            val dropped = remote.filter { it.id !in pushedIds }
+            val unexplained = dropped.filter { it.id !in deletedByUserThisSession }
+            if (unexplained.isNotEmpty() || (profiles.size < remote.size && dropped.isEmpty())) {
+                Log.w(TAG, "Profile push SKIPPED: would remove account profile(s) not deleted on this device: " +
+                    unexplained.joinToString { "${it.id}:${it.name}" } + " (local=${local.size}, account=${remote.size})")
+                return@withLock Result.failure(IllegalStateException("Profile push would remove profiles"))
+            }
+            if (keptFromRemote.isNotEmpty()) {
+                Log.w(TAG, "Profile push MERGED: kept account profile(s) " +
+                    keptFromRemote.joinToString { "${it.id}:${it.name}" } + " missing on this device")
+            }
+            if (dropped.isNotEmpty()) {
+                Log.i(TAG, "Profile push removes profile(s) the user deleted on this device: " +
+                    dropped.joinToString { "${it.id}:${it.name}" })
+            }
 
             val params = buildJsonObject {
                 put("p_client_max_profiles", ProfileManager.MAX_PROFILES)
@@ -98,13 +183,17 @@ class ProfileSyncService @Inject constructor(
                 postgrest.rpc("sync_push_profiles", params)
             }
 
-            Log.d(TAG, "Pushed ${profiles.size} profiles to remote")
+            Log.d(TAG, "Pushed ${profiles.size} profiles to remote (account had ${remote.size})")
+            // Those deletes are on the account now; a profile with that id added elsewhere later is kept again.
+            dropped.forEach { deletedByUserThisSession.remove(it.id) }
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to push profiles to remote", e.forLog())
             Result.failure(e)
         }
-    }
+    } }
 
     suspend fun pullFromRemote(force: Boolean = false): Result<List<UserProfile>> = withContext(Dispatchers.IO) {
         pullMutex.withLock {
@@ -129,19 +218,7 @@ class ProfileSyncService @Inject constructor(
 
                 Log.d(TAG, "pullFromRemote: fetched ${remote.size} profiles from Supabase")
 
-                val profiles = remote.map { entry ->
-                    UserProfile(
-                        id = entry.profileIndex,
-                        name = entry.name,
-                        avatarColorHex = entry.avatarColorHex,
-                        usesPrimaryAddons = entry.usesPrimaryAddons,
-                        usesPrimaryPlugins = entry.usesPrimaryPlugins,
-                        avatarId = entry.avatarId,
-                        avatarUrl = entry.avatarUrl,
-                        profileBackgroundId = entry.profileBackgroundId,
-                        profileBackgroundUrl = entry.profileBackgroundUrl
-                    )
-                }
+                val profiles = remote.map { it.toUserProfile() }
 
                 if (profiles.isNotEmpty()) {
                     // Recheck inside the actual queued DataStore edit, rather

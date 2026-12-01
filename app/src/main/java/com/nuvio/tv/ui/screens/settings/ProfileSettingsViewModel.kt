@@ -43,6 +43,9 @@ class ProfileSettingsViewModel @Inject constructor(
         if (_isCreating.value) return
         viewModelScope.launch {
             _isCreating.value = true
+            // iGuani: learn the account's profiles first, so the new one never reuses the id of a profile
+            // this device does not have yet (its push would then overwrite that profile).
+            profileSyncService.mergeRemoteIntoLocal()
             val newProfile = profileManager.createProfile(
                 name = name,
                 avatarColorHex = avatarColorHex,
@@ -72,6 +75,8 @@ class ProfileSettingsViewModel @Inject constructor(
 
     fun deleteProfile(id: Int) {
         viewModelScope.launch {
+            // iGuani: an explicit delete is the only way a push may drop a profile from the account.
+            profileSyncService.markDeletedByUser(id)
             profileManager.deleteProfile(id)
             profileSyncService.deleteProfileData(id)
             profileSyncService.pushToRemote()
