@@ -1479,7 +1479,9 @@ open class MainActivity : ComponentActivity() {
                                         navigateToDrawerRoute(navController, currentRoute, route)
                                     },
                                     onSwitchProfile = {
-                                        v2ProfilePickerRequested = device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2
+                                        // Always ask for the picker: with one profile (or no PIN) the start gate
+                                        // would otherwise skip "Who's watching?" and the press did nothing.
+                                        v2ProfilePickerRequested = true
                                         hasSelectedProfileThisSession = false
                                     },
                                     onExit = handleExitApp
@@ -1505,7 +1507,9 @@ open class MainActivity : ComponentActivity() {
                                     activeProfileAvatarImageUrl = activeProfileAvatarImageUrl,
                                     showProfileSelector = activeProfile != null,
                                     onSwitchProfile = {
-                                        v2ProfilePickerRequested = device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2
+                                        // Always ask for the picker: with one profile (or no PIN) the start gate
+                                        // would otherwise skip "Who's watching?" and the press did nothing.
+                                        v2ProfilePickerRequested = true
                                         hasSelectedProfileThisSession = false
                                     },
                                     onNavigate = { optimisticRoute = it },
@@ -1527,7 +1531,9 @@ open class MainActivity : ComponentActivity() {
                                     activeProfileAvatarImageUrl = activeProfileAvatarImageUrl,
                                     showProfileSelector = activeProfile != null,
                                     onSwitchProfile = {
-                                        v2ProfilePickerRequested = device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2
+                                        // Always ask for the picker: with one profile (or no PIN) the start gate
+                                        // would otherwise skip "Who's watching?" and the press did nothing.
+                                        v2ProfilePickerRequested = true
                                         hasSelectedProfileThisSession = false
                                     },
                                     onNavigate = { optimisticRoute = it },
