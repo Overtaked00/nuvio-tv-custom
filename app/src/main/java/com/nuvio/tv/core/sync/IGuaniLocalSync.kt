@@ -33,6 +33,8 @@ object IGuaniLocalSync {
     private const val VAL_RECENT = "live.recent"
     private const val VAL_MUTED = "sports.muted"
     private const val VAL_TICKER = "sports.ticker"
+    /** Home Sports row order: recent use per sport (see SportsUsage). */
+    private const val VAL_SPORT_USE = "sports.use"
 
     private const val DAY_MS = 86_400_000L
     private const val TOMBSTONE_KEEP_MS = 90 * DAY_MS
@@ -207,6 +209,7 @@ object IGuaniLocalSync {
                 VAL_RECENT to (live?.getString("recent", null) ?: ""),
                 VAL_MUTED to (sports?.getBoolean("muted", false) ?: false),
                 VAL_TICKER to (sports?.getBoolean("ticker", false) ?: false),
+                VAL_SPORT_USE to (sports?.getString("use", null) ?: ""),
             ),
         )
     }
@@ -348,6 +351,7 @@ object IGuaniLocalSync {
             .putStringSet("remind", onIds(state, SET_REMIND))
             .putBoolean("muted", vals.optJSONArray(VAL_MUTED)?.optBoolean(0) ?: false)
             .putBoolean("ticker", vals.optJSONArray(VAL_TICKER)?.optBoolean(0) ?: false)
+            .putString("use", vals.optJSONArray(VAL_SPORT_USE)?.optString(0) ?: "")
             .commit()
     }
 

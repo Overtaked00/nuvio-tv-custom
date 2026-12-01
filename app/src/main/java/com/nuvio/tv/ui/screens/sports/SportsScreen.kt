@@ -247,6 +247,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
         if (id == pill) return@LaunchedEffect
         delay(PILL_SELECT_DELAY_MS)
         pill = id
+        SportsUsage.record(id)
         heroId = null
         lastCardId = null
     }
@@ -256,7 +257,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     var settings by remember { mutableIntStateOf(0) }
     fun play(g: SportsGame) {
         when {
-            g.playable -> onPlay(g)
+            g.playable -> { SportsUsage.record(g.cat); onPlay(g) }
             g.isUpcoming -> Toast.makeText(context, g.startMs?.let { "Starts at ${timeText(it)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
             g.isFinal -> Toast.makeText(context, "This game has finished", Toast.LENGTH_SHORT).show()
             else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
@@ -288,6 +289,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                     ) {
                         if (pill != p.id) {
                             pill = p.id
+                            SportsUsage.record(p.id)
                             heroId = null
                             lastCardId = null
                         }

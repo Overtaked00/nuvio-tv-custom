@@ -325,7 +325,10 @@ private fun PlaybackNavHost(
                     // iGuani: a Home sports tile opens our Sports screen on that sport's pill.
                     val sportsPill = if (scoutTile) null else sportsTileNav.pillFor(collectionId, folderId)
                     when {
-                        sportsPill != null -> navController.navigate(Screen.SportsPill.createRoute(sportsPill))
+                        sportsPill != null -> {
+                            com.nuvio.tv.ui.screens.sports.SportsUsage.record(sportsPill)
+                            navController.navigate(Screen.SportsPill.createRoute(sportsPill))
+                        }
                         collectionId == com.nuvio.tv.core.scout.ScoutMixCatalogProvider.COLLECTION_ID &&
                             folderId == com.nuvio.tv.core.scout.ScoutMixCatalogProvider.FOLDER_MORE ->
                             navController.navigate(Screen.ScoutMixes.route)

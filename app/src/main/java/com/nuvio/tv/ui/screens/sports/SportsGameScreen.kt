@@ -140,7 +140,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
             }
             PageButton(watchLabel, primary = true, modifier = Modifier.focusRequester(first)) {
                 when {
-                    g != null && playable -> onWatch(g)
+                    g != null && playable -> { SportsUsage.record(g.cat); onWatch(g) }
                     state == "pre" -> Toast.makeText(context, startMs?.let { "Starts at ${hm(it)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
                     state == "post" -> Toast.makeText(context, "This game has finished", Toast.LENGTH_SHORT).show()
                     else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
