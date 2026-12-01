@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -75,6 +74,29 @@ import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 private val SidebarLeadingVisualSize = NuvioComponents.tokens.sidebar.leadingVisual
 private val SidebarContentGap = NuvioComponents.tokens.sidebar.contentGap
 private val SidebarProfileContentGap = NuvioComponents.tokens.sidebar.contentGap + NuvioTheme.spacing.xs
+/** Focused page rows grow by this much (non-V2), drawn outside their layout slot. */
+private const val SidebarFocusScale = 1.1f
+/** Page row height: the full height when the pages fit, shrinking to the minimum before they would overflow. */
+private val SidebarRowMaxHeight = 54.dp
+private val SidebarRowMinHeight = 36.dp
+/** Gap between page rows. */
+private val SidebarRowGap = NuvioTheme.spacing.sm - NuvioTheme.spacing.xxs
+/**
+ * Visible gap between the profile pill and a focused Home pill: the space the eye sees between the Home pill
+ * and the Search icon (row gap + the empty part of the Search row above its icon).
+ */
+private val SidebarProfileVisibleGap = 20.dp
+/** Layout gap under the profile: the visible gap plus the focused Home row's scale overhang. */
+private val SidebarProfileLayoutGap =
+    SidebarProfileVisibleGap + SidebarRowMaxHeight * ((SidebarFocusScale - 1f) / 2f)
+
+/** Row height that fits [rows] page rows in [available] height without overflowing it. */
+internal fun sidebarRowHeight(available: androidx.compose.ui.unit.Dp, rows: Int): androidx.compose.ui.unit.Dp {
+    if (rows <= 0) return SidebarRowMaxHeight
+    // Keep the bottom row's focus overhang inside the area too.
+    val usable = available - SidebarRowMaxHeight * ((SidebarFocusScale - 1f) / 2f)
+    return ((usable - SidebarRowGap * (rows - 1)) / rows).coerceIn(SidebarRowMinHeight, SidebarRowMaxHeight)
+}
 
 @Composable
 internal fun ModernSidebarBlurPanel(
@@ -166,10 +188,11 @@ internal fun ModernSidebarBlurPanel(
             BrandWordmark(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth(.78f).height(32.dp), contentDescription = stringResource(R.string.cd_nuvio_logo))
         }
         if (showProfileSelector && activeProfileName.isNotEmpty()) {
+            // Real padding, not an offset: an offset draws the row lower than the layout knows, eating the gap.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .offset(y = NuvioTheme.spacing.md),
+                    .padding(top = NuvioTheme.spacing.md),
                 contentAlignment = Alignment.Center
             ) {
                 SidebarProfileItem(
@@ -189,7 +212,7 @@ internal fun ModernSidebarBlurPanel(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .offset(y = NuvioTheme.spacing.md),
+                    .padding(top = NuvioTheme.spacing.md),
                 contentAlignment = Alignment.Center
             ) {
                 BrandWordmark(
@@ -202,19 +225,21 @@ internal fun ModernSidebarBlurPanel(
             }
         }
 
-        // The header above is drawn md lower (offset): keep a clear gap of about the item spacing under it.
-        Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg + NuvioTheme.spacing.md))
+        Spacer(modifier = Modifier.height(SidebarProfileLayoutGap))
 
-        Column(
+        // The pages are centred in what is left under the profile. Rows shrink so the group always fits:
+        // a group taller than its area would be centred with a negative top and slide up under the profile.
+        androidx.compose.foundation.layout.BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            verticalArrangement = if (v2Glass != null) Arrangement.Top else Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            contentAlignment = if (v2Glass != null) Alignment.TopCenter else Alignment.Center
         ) {
+            val rowHeight = sidebarRowHeight(maxHeight, drawerItems.size)
             Column(
-                modifier = Modifier.offset(y = if (v2Glass != null) 12.dp else (-12).dp),
-                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm - NuvioTheme.spacing.xxs)
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(SidebarRowGap),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 drawerItems.forEachIndexed { index, item ->
                     key(item.route) {
@@ -226,6 +251,7 @@ internal fun ModernSidebarBlurPanel(
                             focusEnabled = keepSidebarFocusDuringCollapse,
                             labelAlpha = sidebarLabelAlpha,
                             iconScale = sidebarIconScale,
+                            rowHeight = rowHeight,
                             onFocusChanged = {
                                 if (it) {
                                     onDrawerItemFocused(index)
@@ -252,6 +278,7 @@ private fun SidebarNavigationItem(
     focusEnabled: Boolean,
     labelAlpha: Float,
     iconScale: Float,
+    rowHeight: androidx.compose.ui.unit.Dp,
     onFocusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
@@ -300,7 +327,7 @@ private fun SidebarNavigationItem(
     )
     val iconTint = if (selected && !isFocused) iconTintTarget else animatedIconTint
     val itemScale by animateFloatAsState(
-        targetValue = if (isFocused && !isV2) 1.1f else 1f,
+        targetValue = if (isFocused && !isV2) SidebarFocusScale else 1f,
         animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast, easing = NuvioMotion.tokens.easings.standard),
         label = "sidebarItemScale"
     )
@@ -334,7 +361,8 @@ private fun SidebarNavigationItem(
                     this.selected = selected
                 }
                 .fillMaxWidth()
-                .padding(horizontal = NuvioTheme.spacing.lg - NuvioTheme.spacing.xxs, vertical = NuvioTheme.spacing.sm + NuvioTheme.spacing.xxs),
+                .height(rowHeight)
+                .padding(horizontal = NuvioTheme.spacing.lg - NuvioTheme.spacing.xxs),
             verticalAlignment = Alignment.CenterVertically
         ) {
         Box(
@@ -459,7 +487,8 @@ private fun SidebarProfileItem(
                     role = Role.Button
                 }
                 .fillMaxWidth()
-                .padding(horizontal = NuvioTheme.spacing.lg - NuvioTheme.spacing.xxs, vertical = NuvioTheme.spacing.sm + NuvioTheme.spacing.xxs),
+                .height(SidebarRowMaxHeight)
+                .padding(horizontal = NuvioTheme.spacing.lg - NuvioTheme.spacing.xxs),
             verticalAlignment = Alignment.CenterVertically
         ) {
         Box(
