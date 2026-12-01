@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.livetv
 
 import android.widget.Toast
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -42,6 +43,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -101,10 +104,17 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
     var guide by remember { mutableStateOf(LiveTvRepository.cached) }
     var failed by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
+    var reloadTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(reloadTick) {
+        failed = false
+        // Stale-while-revalidate: the guide saved last time paints at once, the fresh one replaces it.
+        if (guide == null) LiveTvRepository.diskCopy(context)?.let { guide = it }
+        // Nothing after 8 s (or a failure): say so, with Try again.
+        val slow = launch { delay(8_000); if (guide == null) failed = true }
         while (true) {
             val g = LiveTvRepository.load(context)
-            if (g != null) guide = g else failed = guide == null
+            slow.cancel()
+            if (g != null) { guide = g; failed = false } else failed = guide == null
             repeat(10) { delay(30_000); now = System.currentTimeMillis() }   // tick every 30 s, refresh every 5 min
         }
     }
@@ -175,8 +185,8 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
             }
             Spacer(Modifier.height(18.dp))
             when {
-                g == null && failed -> Message("Live TV couldn't load right now. It will try again in a moment.")
-                g == null -> Message("Loading channels…")
+                g == null && failed -> LoadFailed { reloadTick++ }
+                g == null -> GuideSkeleton()
                 channels.isEmpty() -> Message(
                     when (category) {
                         "Recent" -> "Channels you watch will show up here."
@@ -245,6 +255,52 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
             }
         )
     }
+}
+
+/** Placeholder channel columns while the guide loads: grey rounded blocks under one shared, cheap alpha pulse. */
+@Composable
+private fun GuideSkeleton() {
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton")
+    val alpha by pulse.animateFloat(
+        0.35f, 0.7f,
+        androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "skeletonAlpha"
+    )
+    Row(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        repeat(6) { i ->
+            Column(Modifier.width(if (i == 0) 330.dp else 220.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF22242C)))
+                Box(Modifier.fillMaxWidth().height(if (i == 0) 230.dp else 180.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF22242C)))
+                repeat(3) { Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF1C1E26))) }
+            }
+        }
+    }
+}
+
+/** The guide did not come in 8 s (or failed): a clear message and a focused Try again. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun LoadFailed(onRetry: () -> Unit) {
+    val retry = remember { FocusRequester() }
+    Column(Modifier.fillMaxWidth().padding(top = 110.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Couldn't load channels", color = Color(0xFFD7DAE4), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(16.dp))
+        Surface(
+            onClick = onRetry,
+            modifier = Modifier.focusRequester(retry),
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = Color(0xFF2A2D37), contentColor = Color.White,
+                focusedContainerColor = Color.White, focusedContentColor = Color(0xFF0C0C10)
+            ),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
+        ) {
+            Text("Try again", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 26.dp, vertical = 10.dp))
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { retry.requestFocus() } }
 }
 
 @Composable

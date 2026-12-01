@@ -100,6 +100,8 @@ internal fun rememberLiveTvGuide(): LiveGuide? {
     var guide by remember { mutableStateOf(LiveTvRepository.cached) }
     LaunchedEffect(Unit) {
         LiveTvStore.init(context)
+        // The guide saved last time answers at once; the fresh one follows (no blank wait for the row).
+        if (guide == null) LiveTvRepository.diskCopy(context)?.let { guide = it }
         LiveTvRepository.load(context)?.let { guide = it }
     }
     return guide

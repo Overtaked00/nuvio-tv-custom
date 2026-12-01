@@ -43,6 +43,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.animation.core.animateFloat
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -187,11 +190,16 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // refresh every 60 s, only while the screen is on show
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) {
+    var reloadTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(lifecycle, reloadTick) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            failed = false
+            // nothing after 8 s (or a failure): Try again instead of an empty wait
+            val slow = launch { delay(8_000); if (board == null) failed = true }
             while (true) {
                 val b = SportsRepository.load()
-                if (b != null) board = b else failed = board == null
+                slow.cancel()
+                if (b != null) { board = b; failed = false } else failed = board == null
                 now = System.currentTimeMillis()
                 delay(60_000)
             }
@@ -315,8 +323,8 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                 }
             }
             when {
-                board == null && failed -> Message("Scores couldn't load right now. Trying again in a minute.")
-                board == null -> Message("Loading today's games…")
+                board == null && failed -> LoadFailed { reloadTick++ }
+                board == null -> BoardSkeleton()
                 hero == null -> {
                     // keep the hero's focus anchor out of the way; nothing to show
                     Message(
@@ -383,6 +391,51 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
             }
         )
     }
+}
+
+/** Placeholder hero and game cards while the scores load: one shared, cheap alpha pulse. */
+@Composable
+private fun BoardSkeleton() {
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton")
+    val alpha by pulse.animateFloat(
+        0.35f, 0.7f,
+        androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "skeletonAlpha"
+    )
+    Column(Modifier.fillMaxWidth().graphicsLayer { this.alpha = alpha }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF22242C)))
+        repeat(2) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(4) { Box(Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1C1E26))) }
+            }
+        }
+    }
+}
+
+/** Scores did not come in 8 s (or failed): a clear message and a focused Try again. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun LoadFailed(onRetry: () -> Unit) {
+    val retry = remember { FocusRequester() }
+    Column(Modifier.fillMaxWidth().padding(top = 90.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Couldn't load games", color = Color(0xFFD7DAE4), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(14.dp))
+        Surface(
+            onClick = onRetry,
+            modifier = Modifier.focusRequester(retry),
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = Color(0xFF2A2D37), contentColor = Color.White,
+                focusedContainerColor = Color.White, focusedContentColor = Color(0xFF0C0C10)
+            ),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
+        ) {
+            Text("Try again", fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 9.dp))
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { retry.requestFocus() } }
 }
 
 @Composable

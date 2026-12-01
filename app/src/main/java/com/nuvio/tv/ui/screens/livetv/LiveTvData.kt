@@ -69,6 +69,7 @@ object LiveTvRepository {
         if (isNull(key)) null else optString(key, "").takeIf { it.isNotBlank() }
 
     fun parse(text: String): LiveGuide {
+        val parseNow = System.currentTimeMillis()
         val root = JSONObject(text)
         val cats = root.optJSONArray("categories") ?: JSONArray()
         val chans = root.optJSONArray("channels") ?: JSONArray()
@@ -82,6 +83,7 @@ object LiveTvRepository {
                 val start = parseTime(p.optStringOrNull("start"))
                 val end = parseTime(p.optStringOrNull("end"))
                 if (start <= 0L || end <= start) continue
+                if (end <= parseNow) continue          // already over (a saved guide can be hours old)
                 list += LiveProgram(
                     startMs = start,
                     endMs = end,
@@ -112,6 +114,21 @@ object LiveTvRepository {
         )
     }
 
+    private const val DISK_FILE = "livetv_guide.json"
+
+    /**
+     * The last guide saved on this TV, for an instant first paint (stale-while-revalidate): programmes already over
+     * are left out, and it counts as old, so the next [load] still fetches a fresh one. Null when there is none.
+     */
+    suspend fun diskCopy(context: Context): LiveGuide? = withContext(Dispatchers.IO) {
+        cached?.let { return@withContext it }
+        val file = java.io.File(context.filesDir, DISK_FILE)
+        if (!file.exists()) return@withContext null
+        runCatching { parse(file.readText()) }.getOrNull()?.takeIf { it.channels.isNotEmpty() }?.also {
+            if (cached == null) { cached = it; cachedAtMs = 0L }
+        }
+    }
+
     /** The guide, at most [maxAgeMs] old. On a network failure: the last good copy, or (debug builds) the sample. */
     suspend fun load(context: Context, maxAgeMs: Long = 10 * 60_000L, force: Boolean = false): LiveGuide? =
         withContext(Dispatchers.IO) {
@@ -126,7 +143,14 @@ object LiveTvRepository {
                 }
                 try {
                     if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
-                    parse(conn.inputStream.bufferedReader().use { it.readText() })
+                    val text = conn.inputStream.bufferedReader().use { it.readText() }
+                    parse(text).also { g ->
+                        if (g.channels.isNotEmpty()) runCatching {
+                            val tmp = java.io.File(context.filesDir, "$DISK_FILE.tmp")
+                            tmp.writeText(text)
+                            tmp.renameTo(java.io.File(context.filesDir, DISK_FILE))
+                        }
+                    }
                 } finally {
                     conn.disconnect()
                 }
