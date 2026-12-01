@@ -54,11 +54,16 @@ internal suspend fun switchToNextLiveLink(controller: PlayerRuntimeController, t
     val channelId = controller.currentVideoId
     fun alive(i: Int) = SourceFailoverSelection.failoverKey(links.links[i])?.let { it !in dead } ?: true
     // Same rule as the tune: the best language group first (English / RECOMMENDED, then no language word, then
-    // another language), and within it links that stalled on this TV in the last 30 min come last
-    // (LiveLinkSpeed.markSlow). A worse language only when no better one has a live, not-slow link.
+    // another language); within it links measured smooth on this TV (ratio < 0.8) first, the highest quality of those
+    // (1080p > 720p > SD/unknown), then the faster; then the other not-slow links (higher quality first, list
+    // order); links that stalled here in the last 30 min (LiveLinkSpeed.markSlow) only when nothing else is left.
     fun lang(i: Int) = LiveLinkSpeed.languageRank(links.links[i])
+    fun ratio(i: Int) = LiveLinkSpeed.ratioOf(links.links[i].getStreamUrl())
+    fun smooth(i: Int) = ratio(i)?.let { it < LiveLinkSpeed.KEEPS_UP } == true
     fun ok(i: Int) = alive(i) && !LiveLinkSpeed.isSlow(channelId, links.links[i].getStreamUrl())
-    val pick = order.filter { ok(it) }.minByOrNull { lang(it) }
+    val rank = compareBy<Int>({ lang(it) }, { if (smooth(it)) 0 else 1 }, { -LiveLinkSpeed.quality(links.links[it]) },
+        { if (smooth(it)) ratio(it) ?: 0.0 else 0.0 })
+    val pick = order.filter { ok(it) }.sortedWith(rank).firstOrNull()
         ?: order.filter { alive(it) }.minByOrNull { lang(it) }
         ?: order.first()
     val note = LiveLinkSpeed.note(links.links[pick].getStreamUrl())

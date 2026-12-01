@@ -28,7 +28,8 @@ object LiveLinkSpeed {
     private const val RESULT_TTL_MS = 5 * 60_000L
     private const val SLOW_TTL_MS = 30 * 60_000L
 
-    class Result(val ratio: Double, val windowSec: Double, val atMs: Long)
+    /** [height]: the picture height the check played (the master playlist's best RESOLUTION), 0 when not listed. */
+    class Result(val ratio: Double, val windowSec: Double, val atMs: Long, val height: Int = 0)
 
     private val results = ConcurrentHashMap<String, Result>()
     private val slow = ConcurrentHashMap<String, Long>()
@@ -89,10 +90,41 @@ object LiveLinkSpeed {
         }
     }
 
+    const val Q_SD = 0
+    const val Q_HD = 1
+    const val Q_FHD = 2
+    const val Q_UHD = 3
+
+    private val Q_UHD_RE = Regex("""\b(2160p?|4k|uhd)\b""", RegexOption.IGNORE_CASE)
+    private val Q_FHD_RE = Regex("""\b(1080[pi]?|fhd|full ?hd)\b""", RegexOption.IGNORE_CASE)
+    private val Q_HD_RE = Regex("""\b(720p?|hd)\b""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Picture quality of a link: the RESOLUTION this TV's check saw in its playlist when it has one, else the
+     * name/title (1080p / FHD > 720p / HD > SD or unknown).
+     */
+    fun quality(s: Stream): Int {
+        val h = s.getStreamUrl()?.let(::fresh)?.height ?: 0
+        if (h > 0) return when {
+            h >= 2000 -> Q_UHD
+            h >= 1000 -> Q_FHD
+            h >= 700 -> Q_HD
+            else -> Q_SD
+        }
+        val text = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
+        return when {
+            Q_UHD_RE.containsMatchIn(text) -> Q_UHD
+            Q_FHD_RE.containsMatchIn(text) -> Q_FHD
+            Q_HD_RE.containsMatchIn(text) -> Q_HD
+            else -> Q_SD
+        }
+    }
+
     /**
      * Tunes start with the best of what was measured, but speed NEVER lifts a link above one with a better language
      * (a fast Chinese feed must not start before the English ones). Links are grouped by [languageRank]; within a
-     * group: links that keep up first (a long playlist window before a short one, then the faster), then the
+     * group: links that keep up first — the HIGHEST quality of those (1080p > 720p > SD/unknown; a smooth SD link
+     * never beats a smooth HD one), then a long playlist window before a short one, then the faster — then the
      * unmeasured ones in their order (the plugin's RECOMMENDED first), then links measured too slow, and links that
      * stalled on this TV last. A worse language group goes first only when every link of the better groups was
      * measured too slow or stalled here. [pluginOrder]: the list is a plugin's, whose first link is its RECOMMENDED.
@@ -113,6 +145,8 @@ object LiveLinkSpeed {
         val sorted = ranked.sortedWith(compareBy<Ranked>({ r ->
             if (leadLang != null && r.lang == leadLang) -1 else r.lang
         }, { it.bucket }, { r ->
+            if (r.bucket == 0) -quality(r.stream) else 0
+        }, { r ->
             val m = r.stream.getStreamUrl()?.let(::fresh)
             if (m != null && m.ratio < KEEPS_UP) (if (m.windowSec >= LONG_WINDOW_SEC) 0 else 1) else 0
         }, { r ->
@@ -191,6 +225,7 @@ object LiveLinkSpeed {
         var pl = get(url, headers, deadline) ?: return@withContext null
         var text = String(pl.body)
         var base = pl.finalUrl
+        var playedHeight = 0
         if (text.contains("#EXT-X-STREAM-INF")) {                 // master playlist: the best variant, as the plugin does
             val lines = text.lines()
             var best: String? = null
@@ -201,6 +236,7 @@ object LiveLinkSpeed {
                 val u = lines.getOrNull(i + 1)?.trim().orEmpty()
                 if (u.isNotEmpty() && !u.startsWith("#") && h >= bestHeight) { bestHeight = h; best = u }
             }
+            playedHeight = bestHeight.coerceAtLeast(0)
             val variant = resolve(best ?: return@withContext null, base)
             pl = get(variant, headers, deadline) ?: return@withContext null
             text = String(pl.body)
@@ -215,6 +251,6 @@ object LiveLinkSpeed {
         if (seg.body.isEmpty()) return@withContext null
         val took = (SystemClock.elapsedRealtime() - t0) / 1000.0
         val dur = entries[k].first.takeIf { it > 0 } ?: 6.0
-        Result(took / dur, window, SystemClock.elapsedRealtime())
+        Result(took / dur, window, SystemClock.elapsedRealtime(), height = playedHeight)
     }
 }
