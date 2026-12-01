@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.StartupLatencyTrace
@@ -298,7 +297,8 @@ fun ProfileEntryIdent(
         contentAlignment = Alignment.Center
     ) {
         if (failed) {
-            BrandWordmark(Modifier.height(72.dp), contentDescription = description)
+            // iGuani: same lockup, size and place as the start window, so the still stand-in does not jump.
+            BrandWordmark(Modifier.height(ArcStartHandoff.LockupHeight), contentDescription = description)
         } else {
             key(palette) {
                 AndroidView(

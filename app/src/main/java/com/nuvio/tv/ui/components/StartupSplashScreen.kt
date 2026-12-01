@@ -1,12 +1,10 @@
 package com.nuvio.tv.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,6 +22,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.brand.ArcStartHandoff
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -94,18 +93,18 @@ fun StartupSplashScreen(
             )
         }
 
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            BrandWordmark(
-                modifier = Modifier.height(48.dp),
-                contentDescription = stringResource(R.string.cd_nuvio_logo),
-                drawableOverride = brandWordmarkRes
-            )
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxl))
-            LoadingIndicator(modifier = Modifier.size(NuvioTheme.spacing.xxxl))
-        }
+        // iGuani: the same lockup (icon + "iGuani" + green TV badge) the start window shows, at the same size and in
+        // the same place, so the hand-off from the window to Compose does not jump. The spinner sits below it.
+        BrandWordmark(
+            modifier = Modifier.align(Alignment.Center).height(ArcStartHandoff.LockupHeight),
+            contentDescription = stringResource(R.string.cd_nuvio_logo),
+            drawableOverride = brandWordmarkRes
+        )
+        LoadingIndicator(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = ArcStartHandoff.LockupHeight / 2 + NuvioTheme.spacing.xxl + NuvioTheme.spacing.xxxl / 2)
+                .size(NuvioTheme.spacing.xxxl)
+        )
     }
 }

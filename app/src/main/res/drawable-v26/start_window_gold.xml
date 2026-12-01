@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- iGuani: the full brand (iguana icon + "iGuani" wordmark + green TV badge), the same lockup as the
+     "Who's watching?" header, centered on the green glow at its own size (303 x 96 dp, PNGs per density). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/start_window_stage_fill" />
-    <item>
-        <inset
-            android:drawable="@drawable/app_logo_mark"
-            android:insetLeft="43.75%"
-            android:insetTop="39%"
-            android:insetRight="43.75%"
-            android:insetBottom="39%" />
-    </item>
+    <item
+        android:drawable="@drawable/start_window_lockup"
+        android:gravity="center" />
 </layer-list>

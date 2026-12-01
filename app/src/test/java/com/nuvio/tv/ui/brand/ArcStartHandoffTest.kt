@@ -19,8 +19,8 @@ class ArcStartHandoffTest {
     }
 
     @Test
-    fun `hand-off starts with the plate at full strength`() {
-        assertEquals(1f, ArcStartHandoff.plateFade(0f, handoff = true), 0f)
+    fun `the plate fades in also on a hand-off (the window carries the centered lockup, not the plate)`() {
+        assertEquals(0f, ArcStartHandoff.plateFade(0f, handoff = true), 0f)
         assertEquals(0f, ArcStartHandoff.plateFade(0f, handoff = false), 0f)
         assertTrue(ArcStartHandoff.plateFade(0.45f, handoff = false) in 0.4f..0.6f)
         assertEquals(1f, ArcStartHandoff.plateFade(0.9f, handoff = false), 0f)
