@@ -2736,13 +2736,19 @@ private fun ProfileNameField(
         animationSpec = tween(120),
         label = "profileNameBorderWidth"
     )
+    // The text field reports "not focused" once as soon as it appears, before it is given focus: only a field that
+    // had focus and lost it ends typing (reacting to that first report closed the field at once, so OK on the
+    // name did nothing and no keyboard came up).
+    var fieldHadFocus by remember { mutableStateOf(false) }
     fun stopEditing(moveDown: Boolean) {
         keyboard?.hide()
         editing = false
+        fieldHadFocus = false
         finishedEditing = moveDown
     }
     LaunchedEffect(editing) {
         if (editing) {
+            fieldHadFocus = false
             withFrameNanos { }
             runCatching { editRequester.requestFocus() }
             keyboard?.show()
@@ -2779,6 +2785,16 @@ private fun ProfileNameField(
                 if (it.isFocused) onFocused()
             }
             .clickable { editing = true }
+            // OK / Enter on the name starts typing even where a TV's centre key does not reach clickable.
+            .onPreviewKeyEvent { e ->
+                val code = e.nativeKeyEvent.keyCode
+                val ok = code == android.view.KeyEvent.KEYCODE_DPAD_CENTER || code == android.view.KeyEvent.KEYCODE_ENTER ||
+                    code == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+                if (ok && !editing) {
+                    if (e.nativeKeyEvent.action == android.view.KeyEvent.ACTION_UP) editing = true
+                    true
+                } else false
+            }
             .padding(horizontal = NuvioTheme.spacing.lg, vertical = 14.dp)
     ) {
         if (!editing) {
@@ -2795,7 +2811,17 @@ private fun ProfileNameField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(editRequester)
-                    .onFocusChanged { if (!it.hasFocus && editing && !finishedEditing) stopEditing(moveDown = false) },
+                    .onFocusChanged {
+                        if (it.hasFocus) fieldHadFocus = true
+                        else if (fieldHadFocus && editing && !finishedEditing) stopEditing(moveDown = false)
+                    }
+                    // Back closes the keyboard and typing, and moves on to the next button, like Done.
+                    .onPreviewKeyEvent { e ->
+                        if (e.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+                            if (e.nativeKeyEvent.action == android.view.KeyEvent.ACTION_UP) stopEditing(moveDown = true)
+                            true
+                        } else false
+                    },
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                     color = Color.White,
                     textDirection = TextDirection.Content
