@@ -2053,12 +2053,15 @@ private fun LegacySidebarScaffold(
                         }
                     }
 
+                    // Pages are centred in the panel. With iGuani's 7 pages the group reached up under the profile row
+                    // (seen on the Fire TV, 2026-12-01). Tighter spacing + a lower offset leave a clear gap under the
+                    // profile while Settings still ends above the bottom edge (Home moves ~28 dp down, Settings ~4 dp).
                     Column(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
-                            .offset(y = 28.dp)
+                            .offset(y = 44.dp)
                             .fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                         horizontalAlignment = Alignment.Start
                     ) {
                         drawerItems.forEach { item ->
