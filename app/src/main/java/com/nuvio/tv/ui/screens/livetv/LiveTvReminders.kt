@@ -172,7 +172,7 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
             navController.tuneLiveChannel(ch, replacePlayback = false)
         } else {
             navController.navigate(
-                Screen.Stream.createRoute(videoId = d.channelId, contentType = "tv", title = d.channelName, poster = ch?.logo)
+                Screen.Stream.createRoute(videoId = d.channelId, contentType = "tv", title = d.channelName, poster = ch?.logo, contentId = d.channelId, contentName = d.channelName)
             )
         }
     }

@@ -59,7 +59,7 @@ fun NavHostController.tuneLiveChannel(channel: LiveChannel, replacePlayback: Boo
     LiveTvSession.currentId = channel.id
     LiveTvSession.bannerFor = channel.id
     LiveTvStore.recordWatch(channel.id)
-    val route = Screen.Stream.createRoute(videoId = channel.id, contentType = "tv", title = channel.name, poster = channel.logo)
+    val route = Screen.Stream.createRoute(videoId = channel.id, contentType = "tv", title = channel.name, poster = channel.logo, contentId = channel.id, contentName = channel.name)
     if (replacePlayback) {
         navigate(route) { popUpTo(Screen.Stream.route) { inclusive = true } }
     } else {
