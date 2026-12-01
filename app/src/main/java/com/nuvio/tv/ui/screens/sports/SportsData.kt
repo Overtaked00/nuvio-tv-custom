@@ -26,6 +26,9 @@ data class SportsTeam(
     val score: String?,
 )
 
+/** How early a game can be started (pre-game shows, warm-ups). */
+const val PREGAME_MS = 60 * 60_000L
+
 data class SportsGame(
     val id: String,
     /** League tag shown on the card: NFL, NBA, NCAAB, NCAAW, NHL, EPL, MLS, UCL, MLB, UFC, F1, or our league name. */
@@ -62,8 +65,10 @@ data class SportsGame(
     val isUpcoming get() = state == "pre"
     val isFinal get() = state == "post"
     val hasLinks get() = streamId != null && links != 0
-    /** OK plays it: live, and a source carries it. */
-    val playable get() = isLive && hasLinks
+    /** Within an hour of the start: the pre-game show is usually on and the sources already carry the stream. */
+    val isPregame get() = isUpcoming && (startMs?.let { it - System.currentTimeMillis() <= PREGAME_MS } ?: false)
+    /** OK plays it: live (or in its pre-game hour), and a source carries it. */
+    val playable get() = (isLive || isPregame) && hasLinks
 
     /** Keys used for "My teams": league + abbreviation (pro), league + full name (college, soccer). */
     fun teamKeys(): List<Pair<String, String>> = listOfNotNull(away, home).map { teamKey(it) to it.short.ifBlank { it.name } }

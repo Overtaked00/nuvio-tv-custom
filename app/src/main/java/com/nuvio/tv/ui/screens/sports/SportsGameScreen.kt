@@ -133,6 +133,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
         Row(Modifier.padding(start = 30.dp, end = 30.dp).offset(y = (-18).dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val playable = g?.playable == true
             val watchLabel = when {
+                playable && state == "pre" -> startMs?.let { "▶  Watch pre-game · starts ${hm(it)}" } ?: "▶  Watch pre-game"
                 playable -> "▶  Watch live"
                 state == "pre" -> startMs?.let { "Starts ${hm(it)}" } ?: "Not started"
                 state == "post" -> "Final"
@@ -141,7 +142,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
             PageButton(watchLabel, primary = true, modifier = Modifier.focusRequester(first)) {
                 when {
                     g != null && playable -> { SportsUsage.record(g.cat); onWatch(g) }
-                    state == "pre" -> Toast.makeText(context, startMs?.let { "Starts at ${hm(it)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
+                    state == "pre" -> Toast.makeText(context, startMs?.let { "Starts at ${hm(it)} · you can tune in from ${hm(it - PREGAME_MS)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
                     state == "post" -> Toast.makeText(context, "This game has finished", Toast.LENGTH_SHORT).show()
                     else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
                 }

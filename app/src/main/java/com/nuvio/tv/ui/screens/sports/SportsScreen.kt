@@ -258,7 +258,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     fun play(g: SportsGame) {
         when {
             g.playable -> { SportsUsage.record(g.cat); onPlay(g) }
-            g.isUpcoming -> Toast.makeText(context, g.startMs?.let { "Starts at ${timeText(it)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
+            g.isUpcoming -> Toast.makeText(context, g.startMs?.let { "Starts at ${timeText(it)} · you can tune in from ${timeText(it - PREGAME_MS)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
             g.isFinal -> Toast.makeText(context, "This game has finished", Toast.LENGTH_SHORT).show()
             else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
         }
@@ -508,6 +508,7 @@ private fun Badge(text: String, bg: Color, fg: Color = Color.White, fontSize: In
 
 private fun statusBadge(g: SportsGame): Pair<String, Color> = when {
     g.isLive -> "● LIVE" to LiveRed
+    g.isPregame && g.hasLinks -> "PRE-GAME" to Color(0xFFB7791F)
     g.isFinal -> "FINAL" to Color(0xFF2A2C35)
     else -> (g.startMs?.let { timeText(it) } ?: "LATER") to Color(0xFF2A2C35)
 }
@@ -676,6 +677,7 @@ private fun Hero(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val watchLabel = when {
+                game.playable && game.isPregame -> "▶  Watch pre-game"
                 game.playable -> "▶  Watch live"
                 game.isUpcoming -> game.startMs?.let { "Starts ${timeText(it)}" } ?: "Not started"
                 game.isFinal -> "Final"
