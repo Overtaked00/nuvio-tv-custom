@@ -53,9 +53,13 @@ internal suspend fun switchToNextLiveLink(controller: PlayerRuntimeController, t
     val dead = controller.deadSourceStreamUrls
     val channelId = controller.currentVideoId
     fun alive(i: Int) = SourceFailoverSelection.failoverKey(links.links[i])?.let { it !in dead } ?: true
-    // Links that stalled on this TV in the last 30 min come last (LiveLinkSpeed.markSlow).
-    val pick = order.firstOrNull { alive(it) && !LiveLinkSpeed.isSlow(channelId, links.links[it].getStreamUrl()) }
-        ?: order.firstOrNull { alive(it) }
+    // Same rule as the tune: the best language group first (English / RECOMMENDED, then no language word, then
+    // another language), and within it links that stalled on this TV in the last 30 min come last
+    // (LiveLinkSpeed.markSlow). A worse language only when no better one has a live, not-slow link.
+    fun lang(i: Int) = LiveLinkSpeed.languageRank(links.links[i])
+    fun ok(i: Int) = alive(i) && !LiveLinkSpeed.isSlow(channelId, links.links[i].getStreamUrl())
+    val pick = order.filter { ok(it) }.minByOrNull { lang(it) }
+        ?: order.filter { alive(it) }.minByOrNull { lang(it) }
         ?: order.first()
     val note = LiveLinkSpeed.note(links.links[pick].getStreamUrl())
     toast("Switching to link ${pick + 1} of $n" + (note?.let { " · $it" } ?: ""))

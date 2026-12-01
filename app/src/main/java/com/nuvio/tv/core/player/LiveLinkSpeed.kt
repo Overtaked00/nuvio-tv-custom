@@ -57,12 +57,48 @@ object LiveLinkSpeed {
         return true
     }
 
+    /** English or the plugin's RECOMMENDED pick. */
+    const val LANG_ENGLISH = 0
+    /** No language word in the link's name/title. */
+    const val LANG_UNKNOWN = 1
+    /** Names another language (a Chinese or Spanish broadcast of the same game). */
+    const val LANG_OTHER = 2
+
+    private val ENGLISH = Regex("""\benglish\b|recommended|𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗""", RegexOption.IGNORE_CASE)
+    private val OTHER_LANGUAGE = Regex(
+        """\b(spanish|espa[nñ]ol|latino|castellano|chinese|mandarin|cantonese|portuguese|portugu[eê]s|""" +
+            """arabic|french|fran[cç]ais|german|deutsch|italian|italiano|russian|polish|polski|turkish|t[uü]rk[cç]e|""" +
+            """hindi|tamil|telugu|bengali|urdu|korean|japanese|vietnamese|thai|indonesian|malay|dutch|greek|hebrew|""" +
+            """persian|farsi|czech|bulgarian|romanian|hungarian|serbian|croatian|ukrainian|swedish|norwegian|danish|""" +
+            """finnish)\b|中文|普通话|國語|国语|粤语|español|عربي""",
+        RegexOption.IGNORE_CASE
+    )
+
     /**
-     * Tunes start with the best of what was measured: links that keep up first (a long playlist window before a
-     * short one, then the faster), then the unmeasured ones in their order (the plugin's RECOMMENDED first), then
-     * links measured too slow, and links that stalled on this TV last. Measured links get their note in the title.
+     * Language group of a link, from its name/title/description: English (or the RECOMMENDED pick) first, no
+     * language word next, another language last. [pluginFirst]: the plugin's own first link (its ✅ RECOMMENDED),
+     * counted as English.
      */
-    fun order(channelId: String?, streams: List<Stream>): List<Stream> {
+    fun languageRank(s: Stream, pluginFirst: Boolean = false): Int {
+        if (pluginFirst) return LANG_ENGLISH
+        val text = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
+        return when {
+            ENGLISH.containsMatchIn(text) -> LANG_ENGLISH
+            OTHER_LANGUAGE.containsMatchIn(text) -> LANG_OTHER
+            else -> LANG_UNKNOWN
+        }
+    }
+
+    /**
+     * Tunes start with the best of what was measured, but speed NEVER lifts a link above one with a better language
+     * (a fast Chinese feed must not start before the English ones). Links are grouped by [languageRank]; within a
+     * group: links that keep up first (a long playlist window before a short one, then the faster), then the
+     * unmeasured ones in their order (the plugin's RECOMMENDED first), then links measured too slow, and links that
+     * stalled on this TV last. A worse language group goes first only when every link of the better groups was
+     * measured too slow or stalled here. [pluginOrder]: the list is a plugin's, whose first link is its RECOMMENDED.
+     * Measured links get their note in the title.
+     */
+    fun order(channelId: String?, streams: List<Stream>, pluginOrder: Boolean = false): List<Stream> {
         if (streams.size < 2 && streams.none { note(it.getStreamUrl()) != null }) return streams
         fun bucket(s: Stream): Int {
             val url = s.getStreamUrl()
@@ -70,14 +106,20 @@ object LiveLinkSpeed {
             val r = fresh(url ?: return 1) ?: return 1
             return if (r.ratio < KEEPS_UP) 0 else 2
         }
-        val sorted = streams.withIndex().sortedWith(compareBy<IndexedValue<Stream>>({ bucket(it.value) }, { iv ->
-            val r = iv.value.getStreamUrl()?.let(::fresh)
-            if (r != null && r.ratio < KEEPS_UP) (if (r.windowSec >= LONG_WINDOW_SEC) 0 else 1) else 0
-        }, { iv ->
-            val r = iv.value.getStreamUrl()?.let(::fresh)
-            if (r != null && r.ratio < KEEPS_UP) r.ratio else 0.0
-        }, { it.index })).map { it.value }
-        return sorted.map { s -> annotate(s) }
+        class Ranked(val index: Int, val stream: Stream, val lang: Int, val bucket: Int)
+        val ranked = streams.mapIndexed { i, st -> Ranked(i, st, languageRank(st, pluginOrder && i == 0), bucket(st)) }
+        // The best language group with a link that is not known to be bad (measured slow / stalled here) leads.
+        val leadLang = ranked.filter { it.bucket <= 1 }.minOfOrNull { it.lang }
+        val sorted = ranked.sortedWith(compareBy<Ranked>({ r ->
+            if (leadLang != null && r.lang == leadLang) -1 else r.lang
+        }, { it.bucket }, { r ->
+            val m = r.stream.getStreamUrl()?.let(::fresh)
+            if (m != null && m.ratio < KEEPS_UP) (if (m.windowSec >= LONG_WINDOW_SEC) 0 else 1) else 0
+        }, { r ->
+            val m = r.stream.getStreamUrl()?.let(::fresh)
+            if (m != null && m.ratio < KEEPS_UP) m.ratio else 0.0
+        }, { it.index })).map { it.stream }
+        return sorted.map { st -> annotate(st) }
     }
 
     private val PLUGIN_NOTES = Regex("Smooth on this TV|Should play OK|May buffer on this TV|Slow on this TV")
