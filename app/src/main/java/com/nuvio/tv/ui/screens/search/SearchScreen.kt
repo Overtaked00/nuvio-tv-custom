@@ -33,6 +33,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -1433,9 +1434,19 @@ private fun SearchInputField(
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
         }
 
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChanged,
+        // TV search (Netflix / YouTube TV): landing on the field must not pop the keyboard. The focusable box
+        // around the field takes D-pad focus; OK or Up on it moves focus into the text field, which opens the
+        // keyboard. Leaving the field (Down to results, Back) ends typing.
+        var editing by remember { mutableStateOf(false) }
+        var editRequest by remember { mutableIntStateOf(0) }
+        var boxSelfFocused by remember { mutableStateOf(false) }
+        val editFocusRequester = remember { FocusRequester() }
+        LaunchedEffect(editRequest) {
+            if (editRequest == 0) return@LaunchedEffect
+            withFrameNanos { }
+            runCatching { editFocusRequester.requestFocus() }
+        }
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .nuvioV2Focus(fieldFocused, RoundedCornerShape(NuvioTheme.radii.md), stationary = true)
@@ -1446,11 +1457,24 @@ private fun SearchInputField(
                     canFocus = isScreenActive
                 }
                 .onFocusChanged { focusState ->
-                    fieldFocused = focusState.isFocused
-                    onSearchFieldFocusChanged(focusState.isFocused)
+                    boxSelfFocused = focusState.isFocused
+                    if (!focusState.hasFocus) editing = false
+                    fieldFocused = focusState.hasFocus
+                    onSearchFieldFocusChanged(focusState.hasFocus)
                 }
                 .onPreviewKeyEvent { keyEvent ->
-                    when (keyEvent.nativeKeyEvent.keyCode) {
+                    val code = keyEvent.nativeKeyEvent.keyCode
+                    if (boxSelfFocused && (code == KeyEvent.KEYCODE_DPAD_CENTER ||
+                            code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER ||
+                            code == KeyEvent.KEYCODE_DPAD_UP)
+                    ) {
+                        if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {
+                            editing = true
+                            editRequest++
+                        }
+                        return@onPreviewKeyEvent true
+                    }
+                    when (code) {
                         KeyEvent.KEYCODE_ENTER,
                         KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                             if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {
@@ -1483,7 +1507,16 @@ private fun SearchInputField(
                         }
                     }
                     false
-                },
+                }
+                .focusable()
+        ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChanged,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(editFocusRequester)
+                .focusProperties { canFocus = editing && isScreenActive },
             keyboardOptions = KeyboardOptions.Default.copy(
                  imeAction = ImeAction.Done,
                  autoCorrectEnabled = false
@@ -1509,12 +1542,13 @@ private fun SearchInputField(
                 focusedContainerColor = if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
                 unfocusedContainerColor = if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
                 focusedIndicatorColor = if (isV2) Color.Transparent else NuvioTheme.colors.FocusRing,
-                unfocusedIndicatorColor = if (isV2) Color.Transparent else NuvioTheme.colors.Border,
+                unfocusedIndicatorColor = if (isV2) Color.Transparent else if (fieldFocused) NuvioTheme.colors.FocusRing else NuvioTheme.colors.Border,
                 focusedTextColor = NuvioTheme.colors.TextPrimary,
                 unfocusedTextColor = NuvioTheme.colors.TextPrimary,
                 cursorColor = NuvioTheme.colors.FocusRing
             )
         )
+        }
 
         // Clear button, requested in review. Placed beside the field rather than as a trailing
         // icon so it is reachable with the D-pad, matching the voice button's treatment.
