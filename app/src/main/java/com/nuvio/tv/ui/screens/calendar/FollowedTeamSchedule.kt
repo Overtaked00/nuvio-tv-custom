@@ -107,8 +107,14 @@ object FollowedTeamSchedule {
 
     private fun network(comp: JSONObject): String {
         val b: JSONArray = comp.optJSONArray("broadcasts") ?: return ""
-        for (i in 0 until b.length()) {
-            val o = b.optJSONObject(i) ?: continue
+        // national TV first (ESPN, TNT…), then any TV, then streaming / local
+        val list = (0 until b.length()).mapNotNull { b.optJSONObject(it) }
+        fun rank(o: JSONObject): Int {
+            val national = o.optJSONObject("market")?.optString("type").equals("National", true)
+            val tv = o.optJSONObject("type")?.optString("shortName").equals("TV", true)
+            return (if (national) 0 else 2) + (if (tv) 0 else 1)
+        }
+        for (o in list.sortedBy { rank(it) }) {
             val n = o.optJSONObject("media")?.optString("shortName")?.takeIf { it.isNotBlank() }
                 ?: o.optJSONArray("names")?.optString(0)?.takeIf { it.isNotBlank() }
             if (n != null) return n
