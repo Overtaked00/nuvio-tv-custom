@@ -142,7 +142,7 @@ fun AvatarPickerGrid(
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = NuvioTheme.spacing.lg),
+                .padding(bottom = NuvioTheme.spacing.sm),
             horizontalArrangement = Arrangement.Center,
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
@@ -181,7 +181,8 @@ fun AvatarPickerGrid(
             key(filteredAvatars) {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = minCellWidth),
-                    contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
+                    // iGuani: room for the focused avatar's lift, so it is never cut at the grid's top / bottom edge
+                    contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.md),
                     horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
                     verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
                     modifier = Modifier

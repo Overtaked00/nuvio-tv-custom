@@ -56,6 +56,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -162,7 +165,7 @@ private object ProfileSelectionSpacing {
     val EditorPanelMaxWidth = 980.dp
     val EditorPanelGap = 28.dp
     val EditorPreviewWidth = 280.dp
-    val EditorPreviewAvatarSize = 112.dp
+    val EditorPreviewAvatarSize = 88.dp // iGuani: was 112; the editor must fit a 540 dp-high TV screen
     val EditorFieldRadius = 14.dp
     val EditorPreviewTopOffset = 28.dp
     val EditorDividerHeight = 320.dp
@@ -1647,7 +1650,9 @@ internal fun CreateProfileOverlay(
                 .then(if (LocalV2Appearance.current != null) Modifier.nuvioGlass(GlassRole.MODAL) else Modifier.background(NuvioTheme.colors.BackgroundElevated))
                 .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(20.dp))
                 .pointerInput(Unit) { detectTapGestures { } }
-                .padding(NuvioTheme.spacing.xxl),
+                // iGuani: never taller than the TV screen (a 720p / 1080p Fire TV is 540 dp high)
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.94f).dp)
+                .padding(NuvioTheme.spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Header row: title left, create button right
@@ -1689,24 +1694,26 @@ internal fun CreateProfileOverlay(
                 }
             }
 
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
 
             Row(
+                // takes the height left under the header; each column scrolls inside it
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 360.dp),
+                    .weight(1f, fill = false),
                 verticalAlignment = Alignment.Top
             ) {
                 Column(
                     modifier = Modifier
                         .width(ProfileSelectionSpacing.EditorPreviewWidth)
+                        .verticalScroll(rememberScrollState())
                         .padding(
                             start = NuvioTheme.spacing.xl,
-                            top = NuvioTheme.spacing.md,
+                            top = NuvioTheme.spacing.sm,
                             end = NuvioTheme.spacing.xl,
                             bottom = NuvioTheme.spacing.md
                         ),
-                    verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     ProfileAvatarCircle(
@@ -1809,7 +1816,7 @@ internal fun CreateProfileOverlay(
                             },
                             entryFocusRequester = avatarFocusRequester,
                             leftFocusRequester = if (isCreating) nameFocusRequester else leftPanelFocusRequester,
-                            modifier = Modifier.heightIn(max = 320.dp)
+                            modifier = Modifier.weight(1f, fill = false)
                         )
 
                         Text(
@@ -1839,8 +1846,6 @@ internal fun CreateProfileOverlay(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
         }
     }
 
@@ -2022,7 +2027,9 @@ internal fun EditProfileOverlay(
                 .then(if (LocalV2Appearance.current != null) Modifier.nuvioGlass(GlassRole.MODAL) else Modifier.background(NuvioTheme.colors.BackgroundElevated))
                 .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(20.dp))
                 .pointerInput(Unit) { detectTapGestures { } }
-                .padding(NuvioTheme.spacing.xxl),
+                // iGuani: never taller than the TV screen (a 720p / 1080p Fire TV is 540 dp high)
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.94f).dp)
+                .padding(NuvioTheme.spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Header row: title left, save button right
@@ -2071,19 +2078,22 @@ internal fun EditProfileOverlay(
                 )
             }
 
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
 
             Row(
+                // takes the height left under the header; each column scrolls inside it
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 360.dp),
+                    .weight(1f, fill = false),
                 verticalAlignment = Alignment.Top
             ) {
                 Column(
                     modifier = Modifier
                         .width(ProfileSelectionSpacing.EditorPreviewWidth)
-                        .padding(start = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.xl + ProfileSelectionSpacing.EditorPreviewTopOffset, end = NuvioTheme.spacing.xl, bottom = NuvioTheme.spacing.xl),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                        // iGuani: scrolls (focus brings the field / Cancel into view) instead of cutting them off
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.sm, end = NuvioTheme.spacing.xl, bottom = NuvioTheme.spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     ProfileAvatarCircle(
@@ -2197,7 +2207,7 @@ internal fun EditProfileOverlay(
                                     },
                                     entryFocusRequester = avatarFocusRequester,
                                     leftFocusRequester = leftPanelFocusRequester,
-                                    modifier = Modifier.heightIn(max = 280.dp)
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
 
                                 Text(
@@ -2297,8 +2307,6 @@ internal fun EditProfileOverlay(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
         }
     }
 }
