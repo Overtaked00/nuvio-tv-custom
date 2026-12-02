@@ -36,6 +36,8 @@ import kotlin.random.Random
  *  - Seasonal themes (Off / Auto by date / Winter / New Year's): snow, fireworks at start, themed backgrounds.
  */
 object Iguani {
+    /** Set by Home once its rows are on screen (skeleton gone). Seasonal effects wait for it. */
+    val homeReady = mutableStateOf(false)
     private const val PREFS = "iguani"
     private const val STREAMING_COLLECTION = "streaming-services"
     private const val HALF_LIFE_MS = 14L * 24 * 60 * 60 * 1000
@@ -136,6 +138,13 @@ fun IguaniThemeEffects(route: String?) {
     val theme = Iguani.activeTheme()
     val show = route != null && (route.startsWith("home") || route.startsWith("folder_detail"))
     if (!show || theme == Iguani.Theme.OFF || theme == Iguani.Theme.AUTO) return
+    // Don't snow over a loading screen: wait until Home's rows are up, give the pictures ~2.5 s to arrive,
+    // then fade the effect in over 1.5 s (seen on the Fire TV: snow fell on the black loading tiles).
+    val ready by Iguani.homeReady
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(ready) { if (ready && !settled) { kotlinx.coroutines.delay(2500); settled = true } }
+    if (!settled) return
+    val fadeStart = remember { System.nanoTime() }
 
     var frame by remember { mutableLongStateOf(0L) }
     val start = remember(theme) { System.nanoTime() }
@@ -162,7 +171,8 @@ fun IguaniThemeEffects(route: String?) {
                 flakes.forEach { f ->
                     f.y += f.vy * 1.6f; f.x += f.vx + sin((t * 60 + f.w * 50) / 60f) * 0.4f
                     if (f.y > h + 6) { f.y = -6f; f.x = rnd.nextFloat() * w }
-                    drawCircle(Color.White.copy(alpha = 0.85f), f.r, Offset(f.x, f.y))
+                    val fade = ((System.nanoTime() - fadeStart) / 1.5e9f).coerceIn(0f, 1f)
+                    drawCircle(Color.White.copy(alpha = 0.85f * fade), f.r, Offset(f.x, f.y))
                 }
             }
             Iguani.Theme.NEW_YEAR -> {

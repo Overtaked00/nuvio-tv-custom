@@ -482,6 +482,8 @@ fun HomeScreen(
             // Home's outline at once (no near-black screen with a tiny spinner while the first rows load).
             HomeSkeleton()
         }
+        // iGuani: seasonal effects (snow) start only once Home's rows are on screen
+        androidx.compose.runtime.LaunchedEffect(showHomeLoader) { if (!showHomeLoader) com.nuvio.tv.iguani.Iguani.homeReady.value = true }
 
         val startupAuthNotice = uiState.startupAuthNotice
         if (startupAuthNotice != null) {
