@@ -32,6 +32,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -179,6 +181,22 @@ internal class LiveHudModel(
     /** The programme on now, for "Every new episode"; null when the guide has none. */
     val showTitle: String? = null,
     val followingShow: Boolean = false,
+    /** A sports game (not a channel): the same 8 spots read Games / Game info / Follow team / Alert if close. */
+    val game: LiveGameHeader? = null,
+    /** Spot 7: "Favorite" / "Favorited" on a channel, "Follow team" / "Following LAL" on a game. */
+    val favLabel: String = if (isFavorite) "Favorited" else "Favorite",
+    /** Spot 8: "Remind: new eps" on a channel, "Alert if close" on a game. */
+    val remindLabel: String = if (followingShow) "Reminding: new eps ✓" else "Remind: new eps",
+    val remindOn: Boolean = followingShow,
+)
+
+/** What the bar shows for a sports game: "Lakers 88 – 79 Rockets", "3rd · 4:40 · on ESPN", rough game progress. */
+internal class LiveGameHeader(
+    val league: String,
+    val title: String,
+    val line: String,
+    val logo: String?,
+    val progress: Float?,
 )
 
 internal class LiveHudActions(
@@ -258,6 +276,36 @@ internal fun LiveTvPlayerHud(
         Column(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 32.dp, end = 32.dp, bottom = 20.dp)
         ) {
+            val game = model.game
+            if (game != null) {
+                // game: league, score line, period / clock / network
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (game.logo != null) {
+                        Box(
+                            Modifier.size(width = 84.dp, height = 46.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x33FFFFFF)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AsyncImage(model = game.logo, contentDescription = game.league, contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize().padding(4.dp))
+                        }
+                        Spacer(Modifier.width(14.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        if (game.league.isNotBlank()) Text(game.league, color = HudSubText, fontSize = 13.sp, maxLines = 1)
+                        Text(game.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (game.line.isNotBlank()) {
+                            Text(game.line, color = HudSubText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                if (game.progress != null) {
+                    Spacer(Modifier.height(12.dp))
+                    Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x55FFFFFF))) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(game.progress.coerceIn(0f, 1f)).background(HudGreen))
+                    }
+                }
+            } else {
             // channel + programme
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val logo = channel?.logo
@@ -307,6 +355,7 @@ internal fun LiveTvPlayerHud(
                     Text("$left min left", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            }
 
             if (model.behindText != null) {
                 Spacer(Modifier.height(8.dp))
@@ -338,34 +387,30 @@ internal fun LiveTvPlayerHud(
                         HudPillButton(Icons.Filled.SkipNext, "Back to live", requesters.getValue(HudButton.LIVE),
                             { onButtonFocused(HudButton.LIVE) }, actions.onBackToLive, accent = HudRed)
                     }
-                    HudPillButton(Icons.AutoMirrored.Filled.List, "Channels", requesters.getValue(HudButton.CHANNELS),
+                    // The same 8 spots, in the same order, for a channel and for a game.
+                    val isGame = model.game != null
+                    HudPillButton(Icons.AutoMirrored.Filled.List, if (isGame) "Games" else "Channels", requesters.getValue(HudButton.CHANNELS),
                         { onButtonFocused(HudButton.CHANNELS) }, actions.onChannels)
-                    HudPillButton(Icons.Filled.GridView, "Guide", requesters.getValue(HudButton.GUIDE),
-                        { onButtonFocused(HudButton.GUIDE) }, actions.onGuide)
-                    if (model.subtitleText != null) {
-                        HudPillButton(Icons.Filled.ClosedCaption, "Subtitles: ${model.subtitleText}", requesters.getValue(HudButton.SUBS),
-                            { onButtonFocused(HudButton.SUBS) }, actions.onSubtitles)
-                    }
-                    if (model.audioText != null) {
-                        HudPillButton(Icons.AutoMirrored.Filled.VolumeUp, "Audio: ${model.audioText}", requesters.getValue(HudButton.AUDIO),
-                            { onButtonFocused(HudButton.AUDIO) }, actions.onAudio)
-                    }
+                    HudPillButton(if (isGame) Icons.Filled.Info else Icons.Filled.GridView, if (isGame) "Game info" else "Guide",
+                        requesters.getValue(HudButton.GUIDE), { onButtonFocused(HudButton.GUIDE) }, actions.onGuide)
+                    HudPillButton(Icons.Filled.ClosedCaption, "Subtitles: ${model.subtitleText ?: "Off"}", requesters.getValue(HudButton.SUBS),
+                        { onButtonFocused(HudButton.SUBS) }, actions.onSubtitles)
+                    HudPillButton(Icons.AutoMirrored.Filled.VolumeUp, "Audio: ${model.audioText ?: "Default"}", requesters.getValue(HudButton.AUDIO),
+                        { onButtonFocused(HudButton.AUDIO) }, actions.onAudio)
                     HudPillButton(Icons.Filled.SwapHoriz, "Switch link", requesters.getValue(HudButton.SWITCH),
                         { onButtonFocused(HudButton.SWITCH) }, actions.onSwitchLink)
                     HudPillButton(if (model.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                        if (model.isFavorite) "Favorited" else "Favorite", requesters.getValue(HudButton.FAV),
+                        model.favLabel, requesters.getValue(HudButton.FAV),
                         { onButtonFocused(HudButton.FAV) }, actions.onFavorite)
-                    // A series reminder for the programme on now: a reminder pops for each new airing.
-                    if (model.showTitle != null) {
-                        HudPillButton(if (model.followingShow) Icons.Filled.Check else Icons.Filled.Repeat,
-                            if (model.followingShow) "Reminding: new eps ✓" else "Remind: new eps", requesters.getValue(HudButton.SHOW),
-                            { onButtonFocused(HudButton.SHOW) }, actions.onFollowShow)
-                    }
+                    // channel: a series reminder for the programme on now; game: a close-game alert
+                    HudPillButton(if (model.remindOn) Icons.Filled.Check else if (isGame) Icons.Filled.Notifications else Icons.Filled.Repeat,
+                        model.remindLabel, requesters.getValue(HudButton.SHOW),
+                        { onButtonFocused(HudButton.SHOW) }, actions.onFollowShow)
                 }
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "OK ${if (model.paused) "play" else "pause"}  ·  ◀ channel list  ·  BACK hide / guide",
+                "OK ${if (model.paused) "play" else "pause"}  ·  ◀ ${if (model.game != null) "live games" else "channel list"}  ·  BACK hide",
                 color = Color(0xFF9EA2AE), fontSize = 12.sp
             )
         }

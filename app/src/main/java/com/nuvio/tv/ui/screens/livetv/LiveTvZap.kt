@@ -50,6 +50,12 @@ import com.nuvio.tv.ui.screens.player.PlayerEvent
 import com.nuvio.tv.ui.screens.player.PlayerViewModel
 import com.nuvio.tv.ui.screens.player.loadSourceStreams
 import com.nuvio.tv.ui.screens.player.onEvent
+import com.nuvio.tv.ui.screens.player.switchToSourceStream
+import com.nuvio.tv.ui.screens.sports.GameDetail
+import com.nuvio.tv.ui.screens.sports.GameRepository
+import com.nuvio.tv.ui.screens.sports.SportsGame
+import com.nuvio.tv.ui.screens.sports.SportsRepository
+import com.nuvio.tv.ui.screens.sports.SportsStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -67,6 +73,63 @@ fun NavHostController.tuneLiveChannel(channel: LiveChannel, replacePlayback: Boo
     }
 }
 
+/** Play another live game from inside the player (replaces this playback, like a channel change). */
+fun NavHostController.tuneLiveGame(game: SportsGame) {
+    val id = game.streamId ?: return
+    navigate(Screen.Stream.createRoute(videoId = id, contentType = "tv", title = game.title, poster = game.poster, contentId = id, contentName = game.title)) {
+        popUpTo(Screen.Stream.route) { inclusive = true }
+    }
+}
+
+/** A single sports game (not a "sports:ch:" channel). */
+internal fun isLiveGameId(id: String?): Boolean =
+    id != null && id.startsWith("sports:", ignoreCase = true) && !id.startsWith("sports:ch:", ignoreCase = true)
+
+/** Rough share of the game played, from period + clock; null when the league's format is unknown. */
+private fun gameProgress(g: SportsGame): Float? {
+    if (!g.isLive) return if (g.isFinal) 1f else null
+    val clock = g.clockSec ?: return null
+    if (g.cat == "soccer") return (clock / (90f * 60f)).coerceIn(0f, 1f)
+    val (periods, len) = when (g.league) {
+        "NBA" -> 4 to 720
+        "NCAAW" -> 4 to 600
+        "NCAAB" -> 2 to 1200
+        "NFL", "NCAAF" -> 4 to 900
+        "NHL" -> 3 to 1200
+        else -> return null
+    }
+    if (g.period <= 0) return null
+    val done = (g.period - 1).coerceAtMost(periods) * len + (len - clock).coerceIn(0, len)
+    return (done.toFloat() / (periods * len)).coerceIn(0f, 1f)
+}
+
+private fun gameHeader(g: SportsGame?, detail: GameDetail?, fallbackTitle: String?): LiveGameHeader {
+    val away = detail?.away ?: g?.away
+    val home = detail?.home ?: g?.home
+    val state = detail?.state ?: g?.state
+    val title = when {
+        away != null && home != null && state == "pre" -> "${away.short.ifBlank { away.name }} vs ${home.short.ifBlank { home.name }}"
+        away != null && home != null -> "${away.short.ifBlank { away.name }} ${away.score ?: 0} – ${home.score ?: 0} ${home.short.ifBlank { home.name }}"
+        else -> g?.title?.takeIf { it.isNotBlank() } ?: fallbackTitle ?: "Live game"
+    }
+    val line = listOfNotNull(
+        (detail?.detail ?: g?.detail)?.takeIf { it.isNotBlank() },
+        (g?.network ?: detail?.network)?.takeIf { it.isNotBlank() }?.let { "on $it" }
+    ).joinToString(" · ")
+    return LiveGameHeader(
+        league = g?.leagueName?.takeIf { it.isNotBlank() } ?: g?.league.orEmpty(),
+        title = title,
+        line = line,
+        logo = g?.leagueLogo,
+        progress = g?.let { gameProgress(it) },
+    )
+}
+
+/** Live games the Games list offers: playing now (or in their pre-game hour) with links; live first. */
+private fun liveGamesOf(games: List<SportsGame>): List<SportsGame> =
+    games.filter { it.playable && it.streamId != null }
+        .sortedWith(compareBy<SportsGame>({ if (it.isLive) 0 else 1 }, { it.rank }, { it.startMs ?: 0L }))
+
 /**
  * Wraps the player while a Live TV channel plays, cable-box style:
  * - HUD hidden: OK, ▲ or ▼ shows the HUD (focus on Pause), ◀ opens the channel list, CH+/CH− change channel
@@ -78,10 +141,12 @@ fun NavHostController.tuneLiveChannel(channel: LiveChannel, replacePlayback: Boo
 @Composable
 fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackEntry, content: @Composable () -> Unit) {
     val videoId = backStackEntry.arguments?.getString("videoId")
-    if (!LiveTvSession.isLiveChannel(videoId)) {
+        ?: backStackEntry.arguments?.getString("contentId")
+    val isChannel = LiveTvSession.isLiveChannel(videoId)
+    // iGuani: a single sports game gets the same bar (Games / Game info / Follow team / Alert if close)
+    val isGame = isLiveGameId(videoId)
+    if (!isChannel && !isGame) {
         content()
-        // a single live game: no HUD, but the same stall handling
-        if (LiveTvSession.isLiveId(videoId)) LiveStallGuard(hiltViewModel<PlayerViewModel>(backStackEntry))
         return
     }
     val id = videoId!!
@@ -108,6 +173,12 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     var showTick by remember { mutableIntStateOf(0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var linksRequested by remember(id) { mutableStateOf(false) }
+    /** The one right-side panel over the bar: PANEL_LINKS / PANEL_INFO / PANEL_FOLLOW, or null. */
+    var panel by remember(id) { mutableStateOf<String?>(null) }
+    var game by remember(id) { mutableStateOf(if (isGame) SportsRepository.cached?.games?.firstOrNull { it.streamId.equals(id, true) } else null) }
+    var gameDetail by remember(id) { mutableStateOf<GameDetail?>(null) }
+    var liveGames by remember { mutableStateOf(liveGamesOf(SportsRepository.cached?.games.orEmpty())) }
+    var sportsTick by remember { mutableIntStateOf(0) }
     val requesters = remember { HudButton.ALL.associateWith { FocusRequester() } }
     val swallowUp = remember { HashSet<Int>() }
     val lastPassedKeyAt = remember { longArrayOf(0L) }
@@ -118,6 +189,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
         playerState.showEpisodesPanel || playerState.showChaptersPanel || playerState.showPartyPanel || playerState.showReportPanel
     val hasError = playerState.error != null
     val hudShown = hudVisible && !overlayOpen && !listOpen && !hasError
+    val panelOpen = hudShown && panel != null
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
     fun showHud(focus: String) {
@@ -127,7 +199,18 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     }
     fun hideHud() {
         hudVisible = false
+        panel = null
         hudHost.refocusPlayer++
+    }
+    fun openPanel(which: String, from: String) {
+        focusKey = from
+        panel = which
+        interaction++
+    }
+    fun closePanel() {
+        // back to the bar, on the button that opened the panel (the focus effect below puts it there)
+        panel = null
+        interaction++
     }
     fun goToGuide() {
         // The normal player Back goes to the stream picker, which auto-plays the channel again (a loop).
@@ -138,6 +221,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
         }
     }
     fun zap(delta: Int): Boolean {
+        if (!isChannel) return false
         val next = LiveTvSession.neighbour(id, delta)
         if (next == null || next.id == id) return false
         LiveTvSession.backZapAvailable = false          // Back-to-last-channel follows a pick from the list only
@@ -145,6 +229,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
         return true
     }
     fun lastChannel(): Boolean {
+        if (!isChannel) return false
         val last = LiveTvSession.channel(LiveTvSession.lastId)
         if (last == null || last.id == id) return false
         LiveTvSession.backZapAvailable = false          // a second Back leaves the player as usual
@@ -213,6 +298,20 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
             hudHost.refocusPlayer++
         }
     }
+    fun pickLink(row: LinkRow) {
+        panel = null
+        if (row.current) {
+            hideHud()
+            return
+        }
+        // the same switch the auto-switch (switchToNextLiveLink) makes
+        toast("Switching to ${row.name}")
+        controller.switchToSourceStream(row.stream)
+        paused = false
+        behindMs = 0L
+        hideHud()
+    }
+    @Suppress("unused")
     fun switchLink() {
         scope.launch {
             if (switchToNextLiveLink(controller) { toast(it) }) {
@@ -242,12 +341,12 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
         }
     }
     // Whenever the HUD is on screen it holds focus (it gets it back after a picker or the player took it).
-    LaunchedEffect(hudShown, hudHasFocus, focusKey) {
+    LaunchedEffect(hudShown, hudHasFocus, focusKey, panel) {
         if (!hudShown) {
             hudHasFocus = false
             return@LaunchedEffect
         }
-        if (hudHasFocus) return@LaunchedEffect
+        if (hudHasFocus || panel != null) return@LaunchedEffect
         withFrameNanos { }
         repeat(8) { attempt ->
             val key = if (attempt >= 3) HudButton.PAUSE else focusKey
@@ -256,10 +355,30 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
             if (hudHasFocus) return@LaunchedEffect
         }
     }
-    LaunchedEffect(hudShown, interaction, paused) {
-        if (!hudShown || paused) return@LaunchedEffect
-        delay(6_000)
-        hideHud()
+    LaunchedEffect(hudShown, interaction, paused, panel) {
+        if (!hudShown || (paused && panel == null)) return@LaunchedEffect
+        delay(if (panel != null) 25_000 else 6_000)
+        if (panel != null) closePanel() else hideHud()
+    }
+    // game: the scoreboard line, refreshed while the bar or the games list is up
+    LaunchedEffect(isGame, hudShown, listOpen) {
+        if (!isGame || (!hudShown && !listOpen)) return@LaunchedEffect
+        while (true) {
+            SportsRepository.load()?.games?.let { all ->
+                all.firstOrNull { it.streamId.equals(id, true) }?.let { game = it }
+                liveGames = liveGamesOf(all)
+            }
+            delay(60_000)
+        }
+    }
+    // Game info: the latest plays (the game page's data), every 30 s while it is open
+    LaunchedEffect(panel, game?.id) {
+        val gid = game?.id
+        if (panel != PANEL_INFO || gid == null) return@LaunchedEffect
+        while (true) {
+            GameRepository.load(gid)?.let { gameDetail = it }
+            delay(30_000)
+        }
     }
     LaunchedEffect(listOpen, interaction) {
         if (!listOpen) return@LaunchedEffect
@@ -354,10 +473,20 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                 }
             }
             if (hasError) {
-                return@onPreviewKeyEvent if (code == AndroidKeyEvent.KEYCODE_BACK) {
+                return@onPreviewKeyEvent if (code == AndroidKeyEvent.KEYCODE_BACK && isChannel) {
                     backFromHidden()
                     consume()
                 } else pass()
+            }
+            if (panelOpen) {
+                // Back closes one layer at a time: panel -> bar -> video
+                return@onPreviewKeyEvent when (code) {
+                    AndroidKeyEvent.KEYCODE_BACK -> {
+                        closePanel()
+                        consume()
+                    }
+                    else -> false                                // the panel moves focus inside itself
+                }
             }
             if (hudShown) {
                 return@onPreviewKeyEvent when (code) {
@@ -386,10 +515,10 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                     openList(fromHud = false)
                     consume()
                 }
-                AndroidKeyEvent.KEYCODE_BACK -> {
+                AndroidKeyEvent.KEYCODE_BACK -> if (isChannel) {
                     backFromHidden()
                     consume()
-                }
+                } else pass()                                    // a game: the player's own Back
                 else -> pass()
             }
         }
@@ -398,7 +527,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
             content()
         }
         LiveStallGuard(playerViewModel)
-        if (showBanner && !hudShown && !listOpen) {
+        if (isChannel && !isGame && showBanner && !hudShown && !listOpen) {
             LiveTvSession.channel(id)?.let { ChannelBanner(it) }
         }
         if (hudShown) {
@@ -420,6 +549,12 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
             val followingShow = remember(showTick, id, showOnNow?.title) {
                 showOnNow != null && LiveTvStore.followsShow(id, showOnNow.title)
             }
+            val g = game
+            val followedTeams = remember(sportsTick, g?.id) { if (isGame) SportsStore.teams() else emptySet() }
+            val followedAbbr = g?.let { gm -> listOfNotNull(gm.away, gm.home).firstOrNull { gm.teamKey(it) in followedTeams }?.abbr }
+            val gameAlertOn = remember(sportsTick, g?.id, g?.state) {
+                g != null && (if (g.isUpcoming) g.id in SportsStore.reminders() else g.id in SportsStore.closeAlerts())
+            }
             LiveTvPlayerHud(
                 model = LiveHudModel(
                     channel = channel,
@@ -435,15 +570,28 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                     showBackToLive = paused || behindMs >= 30_000L,
                     subtitleText = if (hasSubtitleTracks(playerState)) subtitleLabel(playerState) else null,
                     audioText = audioLabel(playerState),
-                    isFavorite = favorite,
+                    // a game: the star shows filled for a followed team, like a favorite channel
+                    isFavorite = if (isGame) followedAbbr != null else favorite,
                     showTitle = showOnNow?.title,
                     followingShow = followingShow,
+                    game = if (isGame) gameHeader(g, gameDetail, playerState.title) else null,
+                    favLabel = when {
+                        !isGame -> if (favorite) "Favorited" else "Favorite"
+                        followedAbbr != null -> "Following $followedAbbr"
+                        else -> "Follow team"
+                    },
+                    remindLabel = when {
+                        !isGame -> if (followingShow) "Reminding: new eps ✓" else "Remind: new eps"
+                        g?.isUpcoming == true -> if (gameAlertOn) "Reminder set ✓" else "Remind at start"
+                        else -> if (gameAlertOn) "Alert if close ✓" else "Alert if close"
+                    },
+                    remindOn = if (isGame) gameAlertOn else followingShow,
                 ),
                 actions = LiveHudActions(
                     onPlayPause = { if (paused) resume() else pause() },
                     onBackToLive = { backToLive() },
                     onChannels = { openList(fromHud = true) },
-                    onGuide = { goToGuide() },
+                    onGuide = { if (isGame) openPanel(PANEL_INFO, HudButton.GUIDE) else goToGuide() },
                     onSubtitles = {
                         focusKey = HudButton.SUBS
                         controller.onEvent(PlayerEvent.OnShowSubtitleOverlay, showPlaybackControls = false)
@@ -452,16 +600,47 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                         focusKey = HudButton.AUDIO
                         controller.onEvent(PlayerEvent.OnShowAudioOverlay, showPlaybackControls = false)
                     },
-                    onSwitchLink = { switchLink() },
+                    onSwitchLink = {
+                        if (!linksRequested) {
+                            linksRequested = true
+                            controller.loadSourceStreams(forceRefresh = false)
+                        }
+                        openPanel(PANEL_LINKS, HudButton.SWITCH)
+                    },
                     onFollowShow = {
                         val p = showOnNow
-                        if (p != null) {
+                        if (isGame) {
+                            val gm = game
+                            when {
+                                gm == null -> toast("No score info for this game right now")
+                                gm.isUpcoming -> {
+                                    val on = SportsStore.toggleReminder(gm.id)
+                                    toast(if (on) "We'll remind you 5 min before" else "Reminder removed")
+                                }
+                                else -> {
+                                    val on = SportsStore.toggleCloseAlert(gm.id)
+                                    toast(if (on) "We'll tell you if it gets close" else "Close-game alert off")
+                                }
+                            }
+                            sportsTick++
+                        } else if (p == null) {
+                            toast("No show info for this channel right now")
+                        } else {
                             val on = LiveTvStore.toggleFollowShow(id, channel?.name ?: "", channel?.num ?: 0, p.title, p.startMs)
                             showTick++
                             NewEpisodesOnTv.announce(context, scope, on, p.title)
                         }
                     },
-                    onFavorite = {
+                    onFavorite = fav@{
+                        if (isGame) {
+                            val gm = game
+                            if (gm == null || listOfNotNull(gm.away, gm.home).isEmpty()) {
+                                toast("No teams to follow in this event")
+                            } else {
+                                openPanel(PANEL_FOLLOW, HudButton.FAV)
+                            }
+                            return@fav
+                        }
                         favorite = LiveTvStore.toggleFavorite(id)
                         toast(if (favorite) "★ ${channel?.name ?: "Channel"} added to favorites" else "${channel?.name ?: "Channel"} removed from favorites")
                     },
@@ -471,7 +650,37 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                 modifier = Modifier.onFocusChanged { hudHasFocus = it.hasFocus }.focusGroup()
             )
         }
-        if (listOpen && !overlayOpen) {
+        if (panelOpen) {
+            when (panel) {
+                PANEL_LINKS -> {
+                    val rows = remember(playerState.sourceAllStreams, playerState.currentStreamUrl, playerState.deadSourceStreamUrls) {
+                        linkPanelRows(playerState)
+                    }
+                    LiveLinkPanel(rows, loading = playerState.isLoadingSourceStreams, onPick = { pickLink(it) },
+                        onInteraction = { interaction++ })
+                }
+                PANEL_INFO -> LiveGameInfoPanel(game, gameDetail, onInteraction = { interaction++ })
+                PANEL_FOLLOW -> game?.let { gm ->
+                    val followed = remember(sportsTick) { SportsStore.teams() }
+                    LiveFollowPanel(gm, followed, onToggle = { key, name ->
+                        val on = SportsStore.toggle(key)
+                        sportsTick++
+                        toast(if (on) "★ Following $name" else "Stopped following $name")
+                    }, onInteraction = { interaction++ })
+                }
+            }
+        }
+        if (listOpen && !overlayOpen && isGame) {
+            LiveGamesListPanel(
+                games = liveGames,
+                currentStreamId = id,
+                onPick = { gm ->
+                    if (gm.streamId.equals(id, true)) closeList() else navController.tuneLiveGame(gm)
+                },
+                onClose = { closeList() },
+                onInteraction = { interaction++ }
+            )
+        } else if (listOpen && !overlayOpen) {
             LiveChannelListPanel(
                 currentId = id,
                 onTune = { ch, list ->
@@ -519,3 +728,7 @@ private fun ChannelBanner(channel: LiveChannel) {
         }
     }
 }
+
+private const val PANEL_LINKS = "links"
+private const val PANEL_INFO = "info"
+private const val PANEL_FOLLOW = "follow"
