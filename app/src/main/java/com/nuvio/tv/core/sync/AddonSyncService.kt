@@ -146,4 +146,44 @@ class AddonSyncService @Inject constructor(
     // Canonicalisation lives in core.util - one implementation
     // shared with AddonRepositoryImpl and AddonPreferences.
     private fun canonicalizeUrl(url: String): String = canonicalizeAddonUrl(url)
+
+    /**
+     * iGuani: copy [sourceProfileId]'s add-on list to a new profile [targetProfileId] on the account (only when the
+     * target has none yet), so the new profile's Home rows have their add-ons from the start.
+     */
+    suspend fun copyRemote(sourceProfileId: Int, targetProfileId: Int): Result<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            require(sourceProfileId != targetProfileId)
+            val owner = authManager.getEffectiveUserId(fallbackToOwnIdOnFailure = false)
+                ?: return@withContext Result.failure(IllegalStateException("Unable to resolve sync owner for addon copy"))
+            suspend fun rows(profileId: Int) = withJwtRefreshRetry {
+                postgrest.from("addons").select { filter { eq("user_id", owner); eq("profile_id", profileId) } }
+                    .decodeList<SupabaseAddon>()
+            }
+            if (rows(targetProfileId).isNotEmpty()) return@withContext Result.success(false)
+            val source = rows(sourceProfileId).sortedBy { it.sortOrder }
+            if (source.isEmpty()) return@withContext Result.success(false)
+            withJwtRefreshRetry {
+                postgrest.rpc("sync_push_addons", buildJsonObject {
+                    put("p_addons", buildJsonArray {
+                        source.forEachIndexed { index, a ->
+                            addJsonObject {
+                                put("url", a.url)
+                                put("sort_order", index)
+                                put("enabled", a.enabled)
+                                if (!a.name.isNullOrBlank()) put("name", a.name)
+                            }
+                        }
+                    })
+                    put("p_profile_id", targetProfileId)
+                    putSyncOriginClientId(syncClientIdentity)
+                })
+            }
+            Log.d(TAG, "Copied ${source.size} addons of profile $sourceProfileId to profile $targetProfileId")
+            Result.success(true)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to copy addons $sourceProfileId -> $targetProfileId", e.forLog())
+            Result.failure(e)
+        }
+    }
 }

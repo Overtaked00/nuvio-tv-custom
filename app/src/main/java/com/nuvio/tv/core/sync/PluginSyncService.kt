@@ -126,4 +126,42 @@ class PluginSyncService @Inject constructor(
             Result.failure(e)
         }
     }
+
+    /** iGuani: copy [sourceProfileId]'s plugin repositories to a new profile [targetProfileId] (only when it has none). */
+    suspend fun copyRemote(sourceProfileId: Int, targetProfileId: Int): Result<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            require(sourceProfileId != targetProfileId)
+            val owner = authManager.getEffectiveUserId(fallbackToOwnIdOnFailure = false)
+                ?: return@withContext Result.failure(IllegalStateException("Unable to resolve sync owner for plugin copy"))
+            suspend fun rows(profileId: Int) = withJwtRefreshRetry {
+                postgrest.from("plugins").select { filter { eq("user_id", owner); eq("profile_id", profileId) } }
+                    .decodeList<SupabasePlugin>()
+            }
+            if (rows(targetProfileId).isNotEmpty()) return@withContext Result.success(false)
+            val source = rows(sourceProfileId).sortedBy { it.sortOrder }
+            if (source.isEmpty()) return@withContext Result.success(false)
+            withJwtRefreshRetry {
+                postgrest.rpc("sync_push_plugins", buildJsonObject {
+                    put("p_plugins", buildJsonArray {
+                        source.forEachIndexed { index, p ->
+                            addJsonObject {
+                                put("url", p.url)
+                                put("name", p.name ?: "")
+                                put("enabled", p.enabled)
+                                put("sort_order", index)
+                                p.repoType?.let { put("repo_type", it) }
+                            }
+                        }
+                    })
+                    put("p_profile_id", targetProfileId)
+                    putSyncOriginClientId(syncClientIdentity)
+                })
+            }
+            Log.d(TAG, "Copied ${source.size} plugin repos of profile $sourceProfileId to profile $targetProfileId")
+            Result.success(true)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to copy plugins $sourceProfileId -> $targetProfileId", e.forLog())
+            Result.failure(e)
+        }
+    }
 }

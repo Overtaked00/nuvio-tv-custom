@@ -146,4 +146,37 @@ class CollectionSyncService @Inject constructor(
             pushToRemote()
         }
     }
+
+    /**
+     * iGuani: a new profile set up from another ("iGuani setup") gets that profile's Home collections at once,
+     * account side: pull [sourceProfileId]'s collections and push them as [targetProfileId]'s. Nothing is copied
+     * when the source has none or the target already has its own.
+     */
+    suspend fun copyRemote(sourceProfileId: Int, targetProfileId: Int): Result<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            require(sourceProfileId != targetProfileId)
+            fun isEmpty(json: kotlinx.serialization.json.JsonElement?) = json == null || (json is JsonArray && json.isEmpty())
+            val target = withJwtRefreshRetry {
+                postgrest.rpc("sync_pull_collections", buildJsonObject { put("p_profile_id", targetProfileId) })
+            }.decodeList<SupabaseCollectionBlob>().firstOrNull()
+            if (!isEmpty(target?.collectionsJson)) return@withContext Result.success(false)
+            val source = withJwtRefreshRetry {
+                postgrest.rpc("sync_pull_collections", buildJsonObject { put("p_profile_id", sourceProfileId) })
+            }.decodeList<SupabaseCollectionBlob>().firstOrNull()
+            val json = source?.collectionsJson
+            if (isEmpty(json)) return@withContext Result.success(false)
+            withJwtRefreshRetry {
+                postgrest.rpc("sync_push_collections", buildJsonObject {
+                    put("p_profile_id", targetProfileId)
+                    put("p_collections_json", json!!)
+                    putSyncOriginClientId(syncClientIdentity)
+                })
+            }
+            Log.d(TAG, "Copied collections of profile $sourceProfileId to profile $targetProfileId")
+            Result.success(true)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to copy collections $sourceProfileId -> $targetProfileId", e.forLog())
+            Result.failure(e)
+        }
+    }
 }

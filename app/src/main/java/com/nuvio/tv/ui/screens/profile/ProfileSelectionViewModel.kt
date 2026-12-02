@@ -56,7 +56,10 @@ class ProfileSelectionViewModel @Inject constructor(
     private val profileLockStateDataStore: ProfileLockStateDataStore,
     private val localAvatars: LocalProfileAvatars,
     private val ratingLimits: com.nuvio.tv.core.ratinglimit.RatingLimitGate,
-    private val pinAskStore: com.nuvio.tv.core.profile.PinAskStore
+    private val pinAskStore: com.nuvio.tv.core.profile.PinAskStore,
+    private val collectionSyncService: com.nuvio.tv.core.sync.CollectionSyncService,
+    private val addonSyncService: com.nuvio.tv.core.sync.AddonSyncService,
+    private val pluginSyncService: com.nuvio.tv.core.sync.PluginSyncService
 ) : ViewModel() {
     val pinAsks: StateFlow<Map<Int, com.nuvio.tv.core.profile.PinAsk>> get() = pinAskStore.asks
 
@@ -221,6 +224,13 @@ class ProfileSelectionViewModel @Inject constructor(
                             targetProfileId = profile.id,
                             copyProviderCredentials = copyProviderCredentials
                         )
+                    }
+                    // iGuani: the new profile gets the source's Home rows (collections), add-ons and plugins right
+                    // away on the account, instead of waiting up to 15 min for the server's mirror job.
+                    copyFromProfileId?.let { sourceProfileId ->
+                        collectionSyncService.copyRemote(sourceProfileId, profile.id)
+                        addonSyncService.copyRemote(sourceProfileId, profile.id)
+                        pluginSyncService.copyRemote(sourceProfileId, profile.id)
                     }
                     refreshProfilePinStates()
                     CreateProfileResult.Created(profile, copyResult)
