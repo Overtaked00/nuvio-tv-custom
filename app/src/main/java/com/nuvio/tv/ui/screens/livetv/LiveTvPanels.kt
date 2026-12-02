@@ -64,7 +64,23 @@ private val PanelDark = Color(0xFF0C0C10)
 // ---------------------------------------------------------------- links
 
 /** One row of the link panel. */
-internal class LinkRow(val stream: Stream, val name: String, val detail: String, val current: Boolean)
+internal class LinkRow(
+    val stream: Stream,
+    val name: String,
+    val detail: String,
+    val current: Boolean,
+    /** Shown before "More links": the best link of its quality tier, or the playing one. */
+    val primary: Boolean = true,
+)
+
+private val MBPS = Regex("""(\d+(?:[.,]\d+)?)\s*Mbps""", RegexOption.IGNORE_CASE)
+
+/** Condense tiers: 1080p (and 4K), 720p, SD / unknown. */
+private fun qualityTier(s: Stream): Int = when (LiveLinkSpeed.quality(s)) {
+    LiveLinkSpeed.Q_UHD, LiveLinkSpeed.Q_FHD -> 0
+    LiveLinkSpeed.Q_HD -> 1
+    else -> 2
+}
 
 private val LEAD_MARKS = Regex("""^[\s✅🟡⏳❔❌⚠️🔴🟢•·\-]+""")
 private val BOLD_RECOMMENDED = Regex("""𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗|\bRECOMMENDED\b""")
@@ -99,9 +115,11 @@ private fun linkDetail(s: Stream): String {
         else -> null
     }
     val speed = LiveLinkSpeed.note(s.getStreamUrl()) ?: SPEED_NOTE.find(t)?.value
+    // the plugin's measured speed ("1080p · 4.2 Mbps"), when the title has it
+    val mbps = MBPS.find(t)?.let { "${it.groupValues[1].replace(',', '.')} Mbps" }
     val checked = CHECKED_AT.find(t)?.value
     val rec = if (LiveLinkSpeed.isRecommended(s)) "Recommended" else null
-    return listOfNotNull(quality, language, speed, checked, rec).joinToString(" · ")
+    return listOfNotNull(quality, mbps, language, speed, checked, rec).joinToString(" · ")
 }
 
 /**
@@ -132,7 +150,16 @@ internal fun linkPanelRows(state: PlayerUiState): List<LinkRow> {
     }
     val normal = usable.filter { (i, s) -> i == cur || !LiveLinkSpeed.isManualOnly(s) }
     val shown = if (normal.any { (i, _) -> i != cur }) normal else usable
-    return shown.map { (i, s) -> LinkRow(s, linkName(s), linkDetail(s), i == cur) }
+    // Condense: ONE best link per quality tier (1080p, 720p, SD) — best = the plugin's order with ✅ RECOMMENDED /
+    // measured-smooth links first — plus the playing link; the rest go behind "More links (N)".
+    fun smooth(s: Stream) = LiveLinkSpeed.ratioOf(s.getStreamUrl())?.let { it < LiveLinkSpeed.KEEPS_UP } == true
+    val ranked = shown.sortedWith(compareBy<IndexedValue<Stream>>({ (_, s) -> qualityTier(s) }, { (_, s) -> LiveLinkSpeed.tier(s) },
+        { (_, s) -> if (smooth(s)) 0 else 1 }, { (i, _) -> i }))
+    val best = ranked.groupBy { (_, s) -> qualityTier(s) }.values.map { it.first().index }.toSet()
+    val primary = ranked.filter { (i, _) -> i in best || i == cur }
+    val rest = shown.filter { (i, _) -> i !in best && i != cur }
+    return primary.map { (i, s) -> LinkRow(s, linkName(s), linkDetail(s), i == cur, primary = true) } +
+        rest.map { (i, s) -> LinkRow(s, linkName(s), linkDetail(s), i == cur, primary = false) }
 }
 
 /**
@@ -146,16 +173,35 @@ internal fun LiveLinkPanel(
     onPick: (LinkRow) -> Unit,
     onInteraction: () -> Unit,
 ) {
-    val start = rows.indexOfFirst { it.current }.coerceAtLeast(0)
+    var expanded by remember { mutableStateOf(false) }
+    val primary = rows.filter { it.primary }
+    val more = rows.size - primary.size
+    // condensed: the tier bests + a "More links (N)" row that expands in place (focus moves to the first new link)
+    val visible = if (expanded || more == 0) rows else primary
+    val showMoreRow = !expanded && more > 0
+    val count = visible.size + if (showMoreRow) 1 else 0
+    val start = if (expanded && more > 0) primary.size else visible.indexOfFirst { it.current }.coerceAtLeast(0)
     HudSidePanel(
         title = if (rows.isEmpty()) "Links" else "Links · ${rows.size}",
         empty = if (rows.isEmpty()) (if (loading) "Finding links…" else "No other link right now") else null,
-        count = rows.size,
+        count = count,
         startIndex = start,
-        key = { rows[it].stream.getStreamUrl() ?: "$it" },
+        focusKey = expanded,
+        key = { if (it >= visible.size) "more" else visible[it].stream.getStreamUrl() ?: "$it" },
         onInteraction = onInteraction,
     ) { index, requester, focused ->
-        val r = rows[index]
+        if (index >= visible.size) {
+            PanelRow(
+                title = "More links ($more)",
+                detail = "Other links for this channel",
+                highlight = false,
+                requester = requester,
+                onFocused = focused,
+                onClick = { expanded = true; onInteraction() }
+            )
+            return@HudSidePanel
+        }
+        val r = visible[index]
         PanelRow(
             title = (if (r.current) "▶ " else "") + r.name,
             detail = r.detail,
@@ -349,6 +395,8 @@ private fun HudSidePanel(
     startIndex: Int,
     key: (Int) -> Any,
     onInteraction: () -> Unit,
+    /** A change moves focus to [startIndex] again (the link list after "More links" expands). */
+    focusKey: Any? = null,
     header: @Composable () -> Unit = {},
     row: @Composable (index: Int, requester: FocusRequester, onFocused: () -> Unit) -> Unit,
 ) {
@@ -357,13 +405,15 @@ private fun HudSidePanel(
     val placeholder = remember { FocusRequester() }
     var focusedRow by remember { mutableIntStateOf(-1) }
     var opened by remember { mutableStateOf(false) }
-    LaunchedEffect(count) {
+    val focusedFor = remember { arrayOf<Any?>(focusKey) }
+    LaunchedEffect(count, focusKey) {
         if (count == 0) {
             withFrameNanos { }
             runCatching { placeholder.requestFocus() }
             return@LaunchedEffect
         }
-        if (opened && focusedRow >= 0) return@LaunchedEffect
+        if (opened && focusedRow >= 0 && focusedFor[0] == focusKey) return@LaunchedEffect
+        focusedFor[0] = focusKey
         val i = startIndex.coerceIn(0, count - 1)
         listState.scrollToItem((i - 1).coerceAtLeast(0))
         withFrameNanos { }
