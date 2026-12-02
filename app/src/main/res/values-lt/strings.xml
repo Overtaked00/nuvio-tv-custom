@@ -2318,7 +2318,7 @@
     <string name="profile_copy_settings_label">Kopijuoti nustatymus</string>
     <string name="profile_copy_settings_setup_title">Profilio nustatymai</string>
     <string name="profile_copy_settings_setup_subtitle">Pradėkite iš naujo arba vieną kartą nukopijuokite TV nustatymus iš kito profilio.</string>
-    <string name="profile_copy_settings_primary_source">%1$s (pagrindinis)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_source">Nustatymai: %1$s</string>
     <string name="profile_copy_settings_subtitle">Pasirinkite profilį. Jo palaikomi TV nustatymai vieną kartą pakeis šio profilio nustatymus.</string>
     <string name="profile_copy_settings_from">Kopijuoti iš</string>

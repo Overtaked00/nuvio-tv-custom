@@ -1515,7 +1515,7 @@
     <string name="profile_copy_settings_setup_title">Podešavanja profila</string>
     <string name="profile_copy_settings_setup_subtitle">Počnite ispočetka ili jednom kopirajte TV podešavanja iz drugog profila.</string>
     <string name="profile_copy_settings_start_fresh">Počni ispočetka</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Primarni)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Podešavanja: Počni ispočetka</string>
     <string name="profile_copy_settings_create_source">Podešavanja: %1$s</string>
     <string name="profile_copy_settings_title">Kopiraj podešavanja u %1$s</string>

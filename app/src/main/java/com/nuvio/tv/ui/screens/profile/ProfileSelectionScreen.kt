@@ -1741,6 +1741,8 @@ internal fun CreateProfileOverlay(
                     OverlayButton(
                         text = if (selectedCopySource == null) {
                             stringResource(R.string.profile_copy_settings_create_fresh)
+                        } else if (selectedCopySource.isPrimary) {
+                            stringResource(R.string.profile_copy_settings_create_iguani)
                         } else {
                             stringResource(
                                 R.string.profile_copy_settings_create_source,

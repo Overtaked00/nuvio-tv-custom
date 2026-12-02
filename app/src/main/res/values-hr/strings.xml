@@ -1610,7 +1610,7 @@
     <string name="profile_copy_settings_setup_title">Postavke profila</string>
     <string name="profile_copy_settings_setup_subtitle">Kreni ispočetka ili jednokratno kopiraj TV postavke s drugog profila.</string>
     <string name="profile_copy_settings_start_fresh">Kreni ispočetka</string>
-    <string name="profile_copy_settings_primary_source">%1$s (primarni)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Postavke: ispočetka</string>
     <string name="profile_copy_settings_create_source">Postavke: %1$s</string>
     <string name="profile_copy_settings_title">Kopiraj postavke u %1$s</string>

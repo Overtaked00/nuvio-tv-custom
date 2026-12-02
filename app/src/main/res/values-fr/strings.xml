@@ -1659,7 +1659,7 @@
     <string name="profile_copy_settings_setup_title">Paramètres du profil</string>
     <string name="profile_copy_settings_setup_subtitle">Repartez de zéro ou copiez une seule fois les paramètres TV d’un autre profil.</string>
     <string name="profile_copy_settings_start_fresh">Repartir de zéro</string>
-    <string name="profile_copy_settings_primary_source">%1$s (principal)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Paramètres&#160;: repartir de zéro</string>
     <string name="profile_copy_settings_create_source">Paramètres&#160;: %1$s</string>
     <string name="profile_copy_settings_title">Copier les paramètres vers %1$s</string>

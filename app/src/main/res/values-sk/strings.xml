@@ -3156,7 +3156,7 @@
     <string name="profile_copy_settings_setup_title">Nastavenia profilu</string>
     <string name="profile_copy_settings_setup_subtitle">Začnite odznova alebo jednorazovo skopírujte nastavenia TV z iného profilu.</string>
     <string name="profile_copy_settings_start_fresh">Začať odznova</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Hlavný)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Nastavenia: Začať odznova</string>
     <string name="profile_copy_settings_create_source">Nastavenia: %1$s</string>
     <string name="profile_copy_settings_title">Kopírovať nastavenia do profilu %1$s</string>

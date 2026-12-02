@@ -1577,7 +1577,7 @@
     <string name="profile_copy_settings_setup_title">個人資料設定</string>
     <string name="profile_copy_settings_setup_subtitle">從頭開始，或從另一個個人資料一次性複製電視設定。</string>
     <string name="profile_copy_settings_start_fresh">從頭開始</string>
-    <string name="profile_copy_settings_primary_source">%1$s (主要)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">設定：從頭開始</string>
     <string name="profile_copy_settings_create_source">設定：%1$s</string>
     <string name="profile_copy_settings_title">複製設定到 %1$s</string>

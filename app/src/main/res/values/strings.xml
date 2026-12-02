@@ -1958,8 +1958,9 @@
     <string name="profile_copy_settings_label">Copy settings</string>
     <string name="profile_copy_settings_setup_title">Profile settings</string>
     <string name="profile_copy_settings_setup_subtitle">Start fresh or copy TV settings from another profile once.</string>
-    <string name="profile_copy_settings_start_fresh">Start fresh</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Primary)</string>
+    <string name="profile_copy_settings_start_fresh">Start fresh (no rows or add-ons)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
+    <string name="profile_copy_settings_create_iguani">Settings: iGuani setup</string>
     <string name="profile_copy_settings_create_fresh">Settings: start fresh</string>
     <string name="profile_copy_settings_create_source">Settings: %1$s</string>
     <string name="profile_copy_settings_title">Copy settings to %1$s</string>

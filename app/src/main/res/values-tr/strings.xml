@@ -1655,7 +1655,7 @@
     <string name="profile_copy_settings_setup_title">Profil Ayarları</string>
     <string name="profile_copy_settings_setup_subtitle">Sıfırdan başlayın veya başka bir profilin TV ayarlarını bir kez kopyalayın.</string>
     <string name="profile_copy_settings_start_fresh">Sıfırdan Başla</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Ana)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Ayarlar: Sıfırdan başla</string>
     <string name="profile_copy_settings_create_source">Ayarlar: %1$s</string>
     <string name="profile_copy_settings_title">Ayarları %1$s Profiline Kopyala</string>

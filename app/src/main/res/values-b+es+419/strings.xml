@@ -1657,7 +1657,7 @@
     <string name="profile_copy_settings_setup_title">Configuración del perfil</string>
     <string name="profile_copy_settings_setup_subtitle">Comienza desde cero o copia una vez la configuración de TV desde otro perfil.</string>
     <string name="profile_copy_settings_start_fresh">Comenzar desde cero</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Principal)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Configuración: comenzar desde cero</string>
     <string name="profile_copy_settings_create_source">Configuración: %1$s</string>
     <string name="profile_copy_settings_title">Copiar configuración a %1$s</string>

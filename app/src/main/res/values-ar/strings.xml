@@ -4362,7 +4362,7 @@
     <string name="profile_copy_settings_setup_title">إعدادات الملف الشخصي</string>
     <string name="profile_copy_settings_setup_subtitle">ابدأ من جديد أو انسخ إعدادات التلفاز من ملف شخصي آخر مرة واحدة.</string>
     <string name="profile_copy_settings_start_fresh">البدء من جديد</string>
-    <string name="profile_copy_settings_primary_source">%1$s (رئيسي)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">الإعدادات: البدء من جديد</string>
     <string name="profile_copy_settings_create_source">الإعدادات: %1$s</string>
     <string name="profile_copy_settings_title">نسخ الإعدادات إلى %1$s</string>

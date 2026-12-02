@@ -3721,7 +3721,7 @@
     <string name="profile_copy_settings_setup_title">Profilindstillinger</string>
     <string name="profile_copy_settings_setup_subtitle">Start fra bunden, eller kopiér TV-indstillinger fra en anden profil én gang.</string>
     <string name="profile_copy_settings_start_fresh">Start fra bunden</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Primær)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Indstillinger: start fra bunden</string>
     <string name="profile_copy_settings_create_source">Indstillinger: %1$s</string>
     <string name="profile_copy_settings_title">Kopiér indstillinger til %1$s</string>

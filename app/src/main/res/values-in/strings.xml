@@ -3228,7 +3228,7 @@
     <string name="profile_background_custom">Kustom</string>
     <string name="profile_avatar_category_supporter">Pendukung</string>
     <string name="profile_copy_settings_setup_subtitle">Mulai dari awal atau salin pengaturan TV dari profil lain satu kali.</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Utama)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_source">Pengaturan: %1$s</string>
     <string name="profile_copy_settings_subtitle">Pilih profil sumber. Pengaturan TV yang didukung akan menggantikan pengaturan profil ini satu kali.</string>
     <string name="profile_copy_settings_from">Salin dari</string>

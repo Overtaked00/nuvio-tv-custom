@@ -1546,7 +1546,7 @@
     <string name="profile_copy_settings_setup_title">প্রোফাইল সেটিংস</string>
     <string name="profile_copy_settings_setup_subtitle">নতুন করে শুরু করুন অথবা একবার অন্য প্রোফাইল থেকে টিভি সেটিংস কপি করুন।</string>
     <string name="profile_copy_settings_start_fresh">নতুন করে শুরু করুন</string>
-    <string name="profile_copy_settings_primary_source">%1$s (প্রাইমারি)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">সেটিংস: নতুন করে শুরু করুন</string>
     <string name="profile_copy_settings_create_source">সেটিংস: %1$s</string>
     <string name="profile_copy_settings_title">%1$s-এ সেটিংস কপি করুন</string>

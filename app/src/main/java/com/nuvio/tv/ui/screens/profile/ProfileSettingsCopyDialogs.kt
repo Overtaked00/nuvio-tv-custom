@@ -311,7 +311,7 @@ private fun SourceProfileButton(
 @Composable
 private fun UserProfile.copySourceLabel(): String {
     return if (isPrimary) {
-        stringResource(R.string.profile_copy_settings_primary_source, name)
+        stringResource(R.string.profile_copy_settings_primary_source)
     } else {
         name
     }

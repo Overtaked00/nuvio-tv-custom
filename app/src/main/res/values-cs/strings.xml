@@ -3859,7 +3859,7 @@
     <string name="profile_copy_settings_setup_title">Nastavení profilu</string>
     <string name="profile_copy_settings_setup_subtitle">Začněte načisto, nebo jednou zkopírujte nastavení TV z jiného profilu.</string>
     <string name="profile_copy_settings_start_fresh">Začít načisto</string>
-    <string name="profile_copy_settings_primary_source">%1$s (primární)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Nastavení: načisto</string>
     <string name="profile_copy_settings_create_source">Nastavení: %1$s</string>
     <string name="profile_copy_settings_title">Kopírovat nastavení do %1$s</string>

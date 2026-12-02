@@ -3074,7 +3074,7 @@
     <string name="profile_copy_settings_setup_title">プロフィール設定</string>
     <string name="profile_copy_settings_setup_subtitle">新規で開始するか、他のプロフィールからTV設定を一度だけコピーします。</string>
     <string name="profile_copy_settings_start_fresh">新規で開始</string>
-    <string name="profile_copy_settings_primary_source">%1$s(プライマリ)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">設定: 新規で開始</string>
     <string name="profile_copy_settings_create_source">設定: %1$s</string>
     <string name="profile_copy_settings_title">%1$sに設定をコピー</string>

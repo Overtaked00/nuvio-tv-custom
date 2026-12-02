@@ -1660,7 +1660,7 @@
     <string name="profile_copy_settings_setup_title">Profielinstellingen</string>
     <string name="profile_copy_settings_setup_subtitle">Begin opnieuw of kopieer eenmalig de tv-instellingen van een ander profiel.</string>
     <string name="profile_copy_settings_start_fresh">Opnieuw beginnen</string>
-    <string name="profile_copy_settings_primary_source">%1$s (primair)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Instellingen: opnieuw beginnen</string>
     <string name="profile_copy_settings_create_source">Instellingen: %1$s</string>
     <string name="profile_copy_settings_title">Instellingen kopiëren naar %1$s</string>

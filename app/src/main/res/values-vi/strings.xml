@@ -1697,7 +1697,7 @@
     <string name="profile_copy_settings_setup_title">Cài đặt hồ sơ</string>
     <string name="profile_copy_settings_setup_subtitle">Bắt đầu mới hoàn toàn hoặc sao chép cài đặt TV từ một hồ sơ khác một lần duy nhất.</string>
     <string name="profile_copy_settings_start_fresh">Bắt đầu mới</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Chính)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Cài đặt: Bắt đầu mới</string>
     <string name="profile_copy_settings_create_source">Cài đặt: %1$s</string>
     <string name="profile_copy_settings_title">Sao chép cài đặt vào %1$s</string>

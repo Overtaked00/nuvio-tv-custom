@@ -2515,7 +2515,7 @@
     <string name="profile_copy_settings_setup_title">Postavke profila</string>
     <string name="profile_copy_settings_setup_subtitle">Počni od nule ili jednom kopiraj TV postavke s drugog profila.</string>
     <string name="profile_copy_settings_start_fresh">Počni od nule</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Glavni)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Postavke: od nule</string>
     <string name="profile_copy_settings_create_source">Postavke: %1$s</string>
     <string name="profile_copy_settings_title">Kopiraj postavke na %1$s</string>

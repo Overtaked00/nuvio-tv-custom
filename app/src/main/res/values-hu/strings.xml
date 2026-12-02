@@ -1641,7 +1641,7 @@
     <string name="profile_copy_settings_setup_title">Profilbeállítások</string>
     <string name="profile_copy_settings_setup_subtitle">Kezdj új beállításokkal, vagy másold át egyszeri alkalommal egy másik profil TV-beállításait.</string>
     <string name="profile_copy_settings_start_fresh">Kezdés új beállításokkal</string>
-    <string name="profile_copy_settings_primary_source">%1$s (elsődleges)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Beállítások: másolás nélkül</string>
     <string name="profile_copy_settings_create_source">Beállítások: %1$s</string>
     <string name="profile_copy_settings_title">Beállítások másolása ebbe a profilba: %1$s</string>

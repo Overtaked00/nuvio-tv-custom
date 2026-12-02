@@ -3292,7 +3292,7 @@
     <string name="profile_copy_settings_setup_title">Profileinstellungen</string>
     <string name="profile_copy_settings_setup_subtitle">Neu beginnen oder TV-Einstellungen einmalig aus einem anderen Profil kopieren.</string>
     <string name="profile_copy_settings_start_fresh">Neu beginnen</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Primär)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Einstellungen: neu beginnen</string>
     <string name="profile_copy_settings_create_source">Einstellungen: %1$s</string>
     <string name="profile_copy_settings_title">Einstellungen in %1$s kopieren</string>

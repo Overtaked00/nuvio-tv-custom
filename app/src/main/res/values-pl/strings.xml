@@ -3423,7 +3423,7 @@
     <string name="profile_copy_settings_exclusions">OAuth, dodatki, wtyczki, układ ekranu głównego, PIN, historia, biblioteka, pobrane i ustawienia urządzenia pozostają niezmienione.</string>
     <string name="profile_copy_settings_from">Kopiuj z</string>
     <string name="profile_copy_settings_label">Kopiuj ustawienia</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Główny)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_setup_subtitle">Zacznij od nowa lub jednorazowo skopiuj ustawienia TV z innego profilu.</string>
     <string name="profile_copy_settings_setup_title">Ustawienia profilu</string>
     <string name="profile_copy_settings_start_fresh">Zacznij od nowa</string>

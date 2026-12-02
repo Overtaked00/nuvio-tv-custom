@@ -3757,7 +3757,7 @@
     <string name="profile_copy_settings_setup_title">Налаштування профілю</string>
     <string name="profile_copy_settings_setup_subtitle">Почніть з нуля або один раз скопіюйте ТВ-налаштування з іншого профілю.</string>
     <string name="profile_copy_settings_start_fresh">Почати з нуля</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Основний)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Налаштування: з нуля</string>
     <string name="profile_copy_settings_create_source">Налаштування: %1$s</string>
     <string name="profile_copy_settings_title">Копіювати налаштування в %1$s</string>

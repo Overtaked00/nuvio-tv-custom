@@ -1688,7 +1688,7 @@
     <string name="profile_copy_settings_setup_title">הגדרות פרופיל</string>
     <string name="profile_copy_settings_setup_subtitle">אפשר להתחיל מחדש או להעתיק הגדרות טלוויזיה מפרופיל אחר, פעם אחת.</string>
     <string name="profile_copy_settings_start_fresh">התחלה מחדש</string>
-    <string name="profile_copy_settings_primary_source">%1$s (ראשי)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">הגדרות: התחלה מחדש</string>
     <string name="profile_copy_settings_create_source">הגדרות: %1$s</string>
     <string name="profile_copy_settings_title">העתקת הגדרות אל %1$s</string>

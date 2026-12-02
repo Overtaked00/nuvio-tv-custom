@@ -1006,7 +1006,7 @@
     <string name="profile_copy_settings_setup_title">个人资料设置</string>
     <string name="profile_copy_settings_setup_subtitle">使用默认设置开始，或从另一个个人资料一次性复制电视设置。</string>
     <string name="profile_copy_settings_start_fresh">全新开始</string>
-    <string name="profile_copy_settings_primary_source">%1$s（主要）</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">设置：全新开始</string>
     <string name="profile_copy_settings_create_source">设置：%1$s</string>
     <string name="profile_copy_settings_title">将设置复制到 %1$s</string>

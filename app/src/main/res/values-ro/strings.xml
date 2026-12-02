@@ -1853,7 +1853,7 @@
     <string name="profile_copy_settings_setup_title">Setările profilului</string>
     <string name="profile_copy_settings_setup_subtitle">Pornește de la zero sau copiază o dată setările TV de la alt profil.</string>
     <string name="profile_copy_settings_start_fresh">Începe de la zero</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Principal)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Setări: de la zero</string>
     <string name="profile_copy_settings_create_source">Setări: %1$s</string>
     <string name="profile_copy_settings_title">Copiază setările în %1$s</string>

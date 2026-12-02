@@ -2019,7 +2019,7 @@
     <string name="profile_copy_settings_setup_title">प्रोफाइल सेटिंग्स</string>
     <string name="profile_copy_settings_setup_subtitle">डिफ़ॉल्ट सेटिंग्स से शुरू करें या किसी दूसरी प्रोफाइल से TV सेटिंग्स एक बार कॉपी करें।</string>
     <string name="profile_copy_settings_start_fresh">नए सिरे से शुरू करें</string>
-    <string name="profile_copy_settings_primary_source">%1$s (प्राइमरी)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">सेटिंग्स: नए सिरे से</string>
     <string name="profile_copy_settings_create_source">सेटिंग्स: %1$s</string>
     <string name="profile_copy_settings_title">%1$s में सेटिंग्स कॉपी करें</string>

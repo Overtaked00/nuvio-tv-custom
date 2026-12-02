@@ -2673,7 +2673,7 @@
     <string name="profile_copy_settings_setup_title">Profilinställningar</string>
     <string name="profile_copy_settings_setup_subtitle">Börja från noll eller kopiera TV-inställningar från en annan profil en gång.</string>
     <string name="profile_copy_settings_start_fresh">Börja från noll</string>
-    <string name="profile_copy_settings_primary_source">%1$s (Primär)</string>
+    <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
     <string name="profile_copy_settings_create_fresh">Inställningar: börja från noll</string>
     <string name="profile_copy_settings_create_source">Inställningar: %1$s</string>
     <string name="profile_copy_settings_title">Kopiera inställningar till %1$s</string>

@@ -1502,7 +1502,7 @@
   <string name="profile_copy_settings_setup_title">Ρυθμίσεις προφίλ</string>
   <string name="profile_copy_settings_setup_subtitle">Ξεκινήστε από την αρχή ή αντιγράψτε μία φορά τις ρυθμίσεις TV από άλλο προφίλ.</string>
   <string name="profile_copy_settings_start_fresh">Ξεκινήστε από την αρχή</string>
-  <string name="profile_copy_settings_primary_source">%1$s (Κύριο)</string>
+  <string name="profile_copy_settings_primary_source">iGuani setup (recommended)</string>
   <string name="profile_copy_settings_create_fresh">Ρυθμίσεις: Ξεκινήστε από την αρχή</string>
   <string name="profile_copy_settings_create_source">Ρυθμίσεις: %1$s</string>
   <string name="profile_copy_settings_title">Αντιγραφή ρυθμίσεων στο %1$s</string>
