@@ -334,12 +334,19 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                             arrayOf(daysCap, dismissedNextUp, showUnairedNextUp, nextUpFromFurthest, sortMode)
                         },
                         watchProgressRepository.watchedItems.map { it.size },
-                        cwPipelineRefreshTrigger
-                    ) { progressSnapshot, settingsSnapshot, watchedItemsSize, _ ->
-                        val (items, nextUpSeeds, hasLoadedRemoteProgress) = progressSnapshot
+                        cwPipelineRefreshTrigger,
+                        com.nuvio.tv.core.sync.IGuaniCwHidden.hidden
+                    ) { progressSnapshot, settingsSnapshot, watchedItemsSize, _, cwHidden ->
+                        val (rawItems, rawNextUpSeeds, hasLoadedRemoteProgress) = progressSnapshot
+                        // iGuani: titles removed from Continue Watching stay out (in progress, next up, cached cards)
+                        // until they have activity newer than the removal.
+                        val hiddenNow = activeCwHiddenIds(cwHidden, rawItems, rawNextUpSeeds)
+                        val items = if (hiddenNow.isEmpty()) rawItems else rawItems.filterNot { it.contentId.trim() in hiddenNow }
+                        val nextUpSeeds = if (hiddenNow.isEmpty()) rawNextUpSeeds else rawNextUpSeeds.filterNot { it.contentId.trim() in hiddenNow }
                         @Suppress("UNCHECKED_CAST")
                         val daysCap = settingsSnapshot[0] as Int
-                        val dismissedNextUp = settingsSnapshot[1] as Set<String>
+                        @Suppress("UNCHECKED_CAST")
+                        val dismissedNextUp = (settingsSnapshot[1] as Set<String>) + hiddenNow
                         val showUnairedNextUp = settingsSnapshot[2] as Boolean
                         val nextUpFromFurthestEpisode = settingsSnapshot[3] as Boolean
                         val continueWatchingSortMode = settingsSnapshot[4] as ContinueWatchingSortMode
@@ -3443,12 +3450,33 @@ internal fun nextUpDismissKey(
     return contentId.trim()
 }
 
+/**
+ * iGuani: the removed titles ([com.nuvio.tv.core.sync.IGuaniCwHidden]) that are still hidden, i.e. with no
+ * progress or watched episode newer than the removal.
+ */
+internal fun activeCwHiddenIds(
+    hidden: Map<String, Long>,
+    items: List<WatchProgress>,
+    seeds: List<WatchProgress>
+): Set<String> {
+    if (hidden.isEmpty()) return emptySet()
+    val latest = HashMap<String, Long>()
+    (items.asSequence() + seeds.asSequence()).forEach { p ->
+        val id = p.contentId.trim()
+        if (id in hidden && p.lastWatched > (latest[id] ?: Long.MIN_VALUE)) latest[id] = p.lastWatched
+    }
+    return hidden.filter { (id, removedAt) -> (latest[id] ?: Long.MIN_VALUE) <= removedAt }.keys
+}
+
 internal fun HomeViewModel.removeContinueWatchingPipeline(
     contentId: String,
     season: Int? = null,
     episode: Int? = null,
     isNextUp: Boolean = false
 ) {
+    // iGuani: remember the removal for every source (Trakt history would otherwise bring a show straight back as
+    // a next-up card, and the service pages / worker rows would keep it). Synced to the account per profile.
+    com.nuvio.tv.core.sync.IGuaniCwHidden.hide(contentId)
     if (isNextUp) {
         val dismissKey = nextUpDismissKey(contentId, season, episode)
         _uiState.update { state ->

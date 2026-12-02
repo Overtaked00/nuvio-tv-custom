@@ -50,7 +50,10 @@ fun GridContinueWatchingSection(
     onStartFromBeginning: (ContinueWatchingItem) -> Unit = {},
     showManualPlayOption: Boolean = false,
     onPlayManually: (ContinueWatchingItem) -> Unit = {},
-    onMarkWatched: (ContinueWatchingItem) -> Unit = {},
+    /** null hides "Mark as watched" (a caller that can't do it must not show a no-op). */
+    onMarkWatched: ((ContinueWatchingItem) -> Unit)? = null,
+    /** false hides "Remove from Continue Watching". */
+    showRemove: Boolean = true,
     modifier: Modifier = Modifier,
     title: String? = null,
     fullWidth: Dp = Dp.Unspecified,
@@ -209,10 +212,13 @@ fun GridContinueWatchingSection(
                 onPlayManually(menuItem)
                 optionsItem = null
             },
-            onMarkWatched = {
-                pendingFocusIndex = if (items.size <= 1) null else minOf(lastFocusedIndex.intValue, items.lastIndex)
-                onMarkWatched(menuItem)
-                optionsItem = null
+            showRemove = showRemove,
+            onMarkWatched = onMarkWatched?.let { markWatched ->
+                {
+                    pendingFocusIndex = if (items.size <= 1) null else minOf(lastFocusedIndex.intValue, items.lastIndex)
+                    markWatched(menuItem)
+                    optionsItem = null
+                }
             }
         )
     }

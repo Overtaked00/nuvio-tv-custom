@@ -67,6 +67,7 @@ import com.nuvio.tv.ui.screens.party.PartyScreen
 import com.nuvio.tv.ui.screens.settings.TmdbSettingsScreen
 import com.nuvio.tv.ui.screens.stream.StreamScreen
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
+import com.nuvio.tv.ui.screens.collection.iguaniCwContentId
 import com.nuvio.tv.ui.screens.account.AuthQrSignInScreen
 import com.nuvio.tv.ui.screens.cast.CastDetailScreen
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionMode
@@ -276,7 +277,7 @@ private fun PlaybackNavHost(
             }
 
             // iGuani: service pages resume Continue Watching the same way Home does
-            IguaniResumeRoute.build = { item -> createContinueWatchingRoute(item) }
+            IguaniResumeRoute.build = { item, fromStart -> createContinueWatchingRoute(item, startFromBeginning = fromStart) }
             HomeScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     com.nuvio.tv.core.performance.DetailEntryTrace.begin()
@@ -1704,12 +1705,30 @@ private fun PlaybackNavHost(
             val homeVm: com.nuvio.tv.ui.screens.home.HomeViewModel? = homeEntry?.let { androidx.hilt.navigation.compose.hiltViewModel(it) }
             val homeState = homeVm?.uiState?.collectAsState()
             val cwItems = homeState?.value?.continueWatchingItems.orEmpty()
-            val iguaniCw = androidx.compose.runtime.remember(cwItems) {
-                com.nuvio.tv.ui.screens.collection.IguaniContinueWatching(cwItems) { item ->
+            val iguaniCw = androidx.compose.runtime.remember(cwItems, homeVm) {
+                val play: (ContinueWatchingItem, Boolean) -> Unit = { item, fromStart ->
                     if (!playbackAvailability.canStream(item)) {
                         Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
-                    } else IguaniResumeRoute.build?.invoke(item)?.let { navController.navigate(it) }
+                    } else IguaniResumeRoute.build?.invoke(item, fromStart)?.let { navController.navigate(it) }
                 }
+                // Remove / Mark as watched go through Home's view model, the same as on Home (they were no-ops here)
+                com.nuvio.tv.ui.screens.collection.IguaniContinueWatching(
+                    items = cwItems,
+                    onResume = { item -> play(item, false) },
+                    onStartOver = { item -> play(item, true) },
+                    onRemove = homeVm?.let { vm -> { item: ContinueWatchingItem ->
+                        val isNextUp = item is ContinueWatchingItem.NextUp
+                        vm.onEvent(com.nuvio.tv.ui.screens.home.HomeEvent.OnRemoveContinueWatching(
+                            contentId = item.iguaniCwContentId(),
+                            season = (item as? ContinueWatchingItem.NextUp)?.info?.season ?: (item as? ContinueWatchingItem.InProgress)?.progress?.season,
+                            episode = (item as? ContinueWatchingItem.NextUp)?.info?.episode ?: (item as? ContinueWatchingItem.InProgress)?.progress?.episode,
+                            isNextUp = isNextUp
+                        ))
+                    } },
+                    onMarkWatched = homeVm?.let { vm -> { item: ContinueWatchingItem ->
+                        vm.onEvent(com.nuvio.tv.ui.screens.home.HomeEvent.OnMarkContinueWatchingWatched(item))
+                    } },
+                )
             }
             androidx.compose.runtime.CompositionLocalProvider(
                 com.nuvio.tv.ui.screens.collection.LocalIguaniContinueWatching provides iguaniCw
@@ -1875,5 +1894,5 @@ private fun ScoutPageRoute(navController: androidx.navigation.NavHostController,
 
 /** iGuani: Home's Continue Watching resume route, reused by the streaming-service pages. */
 object IguaniResumeRoute {
-    @Volatile var build: ((ContinueWatchingItem) -> String)? = null
+    @Volatile var build: ((ContinueWatchingItem, Boolean) -> String)? = null
 }

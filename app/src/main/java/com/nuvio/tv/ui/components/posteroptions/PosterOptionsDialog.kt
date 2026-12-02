@@ -62,6 +62,11 @@ fun PosterOptionsDialog(
         primaryFocusRequester.requestFocus()
     }
 
+    val toastContext = androidx.compose.ui.platform.LocalContext.current
+    val addedLibraryToast = stringResource(R.string.iguani_added_library_toast)
+    val removedLibraryToast = stringResource(R.string.iguani_removed_library_toast)
+    val markedWatchedToast = stringResource(R.string.iguani_cw_marked_toast)
+    val markedUnwatchedToast = stringResource(R.string.iguani_marked_unwatched_toast)
     NuvioDialog(
         onDismiss = onDismiss,
         title = title,
@@ -79,7 +84,12 @@ fun PosterOptionsDialog(
             } else {
                 stringResource(R.string.hero_add_to_library)
             },
-            onClick = onToggleLibrary,
+            onClick = {
+                onToggleLibrary()
+                // iGuani: confirm what happened
+                android.widget.Toast.makeText(toastContext, if (isInLibrary) removedLibraryToast else addedLibraryToast,
+                    android.widget.Toast.LENGTH_SHORT).show()
+            },
             enabled = !isLibraryPending
         )
 
@@ -97,7 +107,11 @@ fun PosterOptionsDialog(
             } else {
                 stringResource(R.string.hero_mark_watched)
             },
-            onClick = onToggleWatched,
+            onClick = {
+                onToggleWatched()
+                android.widget.Toast.makeText(toastContext, if (isWatched) markedUnwatchedToast else markedWatchedToast,
+                    android.widget.Toast.LENGTH_SHORT).show()
+            },
             enabled = !isWatchedPending
         )
 

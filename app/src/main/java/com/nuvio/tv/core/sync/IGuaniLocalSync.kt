@@ -30,6 +30,9 @@ object IGuaniLocalSync {
     private const val SET_TEAMS = "sports.teams"
     private const val SET_CLOSE = "sports.close"
     private const val SET_REMIND = "sports.remind"
+    /** Titles removed from Continue Watching: "contentId|removedAtMs" (see [IGuaniCwHidden]). */
+    private const val SET_CW_HIDDEN = "cw.hidden"
+    private const val CW_HIDDEN_KEEP_MS = 400 * 86_400_000L
     private const val VAL_RECENT = "live.recent"
     private const val VAL_MUTED = "sports.muted"
     private const val VAL_TICKER = "sports.ticker"
@@ -96,6 +99,7 @@ object IGuaniLocalSync {
             if (loadState(profile) == null) saveState(profile, reconcile(profile, JSONObject(), 1L, bootstrap = true))
             profileId = profile
         }
+        IGuaniCwHidden.reload()
     }
 
     /** Stores call this after every edit; it records what changed (with a timestamp) and asks for a sync. */
@@ -155,7 +159,7 @@ object IGuaniLocalSync {
         } ?: 0
         val vals = state.optJSONObject("vals")
         return "fav=${on(SET_FAV)} rem=${on(SET_REM)} teams=${on(SET_TEAMS)} close=${on(SET_CLOSE)} " +
-            "remind=${on(SET_REMIND)} recent=${vals?.optJSONArray(VAL_RECENT)?.optString(0).orEmpty().split('\n').count { it.isNotBlank() }} " +
+            "remind=${on(SET_REMIND)} cwHidden=${on(SET_CW_HIDDEN)} recent=${vals?.optJSONArray(VAL_RECENT)?.optString(0).orEmpty().split('\n').count { it.isNotBlank() }} " +
             "muted=${vals?.optJSONArray(VAL_MUTED)?.optBoolean(0)} ticker=${vals?.optJSONArray(VAL_TICKER)?.optBoolean(0)}"
     }
 
@@ -186,6 +190,7 @@ object IGuaniLocalSync {
     private fun snapshot(profile: Int): Snapshot {
         val live = prefsFor(LIVE_PREFS, profile)
         val sports = prefsFor(SPORTS_PREFS, profile)
+        val cw = prefsFor(IGuaniCwHidden.PREFS, profile)
         val reminders = LinkedHashMap<String, JSONObject>()
         live?.getString("reminders", null)?.let { raw ->
             runCatching {
@@ -203,6 +208,7 @@ object IGuaniLocalSync {
                 SET_TEAMS to sports?.getStringSet("teams", null).orEmpty().toSet(),
                 SET_CLOSE to sports?.getStringSet("close", null).orEmpty().toSet(),
                 SET_REMIND to sports?.getStringSet("remind", null).orEmpty().toSet(),
+                SET_CW_HIDDEN to cw?.getStringSet(IGuaniCwHidden.KEY, null).orEmpty().toSet(),
             ),
             reminders = reminders,
             vals = mapOf(
@@ -312,6 +318,8 @@ object IGuaniLocalSync {
                     group == SET_REM && id.startsWith("once|") ->
                         (id.substringAfterLast('|').toLongOrNull() ?: 0L) <= now - 3_600_000L
                     (group == SET_CLOSE || group == SET_REMIND) && on && t in 2 until now - GAME_ALERT_KEEP_MS -> true
+                    group == SET_CW_HIDDEN ->
+                        (id.substringAfterLast('|').toLongOrNull() ?: 0L) < now - CW_HIDDEN_KEEP_MS
                     else -> false
                 }
                 if (drop) g.remove(id)
@@ -353,6 +361,10 @@ object IGuaniLocalSync {
             .putBoolean("ticker", vals.optJSONArray(VAL_TICKER)?.optBoolean(0) ?: false)
             .putString("use", vals.optJSONArray(VAL_SPORT_USE)?.optString(0) ?: "")
             .commit()
+        prefsFor(IGuaniCwHidden.PREFS, profile)?.edit()
+            ?.putStringSet(IGuaniCwHidden.KEY, onIds(state, SET_CW_HIDDEN))
+            ?.commit()
+        if (profile == profileId) IGuaniCwHidden.reload()
     }
 
     private fun isEmpty(state: JSONObject): Boolean {

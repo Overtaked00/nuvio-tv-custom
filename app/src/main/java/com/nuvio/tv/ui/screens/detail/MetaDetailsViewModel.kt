@@ -3134,18 +3134,24 @@ class MetaDetailsViewModel @Inject constructor(
                 it.copy(episodeWatchedPendingKeys = it.episodeWatchedPendingKeys + pendingKeys)
             }
 
-            runCatching {
+            val batchError = runCatching {
                 val progressList = unwatched.map { buildCompletedEpisodeProgress(meta, it) }
                 watchProgressRepository.markAsCompletedBatch(progressList)
             }.onFailure { error ->
                 Log.w(TAG, "Failed to batch mark season $season as watched: ${error.message}")
-            }
+            }.exceptionOrNull()
 
             _uiState.update {
                 it.copy(episodeWatchedPendingKeys = it.episodeWatchedPendingKeys - pendingKeys)
             }
             reevaluateSeriesWatchedBadge()
-            showMessage(localizedContext.getString(R.string.detail_marked_episodes_watched, unwatched.size))
+            if (batchError != null) {
+                // iGuani: no success message (and no lasting checkmarks) when the change did not go through
+                _optimisticMarks -= optimisticKeys
+                showMessage("Couldn't update: ${batchError.message ?: "try again"}", isError = true)
+            } else {
+                showMessage(localizedContext.getString(R.string.detail_marked_episodes_watched, unwatched.size))
+            }
         }
     }
 
@@ -3178,7 +3184,7 @@ class MetaDetailsViewModel @Inject constructor(
                 it.copy(episodeWatchedPendingKeys = it.episodeWatchedPendingKeys + pendingKeys)
             }
 
-            runCatching {
+            val batchError = runCatching {
                 val episodeTriples = watched.map { Triple(it.season!!, it.episode!!, it.id) }
                 watchProgressRepository.removeFromHistoryBatch(
                     contentId = _effectiveContentId.value,
@@ -3187,13 +3193,19 @@ class MetaDetailsViewModel @Inject constructor(
                 )
             }.onFailure { error ->
                 Log.w(TAG, "Failed to batch unmark season $season: ${error.message}")
-            }
+            }.exceptionOrNull()
 
             _uiState.update {
                 it.copy(episodeWatchedPendingKeys = it.episodeWatchedPendingKeys - pendingKeys)
             }
             reevaluateSeriesWatchedBadge()
-            showMessage(localizedContext.getString(R.string.detail_marked_episodes_unwatched, watched.size))
+            if (batchError != null) {
+                // iGuani: no success message (and no lasting checkmarks) when the change did not go through
+                _optimisticUnmarks -= optimisticKeys
+                showMessage("Couldn't update: ${batchError.message ?: "try again"}", isError = true)
+            } else {
+                showMessage(localizedContext.getString(R.string.detail_marked_episodes_unwatched, watched.size))
+            }
         }
     }
 
@@ -3233,18 +3245,24 @@ class MetaDetailsViewModel @Inject constructor(
                 it.copy(episodeWatchedPendingKeys = it.episodeWatchedPendingKeys + pendingKeys)
             }
 
-            runCatching {
+            val batchError = runCatching {
                 val progressList = unwatched.map { buildCompletedEpisodeProgress(meta, it) }
                 watchProgressRepository.markAsCompletedBatch(progressList)
             }.onFailure { error ->
                 Log.w(TAG, "Failed to batch mark previous episodes as watched: ${error.message}")
-            }
+            }.exceptionOrNull()
 
             _uiState.update {
                 it.copy(episodeWatchedPendingKeys = it.episodeWatchedPendingKeys - pendingKeys)
             }
             reevaluateSeriesWatchedBadge()
-            showMessage(localizedContext.getString(R.string.detail_marked_previous_watched, unwatched.size))
+            if (batchError != null) {
+                // iGuani: no success message (and no lasting checkmarks) when the change did not go through
+                _optimisticMarks -= optimisticKeys
+                showMessage("Couldn't update: ${batchError.message ?: "try again"}", isError = true)
+            } else {
+                showMessage(localizedContext.getString(R.string.detail_marked_previous_watched, unwatched.size))
+            }
         }
     }
 

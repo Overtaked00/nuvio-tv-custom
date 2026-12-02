@@ -142,7 +142,10 @@ fun ContinueWatchingSection(
     onStartFromBeginning: (ContinueWatchingItem) -> Unit = {},
     showManualPlayOption: Boolean = false,
     onPlayManually: (ContinueWatchingItem) -> Unit = {},
-    onMarkWatched: (ContinueWatchingItem) -> Unit = {},
+    /** null hides "Mark as watched" (a caller that can't do it must not show a no-op). */
+    onMarkWatched: ((ContinueWatchingItem) -> Unit)? = null,
+    /** false hides "Remove from Continue Watching". */
+    showRemove: Boolean = true,
     modifier: Modifier = Modifier,
     title: String? = null,
     focusedItemIndex: Int = -1,
@@ -328,10 +331,13 @@ fun ContinueWatchingSection(
                 onPlayManually(menuItem)
                 optionsItem = null
             },
-            onMarkWatched = {
-                pendingFocusIndex = if (items.size <= 1) null else minOf(lastFocusedIndex, items.lastIndex)
-                onMarkWatched(menuItem)
-                optionsItem = null
+            showRemove = showRemove,
+            onMarkWatched = onMarkWatched?.let { markWatched ->
+                {
+                    pendingFocusIndex = if (items.size <= 1) null else minOf(lastFocusedIndex, items.lastIndex)
+                    markWatched(menuItem)
+                    optionsItem = null
+                }
             }
         )
     }
@@ -1229,6 +1235,22 @@ fun ContinueWatchingOptionsDialog(
     }
 
     val detailsFocusRequester = remember { FocusRequester() }
+    // iGuani: every change confirms itself with a short toast
+    val toastContext = androidx.compose.ui.platform.LocalContext.current
+    val removedToast = stringResource(R.string.iguani_cw_removed_toast)
+    val markedToast = stringResource(R.string.iguani_cw_marked_toast)
+    val toast: (String) -> Unit = { msg -> android.widget.Toast.makeText(toastContext, msg, android.widget.Toast.LENGTH_SHORT).show() }
+    val markSeason = when (item) {
+        is ContinueWatchingItem.InProgress -> item.progress.season?.takeIf { item.progress.episode != null }
+        is ContinueWatchingItem.NextUp -> item.info.season
+    }
+    val markEpisode = when (item) {
+        is ContinueWatchingItem.InProgress -> item.progress.episode
+        is ContinueWatchingItem.NextUp -> item.info.episode
+    }
+    val markWatchedSub = if (markSeason != null && markEpisode != null) {
+        stringResource(R.string.iguani_cw_mark_watched_episode_sub, markSeason, markEpisode)
+    } else stringResource(R.string.iguani_cw_mark_watched_sub)
 
     LaunchedEffect(Unit) {
         detailsFocusRequester.requestFocus()
@@ -1262,7 +1284,8 @@ fun ContinueWatchingOptionsDialog(
         if (onMarkWatched != null && item.canMarkWatched()) {
             PanelActionRow(
                 label = stringResource(R.string.hero_mark_watched),
-                onClick = onMarkWatched
+                subtitle = markWatchedSub,
+                onClick = { onMarkWatched(); toast(markedToast) }
             )
         }
 
@@ -1276,7 +1299,8 @@ fun ContinueWatchingOptionsDialog(
         if (showRemove) {
             PanelActionRow(
                 label = stringResource(R.string.cw_action_remove),
-                onClick = onRemove
+                subtitle = stringResource(R.string.iguani_cw_remove_sub),
+                onClick = { onRemove(); toast(removedToast) }
             )
         }
 

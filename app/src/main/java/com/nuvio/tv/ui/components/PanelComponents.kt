@@ -98,7 +98,9 @@ internal fun PanelActionRow(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     focusRequester: FocusRequester? = null,
-    onFocused: (() -> Unit)? = null
+    onFocused: (() -> Unit)? = null,
+    /** Optional second line explaining what the action does. */
+    subtitle: String? = null
 ) {
     val contentAlpha = if (enabled) 1f else 0.45f
     val v2 = LocalV2Appearance.current != null
@@ -138,13 +140,32 @@ internal fun PanelActionRow(
                     modifier = Modifier.width(16.dp).height(16.dp)
                 )
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = contentAlpha),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (subtitle.isNullOrBlank()) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = contentAlpha),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            } else {
+                androidx.compose.foundation.layout.Column {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = contentAlpha),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = contentAlpha * 0.65f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
 }

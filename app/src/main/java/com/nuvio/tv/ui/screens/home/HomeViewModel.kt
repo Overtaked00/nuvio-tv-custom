@@ -1025,8 +1025,10 @@ class HomeViewModel @Inject constructor(
             val dismissedNextUp = traktSettingsDataStore.dismissedNextUpKeys.first()
             // Render cached items immediately — don't wait for Trakt/allProgress.
             // The pipeline will replace these with live data once it completes.
+            val cwHidden = com.nuvio.tv.core.sync.IGuaniCwHidden.hidden.value
             val inProgressItems = cachedInProgress
                 .filter { !watchProgressRepository.isDroppedShow(it.contentId) }
+                .filterNot { com.nuvio.tv.core.sync.IGuaniCwHidden.isHidden(it.contentId, it.lastWatched, cwHidden) }
                 .map { cached ->
                     ContinueWatchingItem.InProgress(
                         progress = com.nuvio.tv.domain.model.WatchProgress(
@@ -1055,6 +1057,7 @@ class HomeViewModel @Inject constructor(
                 }
             val nextUpItems = cachedNextUp
                 .filter { !watchProgressRepository.isDroppedShow(it.contentId) }
+                .filterNot { com.nuvio.tv.core.sync.IGuaniCwHidden.isHidden(it.contentId, it.lastWatched, cwHidden) }
                 .filter { nextUpDismissKey(it.contentId, it.seedSeason, it.seedEpisode) !in dismissedNextUp }
                 .map { cached ->
                 ContinueWatchingItem.NextUp(
@@ -1121,6 +1124,14 @@ class HomeViewModel @Inject constructor(
 
     private fun markContinueWatchingWatched(item: ContinueWatchingItem) {
         if (!item.canMarkWatched()) return
+        // iGuani: the card leaves the row at once (the next episode of a show takes its place when the pipeline
+        // runs), instead of staying until the next refresh.
+        _uiState.update { state ->
+            state.copy(
+                continueWatchingItems = state.continueWatchingItems.filterNot { it === item || it == item },
+                upcomingItems = state.upcomingItems.filterNot { it === item || it == item }
+            )
+        }
         viewModelScope.launch {
             runCatching { watchProgressRepository.markAsCompleted(item.toCompletedProgress()) }
                 .onFailure { error -> Log.w(TAG, "Failed to mark continue watching item as watched", error) }

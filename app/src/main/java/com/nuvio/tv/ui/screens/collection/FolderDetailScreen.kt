@@ -733,7 +733,16 @@ private fun TabbedGridContent(
 class IguaniContinueWatching(
     val items: List<ContinueWatchingItem>,
     val onResume: (ContinueWatchingItem) -> Unit,
+    val onStartOver: (ContinueWatchingItem) -> Unit = onResume,
+    /** null hides the option (Home's view model not reachable). */
+    val onRemove: ((ContinueWatchingItem) -> Unit)? = null,
+    val onMarkWatched: ((ContinueWatchingItem) -> Unit)? = null,
 )
+
+fun ContinueWatchingItem.iguaniCwContentId(): String = when (this) {
+    is ContinueWatchingItem.InProgress -> progress.contentId
+    is ContinueWatchingItem.NextUp -> info.contentId
+}
 val LocalIguaniContinueWatching = androidx.compose.runtime.staticCompositionLocalOf<IguaniContinueWatching?> { null }
 
 /** iGuani: the Continue Watching item highlighted on a service page (drives the big banner); null otherwise. */
@@ -1105,7 +1114,10 @@ private fun RowsContent(
                                     is ContinueWatchingItem.NextUp -> onNavigateToDetail(item.info.contentId, item.info.contentType, "")
                                 }
                             },
-                            onRemoveItem = {},
+                            onRemoveItem = iguaniCw.onRemove ?: {},
+                            showRemove = iguaniCw.onRemove != null,
+                            onStartFromBeginning = iguaniCw.onStartOver,
+                            onMarkWatched = iguaniCw.onMarkWatched,
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
                         )
                         }

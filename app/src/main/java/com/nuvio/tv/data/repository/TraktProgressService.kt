@@ -989,6 +989,17 @@ class TraktProgressService @Inject constructor(
             }
             updateWatchedShowSeedOptimistically(effectiveProgress)
         }
+        // iGuani: a history add leaves Trakt's paused playback entry in place, and a paused (in-progress) entry is
+        // never suppressed as "known watched", so a movie marked watched from Continue Watching came straight back.
+        // Clear the playback entry of what was just marked.
+        runCatching {
+            deletePlaybackEntries(
+                contentId = effectiveProgress.contentId,
+                isMovie = progress.contentType.equals("movie", ignoreCase = true),
+                season = effectiveProgress.season,
+                episode = effectiveProgress.episode
+            )
+        }.onFailure { Log.w(TAG, "markAsWatched: playback cleanup failed", it) }
         // Invalidate playback cache and remove completed item from CW immediately.
         cachedMoviesPlayback = null
         cachedEpisodesPlayback = null
@@ -1028,7 +1039,7 @@ class TraktProgressService @Inject constructor(
 
         val target = contentId.trim()
         playbackMovies
-            .filter { normalizeContentId(it.movie?.ids) == target }
+            .filter { playbackIdsMatch(it.movie?.ids, target) }
             .forEach { item ->
                 item.id?.let { playbackId ->
                     Log.d(TAG, "removeProgress deleting movie playbackId=$playbackId")
@@ -1040,7 +1051,7 @@ class TraktProgressService @Inject constructor(
 
         playbackEpisodes
             .filter { item ->
-                val sameContent = normalizeContentId(item.show?.ids) == target
+                val sameContent = playbackIdsMatch(item.show?.ids, target)
                 val sameEpisode = if (season != null && episode != null) {
                     item.episode?.season == season && item.episode.number == episode
                 } else {
@@ -1062,6 +1073,47 @@ class TraktProgressService @Inject constructor(
 
         Log.d(TAG, "removeProgress refreshNow contentId=$contentId")
         refreshNow()
+    }
+
+    /**
+     * iGuani: a playback entry belongs to [target] when any of its ids does (the card may carry tmdb:/trakt: while
+     * Trakt's preferred id is the IMDb one); exact matching left the entry, and the card came back on refresh.
+     */
+    private fun playbackIdsMatch(ids: com.nuvio.tv.data.remote.dto.trakt.TraktIdsDto?, target: String): Boolean {
+        if (ids == null || target.isBlank()) return false
+        if (normalizeContentId(ids) == target) return true
+        val t = target.lowercase()
+        return listOfNotNull(
+            ids.imdb?.lowercase(),
+            ids.tmdb?.let { "tmdb:$it" },
+            ids.trakt?.let { "trakt:$it" },
+            ids.tvdb?.let { "tvdb:$it" }
+        ).any { it == t }
+    }
+
+    /** Deletes Trakt playback (paused) entries of one movie, or of one episode of a show. */
+    private suspend fun deletePlaybackEntries(contentId: String, isMovie: Boolean, season: Int?, episode: Int?) {
+        val target = contentId.trim()
+        if (isMovie) {
+            getPlayback("movies", force = true).orEmpty()
+                .filter { playbackIdsMatch(it.movie?.ids, target) }
+                .forEach { item ->
+                    item.id?.let { playbackId ->
+                        traktAuthService.executeAuthorizedWriteRequest { authHeader -> traktApi.deletePlayback(authHeader, playbackId) }
+                    }
+                }
+        } else if (season != null && episode != null) {
+            getPlayback("episodes", force = true).orEmpty()
+                .filter { item ->
+                    playbackIdsMatch(item.show?.ids, target) &&
+                        item.episode?.season == season && item.episode.number == episode
+                }
+                .forEach { item ->
+                    item.id?.let { playbackId ->
+                        traktAuthService.executeAuthorizedWriteRequest { authHeader -> traktApi.deletePlayback(authHeader, playbackId) }
+                    }
+                }
+        }
     }
 
     suspend fun removeFromHistory(contentId: String, videoId: String? = null, season: Int?, episode: Int?) {

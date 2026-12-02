@@ -60,7 +60,15 @@ class TraktTrackingLibraryProvider @Inject constructor(
         currentMembership: Map<String, Boolean>
     ): Map<String, Boolean> {
         val watchlistKey = TraktLibraryService.WATCHLIST_KEY
-        return currentMembership + (watchlistKey to (currentMembership[watchlistKey] != true))
+        // iGuani: the toggle reads "Remove from Library" whenever the title is in ANY Trakt list (watchlist or a
+        // personal list). Flipping only the watchlist turned a personal-list-only title's "Remove" into an add to
+        // the watchlist. Remove now takes it out of every list that puts it in the library; Add uses the watchlist.
+        val inLibrary = currentMembership.any { (key, member) -> member && recognizesListKey(key) }
+        return if (inLibrary) {
+            currentMembership.mapValues { (key, member) -> if (recognizesListKey(key)) false else member }
+        } else {
+            currentMembership + (watchlistKey to true)
+        }
     }
 
     override suspend fun getMembershipSnapshot(item: LibraryEntryInput) =
