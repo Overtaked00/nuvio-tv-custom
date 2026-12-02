@@ -60,12 +60,23 @@ internal suspend fun switchToNextLiveLink(controller: PlayerRuntimeController, t
     fun lang(i: Int) = LiveLinkSpeed.languageRank(links.links[i])
     fun ratio(i: Int) = LiveLinkSpeed.ratioOf(links.links[i].getStreamUrl())
     fun smooth(i: Int) = ratio(i)?.let { it < LiveLinkSpeed.KEEPS_UP } == true
-    fun ok(i: Int) = alive(i) && !LiveLinkSpeed.isSlow(channelId, links.links[i].getStreamUrl())
-    val rank = compareBy<Int>({ lang(it) }, { if (smooth(it)) 0 else 1 }, { -LiveLinkSpeed.quality(links.links[it]) },
+    // iGuani (build 57): manual-only links ("Channel feed · may show another event") are never switched to; the
+    // plugin's ✅ RECOMMENDED goes first unless measured slow or stalled here; then ✅ links before unmarked before
+    // 🟡/⏳/❔ ones (LiveLinkSpeed.tier), and only inside a tier the language / smooth / quality rule.
+    fun manual(i: Int) = LiveLinkSpeed.isManualOnly(links.links[i])
+    fun tier(i: Int): Int {
+        val t = LiveLinkSpeed.tier(links.links[i])
+        return if (t == LiveLinkSpeed.TIER_RECOMMENDED && LiveLinkSpeed.isKnownBad(channelId, links.links[i])) LiveLinkSpeed.TIER_CHECKED else t
+    }
+    fun ok(i: Int) = !manual(i) && alive(i) && !LiveLinkSpeed.isSlow(channelId, links.links[i].getStreamUrl())
+    val rank = compareBy<Int>({ tier(it) }, { lang(it) }, { if (smooth(it)) 0 else 1 }, { -LiveLinkSpeed.quality(links.links[it]) },
         { if (smooth(it)) ratio(it) ?: 0.0 else 0.0 })
     val pick = order.filter { ok(it) }.sortedWith(rank).firstOrNull()
-        ?: order.filter { alive(it) }.minByOrNull { lang(it) }
-        ?: order.first()
+        ?: order.filter { !manual(it) && alive(it) }.sortedWith(compareBy<Int>({ tier(it) }, { lang(it) })).firstOrNull()
+        ?: run {
+            toast("No other link for this game right now")
+            return false
+        }
     val note = LiveLinkSpeed.note(links.links[pick].getStreamUrl())
     toast("Switching to link ${pick + 1} of $n" + (note?.let { " · $it" } ?: ""))
     controller.switchToSourceStream(links.links[pick])

@@ -25,6 +25,8 @@ internal object SourceFailoverSelection {
 
     fun isAutoFailoverPlayable(stream: Stream, season: Int?, episode: Int?): Boolean {
         if (stream.isExternal()) return false
+        // iGuani: a channel feed that may show another event is for a manual choice only
+        if (com.nuvio.tv.core.player.LiveLinkSpeed.isManualOnly(stream)) return false
         if (isUsenet(stream)) return false
         if (stream.serverTarget != null) return true
         when (stream.debridCacheStatus?.state) {

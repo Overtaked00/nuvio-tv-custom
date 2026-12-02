@@ -120,15 +120,56 @@ object LiveLinkSpeed {
         }
     }
 
+    private val MANUAL_ONLY = Regex("""may show another event|channel feed""", RegexOption.IGNORE_CASE)
+    private val RECOMMENDED = Regex("""recommended|𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗""", RegexOption.IGNORE_CASE)
+
+    private fun text(s: Stream) = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
+
     /**
-     * Tunes start with the best of what was measured, but speed NEVER lifts a link above one with a better language
-     * (a fast Chinese feed must not start before the English ones). Links are grouped by [languageRank]; within a
-     * group: links that keep up first — the HIGHEST quality of those (1080p > 720p > SD/unknown; a smooth SD link
-     * never beats a smooth HD one), then a long playlist window before a short one, then the faster — then the
-     * unmeasured ones in their order (the plugin's RECOMMENDED first), then links measured too slow, and links that
-     * stalled on this TV last. A worse language group goes first only when every link of the better groups was
-     * measured too slow or stalled here. [pluginOrder]: the list is a plugin's, whose first link is its RECOMMENDED.
-     * Measured links get their note in the title.
+     * A link the plugin lists for a manual choice only: a channel's own feed that may be showing another event
+     * ("Channel feed · may show another event"). Never started automatically (tune, fallback, auto-switch): a 1080p
+     * beIN channel feed that wasn't carrying Jazz–Warriors once won the quality-first rule.
+     */
+    fun isManualOnly(s: Stream): Boolean = MANUAL_ONLY.containsMatchIn(text(s))
+
+    fun isRecommended(s: Stream): Boolean = RECOMMENDED.containsMatchIn(text(s))
+
+    const val TIER_RECOMMENDED = 0
+    const val TIER_CHECKED = 1
+    const val TIER_UNMARKED = 2
+    const val TIER_UNSURE = 3
+    const val TIER_MANUAL = 9
+
+    /**
+     * Where a link may start from: the plugin's ✅ RECOMMENDED, then its other ✅ links (checked, working), then links
+     * with no mark (other add-ons), then 🟡 / ⏳ / ❔ ones (slow or unchecked), and manual-only links never.
+     */
+    fun tier(s: Stream): Int {
+        if (isManualOnly(s)) return TIER_MANUAL
+        if (isRecommended(s)) return TIER_RECOMMENDED
+        val name = s.name.orEmpty().trimStart()
+        return when {
+            name.startsWith("✅") -> TIER_CHECKED
+            name.startsWith("🟡") || name.startsWith("⏳") || name.startsWith("❔") -> TIER_UNSURE
+            else -> TIER_UNMARKED
+        }
+    }
+
+    /** Measured too slow on this TV (ratio >= [KEEPS_UP]) or stalled here in the last 30 min. */
+    fun isKnownBad(channelId: String?, s: Stream): Boolean {
+        val url = s.getStreamUrl() ?: return false
+        if (isSlow(channelId, url)) return true
+        return (fresh(url)?.ratio ?: return false) >= KEEPS_UP
+    }
+
+    /**
+     * Tune order. 1) The plugin's ✅ RECOMMENDED starts unless this TV measured it slow or it stalled here. 2) Then
+     * the other links by [tier]: ✅ before unmarked before 🟡/⏳/❔ (a bad RECOMMENDED drops among the ✅ ones).
+     * 3) Inside a tier, by language (speed never lifts a link above a better language group), then links that keep
+     * up first — the HIGHEST quality of those, then a long playlist window, then the faster — then unmeasured ones
+     * in their order, then links measured too slow, links that stalled on this TV last. 4) Manual-only links
+     * ([isManualOnly]) go to the very end and are never auto-picked (see StreamAutoPlaySelector).
+     * [pluginOrder]: the list is a plugin's, whose first link is its RECOMMENDED. Measured links get their note.
      */
     fun order(channelId: String?, streams: List<Stream>, pluginOrder: Boolean = false): List<Stream> {
         if (streams.size < 2 && streams.none { note(it.getStreamUrl()) != null }) return streams
@@ -138,12 +179,17 @@ object LiveLinkSpeed {
             val r = fresh(url ?: return 1) ?: return 1
             return if (r.ratio < KEEPS_UP) 0 else 2
         }
-        class Ranked(val index: Int, val stream: Stream, val lang: Int, val bucket: Int)
-        val ranked = streams.mapIndexed { i, st -> Ranked(i, st, languageRank(st, pluginOrder && i == 0), bucket(st)) }
-        // The best language group with a link that is not known to be bad (measured slow / stalled here) leads.
-        val leadLang = ranked.filter { it.bucket <= 1 }.minOfOrNull { it.lang }
-        val sorted = ranked.sortedWith(compareBy<Ranked>({ r ->
-            if (leadLang != null && r.lang == leadLang) -1 else r.lang
+        class Ranked(val index: Int, val stream: Stream, val lang: Int, val bucket: Int, val tier: Int)
+        val ranked = streams.mapIndexed { i, st ->
+            val b = bucket(st)
+            var t = tier(st)
+            if (t == TIER_RECOMMENDED && b >= 2) t = TIER_CHECKED        // measured slow / stalled: no longer first
+            Ranked(i, st, languageRank(st, pluginOrder && i == 0), b, t)
+        }
+        // Per tier, the best language group with a link that is not known to be bad leads.
+        val leadLang = ranked.filter { it.bucket <= 1 }.groupBy { it.tier }.mapValues { (_, rs) -> rs.minOf { it.lang } }
+        val sorted = ranked.sortedWith(compareBy<Ranked>({ it.tier }, { r ->
+            if (leadLang[r.tier] == r.lang) -1 else r.lang
         }, { it.bucket }, { r ->
             if (r.bucket == 0) -quality(r.stream) else 0
         }, { r ->

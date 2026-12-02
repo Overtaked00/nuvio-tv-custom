@@ -153,6 +153,10 @@ object StreamAutoPlaySelector {
         debridStreamPreferences: DebridStreamPreferences? = null,
         target: SmartBestRank.Target? = null
     ): Stream? {
+        // iGuani: live links for a manual choice only ("Channel feed · may show another event") never start by
+        // themselves, not on the tune and not as a fallback.
+        @Suppress("NAME_SHADOWING")
+        val streams = streams.filterNot { LiveLinkSpeed.isManualOnly(it) }
         if (streams.isEmpty()) return null
 
         val effectiveSource = if (!AppFeaturePolicy.pluginsEnabled && source == StreamAutoPlaySource.ENABLED_PLUGINS_ONLY) {
