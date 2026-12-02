@@ -215,7 +215,8 @@ fun CalendarScreen(
                             formats = formats,
                             performance = performance,
                             onOpen = open,
-                            onOptions = { optionsRow = it }
+                            onOptions = { optionsRow = it },
+                            onOpenGame = onOpenSportsGame
                         )
                         CalendarViewMode.LIST -> CalendarListView(
                             viewModel = viewModel,

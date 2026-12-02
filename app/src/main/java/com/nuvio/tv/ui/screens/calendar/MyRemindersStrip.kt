@@ -66,15 +66,20 @@ internal sealed class MyReminder(val key: String, val atMs: Long, val title: Str
             if (reminder.everyNew) listOf("new episodes", channel?.name ?: reminder.channelName).filter { it.isNotBlank() }.joinToString(" · ")
             else reminder.channelName, channel?.logo)
 
-    /** [teamOnly]: no alert of its own, it shows because the viewer follows a team playing. */
-    class Game(val game: SportsGame, val teamOnly: Boolean) :
-        MyReminder("game|${game.id}", game.startMs ?: 0L, game.title, game.league + (game.network.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
+    /**
+     * [teamOnly]: no alert of its own, it shows because the viewer follows a team playing. [scheduled]: from the
+     * followed team's ESPN schedule (FollowedTeamSchedule), not today's board.
+     */
+    class Game(val game: SportsGame, val teamOnly: Boolean, val scheduled: Boolean = false) :
+        MyReminder("game|${game.id}", game.startMs ?: 0L,
+            if (scheduled) FollowedTeamSchedule.titleOf(game) else game.title,
+            game.league + (game.network.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
             game.home?.logo ?: game.poster)
 }
 
 internal const val NO_TIME = Long.MAX_VALUE
 
-private fun whenText(ms: Long, now: Long): String {
+internal fun whenText(ms: Long, now: Long): String {
     if (ms == NO_TIME) return "no new airing listed yet"
     val c = Calendar.getInstance().apply { timeInMillis = ms }
     val today = Calendar.getInstance().apply { timeInMillis = now }
@@ -120,6 +125,15 @@ internal fun myReminders(now: Long): List<MyReminder> {
             if (own || mine) out += MyReminder.Game(g, teamOnly = !own)
         }
     }
+    // followed teams' next 7 days (ESPN schedules), the ones today's board doesn't already list
+    val remind = SportsStore.reminders()
+    val listed = out.filterIsInstance<MyReminder.Game>().map { it.game.id }.toHashSet()
+    for (g in FollowedTeamSchedule.games.value) {
+        if (g.id in listed) continue
+        val start = g.startMs ?: continue
+        if (start <= now && g.state != "in") continue
+        out += MyReminder.Game(g, teamOnly = g.id !in remind, scheduled = true)
+    }
     return out.sortedBy { it.atMs }
 }
 
@@ -146,8 +160,12 @@ internal fun MyRemindersStrip(
         if (SportsStore.anythingWatched()) SportsRepository.load()
         now = System.currentTimeMillis()
         tick++
+        // followed teams' schedules: one request per team, only when its copy is older than 6 h
+        if (SportsStore.teams().isNotEmpty()) FollowedTeamSchedule.refresh(context)
+        tick++
     }
-    val entries = remember(tick, now) { myReminders(now) }
+    val schedule = FollowedTeamSchedule.games.value
+    val entries = remember(tick, now, schedule) { myReminders(now) }
     if (entries.isEmpty()) return
     var menuFor by remember { mutableStateOf<MyReminder?>(null) }
     Column(modifier.fillMaxWidth()) {
@@ -155,7 +173,13 @@ internal fun MyRemindersStrip(
             fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
             items(entries, key = { it.key }) { item ->
-                ReminderCard(item, now) { menuFor = item }
+                ReminderCard(item, now) {
+                    if (item is MyReminder.Game && (item.scheduled || item.teamOnly)) {
+                        // a followed team's game: its page when it's today / on the board, else "Alert me" on/off
+                        FollowedTeamSchedule.press(context, item.game, onOpenGame)
+                        tick++
+                    } else menuFor = item
+                }
             }
         }
     }
@@ -196,18 +220,29 @@ internal fun MyRemindersStrip(
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun ReminderCard(item: MyReminder, now: Long, onClick: () -> Unit) {
+internal fun ReminderCard(item: MyReminder, now: Long, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     val context = LocalContext.current
     Card(
         onClick = onClick,
-        modifier = Modifier.width(280.dp).height(72.dp),
+        modifier = modifier.width(280.dp).height(72.dp),
         shape = CardDefaults.shape(shape = shape),
         scale = CardDefaults.scale(focusedScale = 1.04f),
         border = CardDefaults.border(focusedBorder = androidx.tv.material3.Border(BorderStroke(2.dp, Color.White), shape = shape)),
         colors = CardDefaults.colors(containerColor = Color(0xFF1C1E26), focusedContainerColor = Color(0xFF2C2F3A))
     ) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            val pair = (item as? MyReminder.Game)?.game?.let { g -> g.away?.logo?.let { a -> g.home?.logo?.let { h -> a to h } } }
+            if (pair != null) {
+                // both teams' logos
+                Row(Modifier.height(50.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF2F3F5)).padding(5.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    listOf(pair.first, pair.second).forEach { url ->
+                        val req = remember(url) { ImageRequest.Builder(context).data(url).size(80).build() }
+                        AsyncImage(model = req, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(30.dp))
+                    }
+                }
+            } else
             Box(Modifier.size(50.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF2F3F5)).padding(5.dp), contentAlignment = Alignment.Center) {
                 val url = item.image
                 if (url != null) {
@@ -221,8 +256,13 @@ private fun ReminderCard(item: MyReminder, now: Long, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(item.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val live = item is MyReminder.Game && item.game.isLive
+                val sched = item as? MyReminder.Game
                 Text(
-                    if (item.atMs == NO_TIME) item.line else "${item.line} · " + if (live) "live now" else whenText(item.atMs, now),
+                    if (sched != null && sched.scheduled) {
+                        // "Wed 7:30 PM · ESPN · 🔔"
+                        listOfNotNull(if (live) "live now" else whenText(item.atMs, now), sched.game.network.takeIf { it.isNotBlank() },
+                            if (!sched.teamOnly) "🔔" else null).joinToString(" · ")
+                    } else if (item.atMs == NO_TIME) item.line else "${item.line} · " + if (live) "live now" else whenText(item.atMs, now),
                     color = if (live) Color(0xFFFF5A5F) else Color(0xFFB4B7C3), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }

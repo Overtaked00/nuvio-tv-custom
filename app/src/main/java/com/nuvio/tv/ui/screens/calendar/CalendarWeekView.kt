@@ -78,6 +78,11 @@ import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
+import androidx.compose.runtime.mutableIntStateOf
+import com.nuvio.tv.ui.screens.sports.SportsGame
+import com.nuvio.tv.ui.screens.sports.SportsStore
 import kotlinx.coroutines.launch
 
 private const val WEEK_CARDS_ACROSS = 4
@@ -148,14 +153,23 @@ internal fun CalendarWeekView(
     formats: CalendarFormats,
     performance: Boolean,
     onOpen: (CalendarRow) -> Unit,
-    onOptions: (CalendarRow) -> Unit
+    onOptions: (CalendarRow) -> Unit,
+    /** iGuani: OK on a followed team's game that is today / on the board. */
+    onOpenGame: (SportsGame) -> Unit = {}
 ) {
     val today = uiState.today ?: return
     val chosenStart by viewModel.weekStart.collectAsState()
     val filter by viewModel.filter.collectAsState()
     val weekStart = chosenStart ?: calendarWeekStart(today, formats.firstDayOfWeek)
     val week = remember(uiState.days, weekStart, filter) { buildCalendarWeek(uiState.days, weekStart, filter) }
-    val shelves = remember(week) { week.filterNot { it.isEmpty } }
+    // iGuani: followed teams' games (next 7 days) sit on their days too, after the day's titles
+    val schedule = FollowedTeamSchedule.games.value
+    val gameDays = remember(schedule) {
+        schedule.filter { it.startMs != null }.groupBy { Instant.ofEpochMilli(it.startMs!!).atZone(ZoneId.systemDefault()).toLocalDate() }
+    }
+    var gameTick by remember { mutableIntStateOf(0) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val shelves = remember(week, gameDays) { week.filter { !it.isEmpty || !gameDays[it.date].isNullOrEmpty() } }
     val shelfRequesters = remember(weekStart, filter, shelves.map { it.date }) { shelves.associate { it.date to FocusRequester() } }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -295,7 +309,19 @@ internal fun CalendarWeekView(
                         }
                     },
                     onOpen = onOpen,
-                    onOptions = onOptions
+                    onOptions = onOptions,
+                    games = gameDays[day.date].orEmpty(),
+                    gameTick = gameTick,
+                    onGameFocused = {
+                        focusedShelf[0] = index
+                        if (placed && (listState.firstVisibleItemIndex != index || listState.firstVisibleItemScrollOffset != 0)) {
+                            scope.launch { if (performance) listState.scrollToItem(index) else listState.animateScrollToItem(index) }
+                        }
+                    },
+                    onGame = { g ->
+                        FollowedTeamSchedule.press(context, g, onOpenGame)
+                        gameTick++
+                    }
                 )
             }
         }
@@ -522,7 +548,11 @@ private fun CalendarDayShelf(
     firstRequester: FocusRequester?,
     onFocused: (CalendarRow) -> Unit,
     onOpen: (CalendarRow) -> Unit,
-    onOptions: (CalendarRow) -> Unit
+    onOptions: (CalendarRow) -> Unit,
+    games: List<SportsGame> = emptyList(),
+    gameTick: Int = 0,
+    onGameFocused: () -> Unit = {},
+    onGame: (SportsGame) -> Unit = {}
 ) {
     Column(Modifier.fillMaxWidth()) {
         val (main, hint) = when (day.date) {
@@ -569,6 +599,18 @@ private fun CalendarDayShelf(
                         onOpen = onOpen,
                         onOptions = onOptions
                     )
+                }
+                // followed teams' games: "Lakers vs Rockets · Wed 7:30 PM · ESPN" with both logos
+                itemsIndexed(games, key = { _, g -> "game|${g.id}" }) { index, g ->
+                    val reminded = remember(gameTick, g.id) { g.id in SportsStore.reminders() }
+                    val item = MyReminder.Game(g, teamOnly = !reminded, scheduled = true)
+                    val first = index == 0 && day.cards.isEmpty()
+                    ReminderCard(
+                        item = item,
+                        now = System.currentTimeMillis(),
+                        modifier = (if (first && firstRequester != null) Modifier.focusRequester(firstRequester) else Modifier)
+                            .onFocusChanged { if (it.isFocused) onGameFocused() }
+                    ) { onGame(g) }
                 }
             }
             }
