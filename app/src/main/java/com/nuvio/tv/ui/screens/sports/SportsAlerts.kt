@@ -171,11 +171,17 @@ object SportsAlerts {
     }
 
     /** The next alert due on this board (once per game and kind). */
-    fun findDue(board: SportsBoard, now: Long): Alert? {
+    fun findDue(board: SportsBoard, now: Long, watchingId: String? = null): Alert? {
         val followed = SportsStore.teams()
         val close = SportsStore.closeAlerts()
         val remind = SportsStore.reminders()
         for (g in board.games) {
+            // Never alert about the game on screen: streams run behind live, so a "close game" card with the score
+            // spoils it (user report, Lakers game 2026-11-30). Mark it as told so it doesn't pop up right after either.
+            if (watchingId != null && g.streamId.equals(watchingId, true)) {
+                SportsStore.markAnnounced("close|${g.id}"); SportsStore.markAnnounced("start|${g.id}")
+                continue
+            }
             val mine = SportsStore.isMyGame(g, followed)
             if (g.isUpcoming && (mine || g.id in remind)) {
                 val start = g.startMs ?: continue
@@ -212,6 +218,16 @@ fun SportsAlertOverlay(navController: NavHostController) {
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route.orEmpty()
     val onPlayer = route.startsWith("player")
+    // the sports game being watched right now (stream / player screens carry its id), so its own alerts stay quiet
+    val watchingId: () -> String? = {
+        val e = navController.currentBackStackEntry
+        val r = e?.destination?.route.orEmpty()
+        if (r.startsWith("player") || r.startsWith("stream")) {
+            val a = e?.arguments
+            (a?.getString("contentId") ?: a?.getString("videoId"))?.let { java.net.URLDecoder.decode(it, "UTF-8") }
+                ?.takeIf { it.startsWith("sports:") }
+        } else null
+    }
     var board by remember { mutableStateOf(SportsRepository.cached) }
     SportsAlerts.onSwitch = { g ->
         g.streamId?.let { navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = g.title, poster = g.poster, contentId = it, contentName = g.title)) }
@@ -226,7 +242,7 @@ fun SportsAlertOverlay(navController: NavHostController) {
                     if (b != null) {
                         board = b
                         if (!SportsStore.muted && SportsAlerts.current.value == null) {
-                            SportsAlerts.findDue(b, System.currentTimeMillis())?.let { SportsAlerts.show(it) }
+                            SportsAlerts.findDue(b, System.currentTimeMillis(), watchingId())?.let { SportsAlerts.show(it) }
                         }
                     }
                 }
