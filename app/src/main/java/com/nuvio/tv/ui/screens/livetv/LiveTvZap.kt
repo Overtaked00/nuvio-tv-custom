@@ -173,6 +173,9 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     var showTick by remember { mutableIntStateOf(0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var linksRequested by remember(id) { mutableStateOf(false) }
+    // When the link list was last fetched. Live sources post new links during a game (2026-12-02: Lakers–Pelicans links
+    // went up at tip-off), so Switch link fetches again when the list is older than 90 s instead of showing the old one.
+    var linksAt by remember(id) { mutableLongStateOf(0L) }
     /** The one right-side panel over the bar: PANEL_LINKS / PANEL_INFO / PANEL_FOLLOW, or null. */
     var panel by remember(id) { mutableStateOf<String?>(null) }
     var game by remember(id) { mutableStateOf(if (isGame) SportsRepository.cached?.games?.firstOrNull { it.streamId.equals(id, true) } else null) }
@@ -396,6 +399,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
     LaunchedEffect(hudShown) {
         if (hudShown && !linksRequested) {
             linksRequested = true
+            linksAt = android.os.SystemClock.elapsedRealtime()
             controller.loadSourceStreams(forceRefresh = false)
         }
         if (hudShown) {
@@ -601,9 +605,13 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                         controller.onEvent(PlayerEvent.OnShowAudioOverlay, showPlaybackControls = false)
                     },
                     onSwitchLink = {
-                        if (!linksRequested) {
+                        val nowMs = android.os.SystemClock.elapsedRealtime()
+                        val stale = linksRequested && nowMs - linksAt > 90_000L &&
+                            !controller._uiState.value.isLoadingSourceStreams
+                        if (!linksRequested || stale) {
                             linksRequested = true
-                            controller.loadSourceStreams(forceRefresh = false)
+                            linksAt = nowMs
+                            controller.loadSourceStreams(forceRefresh = stale)
                         }
                         openPanel(PANEL_LINKS, HudButton.SWITCH)
                     },
