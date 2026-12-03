@@ -187,7 +187,9 @@ internal fun LiveLinkPanel(
         count = count,
         startIndex = start,
         focusKey = expanded,
-        key = { if (it >= visible.size) "more" else visible[it].stream.getStreamUrl() ?: "$it" },
+        // index in the key: two sources can list the same address (2026-12-02: "CH 1" and "SD SERVER" were one stream),
+        // and a duplicate list key crashes the app when "More links" expands
+        key = { if (it >= visible.size) "more" else "$it|${visible[it].stream.getStreamUrl().orEmpty()}" },
         onInteraction = onInteraction,
     ) { index, requester, focused ->
         if (index >= visible.size) {
