@@ -50,6 +50,43 @@ class LivePlaybackUiPolicyTest {
     }
 
     @Test
+    fun `mpv unseekable film with a known length is not live`() {
+        assertFalse(
+            LivePlaybackUiPolicy.mpvReportsLive(
+                unseekable = true, durationMs = 24 * 60_000L, durationGrew = false, firstFrameReady = true
+            )
+        )
+    }
+
+    @Test
+    fun `mpv unseekable stream without a length is live once the first frame is up`() {
+        assertFalse(
+            LivePlaybackUiPolicy.mpvReportsLive(
+                unseekable = true, durationMs = 0L, durationGrew = false, firstFrameReady = false
+            )
+        )
+        assertTrue(
+            LivePlaybackUiPolicy.mpvReportsLive(
+                unseekable = true, durationMs = 0L, durationGrew = false, firstFrameReady = true
+            )
+        )
+    }
+
+    @Test
+    fun `mpv growing length is live even when seekable`() {
+        assertTrue(
+            LivePlaybackUiPolicy.mpvReportsLive(
+                unseekable = false, durationMs = 90_000L, durationGrew = true, firstFrameReady = true
+            )
+        )
+        assertFalse(
+            LivePlaybackUiPolicy.mpvReportsLive(
+                unseekable = false, durationMs = 90_000L, durationGrew = false, firstFrameReady = true
+            )
+        )
+    }
+
+    @Test
     fun `live latch sticks after the player reported live once`() {
         val latched = LivePlaybackUiPolicy.nextLiveLatch(
             playerReportsLive = true,

@@ -45,6 +45,20 @@ object LivePlaybackUiPolicy {
     /** Growth past the first reading that marks a live stream (a VOD's duration only settles by a little). */
     const val LIVE_DURATION_GROWTH_MS = 10_000L
 
+    /**
+     * iGuani: whether MPV's readings mark a live stream. MPV's `seekable=no` alone is not live: a film from a server
+     * that does not answer byte ranges is unseekable too, and since one live reading latches for the whole playback
+     * that hid the timeline and every seek for the film. Unseekable counts only once the first frame is up (MPV has
+     * reported the requested media and its length by then) and no length is known, as with live HLS; a length that
+     * keeps growing ([DurationGrowth.grew]) still marks live.
+     */
+    fun mpvReportsLive(
+        unseekable: Boolean,
+        durationMs: Long,
+        durationGrew: Boolean,
+        firstFrameReady: Boolean
+    ): Boolean = durationGrew || (firstFrameReady && unseekable && durationMs <= 0L)
+
     fun isLivePlayback(
         playerReportsLive: Boolean,
         contentType: String?,

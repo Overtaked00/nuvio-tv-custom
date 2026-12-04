@@ -468,7 +468,12 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                         playbackPosition = pos,
                         duration = playerDuration,
                         bufferedPosition = (pos + cacheAheadMs).coerceAtLeast(pos),
-                        playerReportsLive = view.isLiveStreamNow() || mpvDurationGrowth.grew,
+                        playerReportsLive = LivePlaybackUiPolicy.mpvReportsLive(
+                            unseekable = view.isLiveStreamNow(),
+                            durationMs = playerDuration,
+                            durationGrew = mpvDurationGrowth.grew,
+                            firstFrameReady = firstFrameReady
+                        ),
                         isPlaying = playingForWatchClock
                     )
                     recordMpvSample(pos, cacheAheadMs, playingNow, cacheBuffering) { view.frameDrops() }
