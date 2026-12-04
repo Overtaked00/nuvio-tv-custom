@@ -715,8 +715,15 @@ class PlayerRuntimeController(
         get() = pauseIntent.paused
         set(value) { pauseIntent.paused = value }
     internal val pausedByUser: Boolean get() = pauseIntent.pausedByUser
-    /** Playback paused by a held scrub, not by the user; resumed when the seek commits. */
+    /** Playback paused by a held scrub, not by the user; a commit keeps it paused as the user's own pause. */
     internal var scrubHoldPaused = false
+    /**
+     * iGuani: where playback stood before the scrub that left it paused at a new spot, so Back can return there;
+     * null once the viewer plays on, seeks another way or no scrub is waiting.
+     */
+    internal var scrubUndoFromMs: Long? = null
+    /** Whether the film was playing before that scrub: Back then plays on from the old spot. */
+    internal var scrubUndoResume = false
     internal var scrubGlideJob: Job? = null
     internal var scrubGlideForward = true
     internal var seekingMode = com.nuvio.tv.data.local.SeekingMode.BALANCED

@@ -2000,7 +2000,10 @@ fun PlayerRuntimeController.onEvent(
     }
     when (event) {
         PlayerEvent.OnPlayPause -> {
-            if (finishSeekSettle(seek = true, reason = "ok")) return
+            // Play/Pause or OK during a scrub plays on from the spot picked (iGuani: the only way a scrub plays).
+            if (finishSeekSettle(seek = true, reason = "ok", resume = true)) return
+            // From here on the spot is the viewer's own: Back no longer returns to where the scrub began.
+            scrubUndoFromMs = null
             // A play/pause press during a held scrub is the user's own choice from here on.
             scrubHoldPaused = false
             dropPausedThumbnail()
@@ -2063,6 +2066,7 @@ fun PlayerRuntimeController.onEvent(
         }
         is PlayerEvent.OnSeekBy -> {
             if (_playbackTimeline.value.isLive) return
+            scrubUndoFromMs = null
             dropSeekSettle()
             stopScrubGlide()
             releaseScrubHold()
@@ -2154,6 +2158,7 @@ fun PlayerRuntimeController.onEvent(
         }
         is PlayerEvent.OnSeekTo -> {
             if (_playbackTimeline.value.isLive) return
+            scrubUndoFromMs = null
             dropSeekSettle()
             stopScrubGlide()
             releaseScrubHold()
@@ -2922,16 +2927,30 @@ private fun formatTorrentSpeed(context: android.content.Context, bytesPerSec: Lo
 internal fun PlayerRuntimeController.previewDisplayPosition(): Long? =
     pendingPreviewSeekPosition?.let { SeekThumbnails.landingFor(it) ?: it }
 
-/** Seeks to the pending target, if any, and lets a held playback go on. */
-private fun PlayerRuntimeController.commitPendingSeek() {
+/**
+ * Seeks to the pending target, if any. iGuani: a scrub never plays on by itself (like Netflix and Prime on a TV):
+ * unless [resume] (Play/Pause or OK pressed during the scrub) or a watch party (the room follows a seek on release),
+ * a playback the scrub held stays paused at the new spot as the viewer's own pause, and Back can return to where
+ * the scrub began ([undoScrub]).
+ */
+private fun PlayerRuntimeController.commitPendingSeek(resume: Boolean = false) {
     val target = pendingPreviewSeekPosition
     val tapBase = scrubTapBase
     scrubTapBase = null
     if (target == null) {
+        // Nothing was picked: a held playback goes on as it was.
         releaseScrubHold()
         return
     }
     pendingPreviewSeekExpiryJob?.cancel()
+    val stayPaused = !resume && partyBridge?.inParty != true
+    // Only a scrub that leaves playback paused can be undone (Fast's plain tap skips and plays on).
+    if (stayPaused && scrubUndoFromMs == null && (scrubHoldPaused || userPausedManually)) {
+        // Playback has not moved during the scrub, so this is still where it began.
+        scrubUndoFromMs = currentPlaybackPositionMs()?.coerceAtLeast(0L)
+        scrubUndoResume = scrubHoldPaused && !userPausedManually
+    }
+    if (!stayPaused) scrubUndoFromMs = null
     // Land on the keyframe whose thumbnail was shown; a tap without one steps past the one playing.
     val landing = SeekLanding.of(
         targetMs = target,
@@ -2940,18 +2959,73 @@ private fun PlayerRuntimeController.commitPendingSeek() {
         durationMs = currentPlaybackDurationMs()
     )
     seekPlaybackTo(landing.positionMs, landing.parameters)
+    val pausedNow = if (stayPaused) keepScrubHoldAsPause() else false
     releaseScrubHold()
+    // Play/OK on a scrub made while paused plays on from the new spot too.
+    val playAfter = resume && userPausedManually && partyBridge?.inParty != true
     updatePlaybackTimeline(currentPosition = landing.positionMs)
     pendingPreviewSeekPosition = null
     // Paused, the thumbnail of the landing stays up; playing on, nothing is left to show.
     val shownAfter = if (userPausedManually) target else null
     _uiState.update { it.copy(pendingPreviewSeekPosition = null, previewThumbPositionMs = shownAfter) }
     scheduleProgressSyncAfterSeek()
-    if (_uiState.value.showControls) {
+    if (playAfter) {
+        // The settle is closed by now, so this is a plain play from the paused spot.
+        onEvent(PlayerEvent.OnPlayPause)
+        return
+    }
+    if (pausedNow) {
+        // Paused by the scrub: the controls come up with focus on the timeline, as for a pause made at the remote,
+        // so Left/Right go on stepping and OK plays.
+        _uiState.update { it.copy(pauseFocusRequest = it.pauseFocusRequest + 1) }
+        showControlsTemporarily()
+    } else if (_uiState.value.showControls) {
         showControlsTemporarily()
     } else {
         showSeekOverlayTemporarily()
     }
+}
+
+/**
+ * Turns the pause a scrub held ([holdPlaybackForScrub]) into the viewer's own pause, with the bookkeeping of a
+ * pause made at the remote (scrobble, progress save, pause overlay). True when playback was held and now stays
+ * paused.
+ */
+internal fun PlayerRuntimeController.keepScrubHoldAsPause(): Boolean {
+    if (!scrubHoldPaused) return false
+    scrubHoldPaused = false
+    if (userPausedManually) return false
+    userPausedManually = true
+    if (isUsingMpvEngine()) {
+        stopMpvProgressUpdatesForPause()
+    } else {
+        schedulePausedOutputCheck()
+    }
+    stopWatchProgressSaving()
+    emitPauseScrobbleForCurrentProgress()
+    saveWatchProgress()
+    schedulePauseOverlay()
+    android.util.Log.d("ThumbWorker", "scrub: playback stays paused at the new spot")
+    return true
+}
+
+/**
+ * Back after a scrub left playback paused at a new spot: returns to where the scrub began and, when the film was
+ * playing then, plays on from there. False when there is nothing to undo.
+ */
+internal fun PlayerRuntimeController.undoScrub(): Boolean {
+    val from = scrubUndoFromMs ?: return false
+    val state = _uiState.value
+    scrubUndoFromMs = null
+    // Only while the scrub's bar is still up and nothing has played since; else Back does its usual job.
+    if (!userPausedManually || hasActivePlayIntent() || state.showPauseOverlay ||
+        !(state.showControls || state.showSeekOverlay)
+    ) return false
+    val resume = scrubUndoResume
+    android.util.Log.d(PlayerRuntimeController.TAG, "SEEK_SETTLE: undo toMs=$from resume=$resume")
+    onEvent(PlayerEvent.OnSeekTo(from))
+    if (resume) onEvent(PlayerEvent.OnPlayPause)
+    return true
 }
 
 /**
@@ -2991,8 +3065,11 @@ private fun PlayerRuntimeController.startSeekSettle() {
     if (_uiState.value.showControls) showControlsTemporarily() else showSeekOverlayTemporarily()
 }
 
-/** Ends an open settle: [seek] goes to the target, otherwise playback goes on where it was. False when none was open. */
-internal fun PlayerRuntimeController.finishSeekSettle(seek: Boolean, reason: String): Boolean {
+/**
+ * Ends an open settle: [seek] goes to the target (paused there unless [resume]), otherwise playback goes on where it
+ * was. False when none was open.
+ */
+internal fun PlayerRuntimeController.finishSeekSettle(seek: Boolean, reason: String, resume: Boolean = false): Boolean {
     if (!seekSettle.open) return false
     seekSettleJob?.let { job ->
         seekSettleJob = null
@@ -3007,7 +3084,7 @@ internal fun PlayerRuntimeController.finishSeekSettle(seek: Boolean, reason: Str
             "fromMs=${run.fromMs} taps=${run.presses}"
     )
     if (seek) {
-        commitPendingSeek()
+        commitPendingSeek(resume = resume)
         return true
     }
     scrubTapBase = null
@@ -3023,8 +3100,12 @@ internal fun PlayerRuntimeController.finishSeekSettle(seek: Boolean, reason: Str
     return true
 }
 
-/** Back during a settle: no seek, playback goes on where it was. */
-internal fun PlayerRuntimeController.cancelSeekSettle(): Boolean = finishSeekSettle(seek = false, reason = "back")
+/**
+ * Back during a settle: no seek, playback goes on where it was (playing again when the scrub held it). Back after a
+ * scrub that left playback paused at a new spot returns to where it began ([undoScrub]).
+ */
+internal fun PlayerRuntimeController.cancelSeekSettle(): Boolean =
+    finishSeekSettle(seek = false, reason = "back") || undoScrub()
 
 /** Forgets an open settle without touching playback or the pending target. */
 internal fun PlayerRuntimeController.dropSeekSettle() {

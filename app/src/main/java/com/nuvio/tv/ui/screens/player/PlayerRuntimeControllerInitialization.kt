@@ -2249,6 +2249,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                         _uiState.update { it.copy(isPlaying = isPlaying) }
                         if (isPlaying) {
                             userPausedManually = false
+                            scrubUndoFromMs = null
                             dropPausedThumbnail()
                             cancelPauseOverlay()
                             startProgressUpdates()
@@ -3459,6 +3460,7 @@ internal fun PlayerRuntimeController.resetLoadingOverlayForNewStream() {
     shouldEnforceAutoplayOnFirstReady = true
     userPausedManually = false
     scrubHoldPaused = false
+    scrubUndoFromMs = null
     timeoutRecoveryAttempts = 0
     hasRetriedCurrentStreamAfterUnexpectedNpe = false
     hasRetriedCurrentStreamAfterMediaPeriodHolderCrash = false
