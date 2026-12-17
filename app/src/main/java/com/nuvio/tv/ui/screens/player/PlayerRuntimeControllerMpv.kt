@@ -185,9 +185,12 @@ private fun PlayerRuntimeController.startMpvPlayback(
         view.applyHardwareDecodeMode(mpvHardwareDecodeModeSetting)
         applyMpvDirectDecodeMode(view)
         registerMpvEventRelay(view)
-        val initialResumePosition = resolvePendingInitialResumePosition()
-            .takeIf { it > 0L }
-            ?: (_uiState.value.pendingSeekPosition?.coerceAtLeast(0L) ?: 0L)
+        val initialResumePosition = PlayerStartPosition.forLive(
+            currentVideoId,
+            resolvePendingInitialResumePosition()
+                .takeIf { it > 0L }
+                ?: (_uiState.value.pendingSeekPosition?.coerceAtLeast(0L) ?: 0L)
+        )
         playbackAnalyticsDiagnostics.setStartupStartPosition(initialResumePosition)
         view.setMedia(url, headers, initialResumePosition)
         com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase())

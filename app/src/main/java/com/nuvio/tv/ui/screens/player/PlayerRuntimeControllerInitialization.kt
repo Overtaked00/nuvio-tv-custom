@@ -1855,9 +1855,10 @@ internal fun PlayerRuntimeController.initializePlayer(
                     pendingResumeProgress = null
                     _uiState.update { it.copy(pendingSeekPosition = null) }
                 }
-                val initialResumePosition = PlayerStartPosition.choose(startPositionMs, carriedOver) {
-                    resolvePendingInitialResumePosition()
-                }
+                val initialResumePosition = PlayerStartPosition.forLive(
+                    currentVideoId,
+                    PlayerStartPosition.choose(startPositionMs, carriedOver) { resolvePendingInitialResumePosition() }
+                )
                 playbackAnalyticsDiagnostics.setStartupStartPosition(initialResumePosition)
                 val playerInitLine =
                     "PLAYER_INIT: engine=EXOPLAYER host=${url.safeHost()} " +

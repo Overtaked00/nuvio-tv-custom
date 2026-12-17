@@ -10,6 +10,14 @@ internal object PlayerStartPosition {
     fun choose(explicit: Long?, carriedOver: Long?, savedResume: () -> Long): Long =
         explicit ?: carriedOver?.takeIf { it > 0L } ?: savedResume()
 
+    /**
+     * iGuani live games and channels ("sports:…") always open at the live point: a position saved or carried
+     * over from an earlier watch is minutes into a window that has since moved on, so the player sat buffering
+     * with no picture (Lakers–Wolves, 2026-12-16: resume 265 s, no first frame in 20 s).
+     */
+    fun forLive(videoId: String?, chosen: Long): Long =
+        if (videoId?.startsWith("sports:", ignoreCase = true) == true) 0L else chosen
+
     /** A resume point at or within a few seconds of the file's real end belongs to another file or a bad save. */
     fun pastTheEnd(startMs: Long, durationMs: Long): Boolean =
         startMs > 0L && durationMs > 0L && startMs >= durationMs - END_MARGIN_MS

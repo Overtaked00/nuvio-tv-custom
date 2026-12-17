@@ -42,4 +42,12 @@ class PlayerStartPositionTest {
         assertFalse(PlayerStartPosition.pastTheEnd(0L, 2_548_966L))
         assertFalse(PlayerStartPosition.pastTheEnd(128_759_440L, 0L))
     }
+
+    @Test
+    fun `a live game or channel always opens at the live point`() {
+        assertEquals(0L, PlayerStartPosition.forLive("sports:t3426-3427-20261217", 265_618L))
+        assertEquals(0L, PlayerStartPosition.forLive("SPORTS:ch-espn", 1_000L))
+        assertEquals(265_618L, PlayerStartPosition.forLive("tt0304141", 265_618L))
+        assertEquals(265_618L, PlayerStartPosition.forLive(null, 265_618L))
+    }
 }
