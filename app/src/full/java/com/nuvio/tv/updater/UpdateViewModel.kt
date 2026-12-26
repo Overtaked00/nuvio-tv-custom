@@ -31,6 +31,7 @@ data class UpdateUiState(
     val update: AppUpdate? = null,
     val isUpdateAvailable: Boolean = false,
     val isDownloading: Boolean = false,
+    val isInstalling: Boolean = false,
     val downloadProgress: Float? = null,
     val downloadedApkPath: String? = null,
     val showBanner: Boolean = false,
@@ -231,7 +232,21 @@ class UpdateViewModel @Inject constructor(
         }
     }
 
-    fun downloadUpdate() {
+    /** The Home banner's button: fetch the APK, then go straight to installing it. */
+    fun downloadUpdate() = startDownload(thenInstall = true)
+
+    /**
+     * iGuani: the update settings page starts this the moment an update is found, so the APK is already downloaded by
+     * the time the user presses Instalar. It only fetches — it never opens the installer on its own.
+     */
+    fun prefetchUpdate() {
+        val state = _uiState.value
+        if (state.isDownloading || state.isChecking || state.isInstalling) return
+        if (state.update == null || state.downloadedApkPath != null) return
+        startDownload(thenInstall = false)
+    }
+
+    private fun startDownload(thenInstall: Boolean) {
         if (_uiState.value.isDownloading || _uiState.value.isChecking) return
         val update = _uiState.value.update ?: return
         _uiState.update { it.copy(isDownloading = true) }
@@ -269,7 +284,7 @@ class UpdateViewModel @Inject constructor(
                             errorMessage = null
                         )
                     }
-                    installUpdateOrRequestPermission()
+                    if (thenInstall) installUpdateOrRequestPermission()
                 }
                 .onFailure { error ->
                     downloadStore.clear()
@@ -279,7 +294,8 @@ class UpdateViewModel @Inject constructor(
                             downloadProgress = null,
                             downloadedApkPath = null,
                             errorMessage = error.message ?: context.getString(R.string.update_error_download_failed),
-                            showBanner = true
+                            // A banner download surfaces the retry on Home; a silent prefetch leaves the banner alone.
+                            showBanner = if (thenInstall) true else it.showBanner
                         )
                     }
                 }
@@ -314,11 +330,13 @@ class UpdateViewModel @Inject constructor(
                 _uiState.update { it.copy(showUnknownSourcesDialog = true, showBanner = true) }
                 return@launch
             }
-            _uiState.update { it.copy(showUnknownSourcesDialog = false) }
+            // One clear step for the user: show "Instalando…" while we hand the APK straight to the system installer,
+            // so there is no extra screen of ours between pressing the button and the system's own confirmation.
+            _uiState.update { it.copy(showUnknownSourcesDialog = false, isInstalling = true) }
             // Without dex metadata a session install gains nothing over the system installer, whose screen stays up
             // while the app is closed for the install and offers to open it again.
             val useSystemInstaller = !ApkInstaller.supportsDexMetadata || !_uiState.value.optimizeDuringInstall
-            withContext(Dispatchers.IO) {
+            val installResult = withContext(Dispatchers.IO) {
                 if (useSystemInstaller) {
                     runCatching { ApkInstaller.launchSystemInstaller(context, apkFile) }
                 } else {
@@ -328,9 +346,13 @@ class UpdateViewModel @Inject constructor(
                             ApkInstaller.launchSystemInstaller(context, apkFile)
                         }
                 }
-            }.onFailure { error ->
+            }
+            // The system takes over from here (its confirmation, then the app reopens). Clearing the flag leaves the
+            // one "Instalar" button ready underneath in case the user backs out of the system screen and retries.
+            installResult.onFailure { error ->
                 _uiState.update { it.copy(errorMessage = error.message, showBanner = true) }
             }
+            _uiState.update { it.copy(isInstalling = false) }
         }
     }
 

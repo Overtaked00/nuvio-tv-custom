@@ -3311,14 +3311,26 @@ internal fun PlayerRuntimeController.isLiveTvPlayback(): Boolean =
 internal const val LIVE_AFTER_REBUFFER_MS = 4_500
 
 internal fun PlayerRuntimeController.liveAudioLanguagesOr(resolved: List<String>): List<String> =
-    if (currentVideoId?.startsWith("sports:", ignoreCase = true) == true) listOf("en") else resolved
+    if (currentVideoId?.startsWith("sports:", ignoreCase = true) == true) {
+        if (com.nuvio.tv.core.locale.SpanishApp.isOn) listOf("es", "en") else listOf("en")
+    } else {
+        resolved
+    }
 
 internal fun resolvePreferredAudioLanguages(
     preferredAudioLanguage: String,
     secondaryPreferredAudioLanguage: String?,
     deviceLanguages: List<String>,
-    contentOriginalLanguage: String? = null
+    contentOriginalLanguage: String? = null,
+    spanishFirst: Boolean = com.nuvio.tv.core.locale.SpanishApp.isOn
 ): List<String> {
+    // iGuani: "Original" is the default; with the app in Spanish it means Spanish when the file has it.
+    if (spanishFirst && preferredAudioLanguage.trim().equals(AudioLanguageOption.ORIGINAL, ignoreCase = true)) {
+        return (listOf("es-419", "es") + resolvePreferredAudioLanguages(
+            preferredAudioLanguage, secondaryPreferredAudioLanguage, deviceLanguages, contentOriginalLanguage, spanishFirst = false
+        )).distinct()
+    }
+
     fun normalize(language: String?): String? {
         val normalized = language?.trim()?.lowercase()?.takeIf { it.isNotBlank() } ?: return null
         return when (normalized) {

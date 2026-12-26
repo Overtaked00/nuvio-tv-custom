@@ -4660,4 +4660,6 @@
     <string name="plugin_summary_stopped">%1$d stopped at the time limit</string>
     <string name="plugin_summary_running">%1$d still searching</string>
     <string name="plugin_breakdown_title">Plugin search</string>
+    <string name="nav_live_tv">Live TV</string>
+    <string name="nav_sports">Sports</string>
 </resources>

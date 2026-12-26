@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.player
 
 import com.nuvio.tv.core.debrid.DirectDebridStreamFilter
+import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.domain.model.DebridStreamEncode
 import com.nuvio.tv.domain.model.DebridStreamLanguage
 import com.nuvio.tv.domain.model.DebridStreamPreferences
@@ -14,9 +15,12 @@ import com.nuvio.tv.domain.model.StreamDebridCacheState
  * source that starts at once and plays smoothly, not the biggest file, so a 60 GB 4K remux loses to
  * a 6 GB 1080p WEB-DL. Used only by StreamAutoPlayMode.SMART_BEST; the list order is untouched.
  *
+ * With the app in Spanish the audio step asks for Spanish instead: Latino, any Spanish, several
+ * languages, then the original (the player adds Spanish subtitles), then other dubs.
+ *
  * Order, best first:
  *  1. dropped: CAM/TS/TC/SCR/telesync, trailers/samples/extras, another episode's file
- *  2. fits: not a remux and within the size cap (movie 25 GB, episode 4 GB) before remux/over the cap
+ *  2. the video chip can decode it (no 4K on a 1080p stick); fits: not a remux and within the size cap (movie 25 GB, episode 4 GB) before remux/over the cap
  *  3. audio: the original language plus an English track, then the original only, then untagged,
  *     then dub-only files in another language
  *  4. non-English originals: says it has English subtitles (or comes with them) before not saying so
@@ -33,6 +37,8 @@ object SmartBestRank {
     private const val MOVIE_CAP = 25L * GB
     private const val EPISODE_CAP = 4L * GB
     private const val MOVIE_BAND_MIN = 4L * GB
+    // A 1080p film is fine well below what a 4K one needs.
+    private const val MOVIE_BAND_MIN_HD = 3L * GB / 2L
     private const val MOVIE_BAND_MAX = 15L * GB
     private const val EPISODE_BAND_MIN = 400L * 1024L * 1024L
     private const val EPISODE_BAND_MAX = 2560L * 1024L * 1024L
@@ -48,6 +54,8 @@ object SmartBestRank {
         RegexOption.IGNORE_CASE
     )
     private val EPISODE_TAG = Regex("(?<![a-z0-9])s(\\d{1,2})[ ._-]?e(\\d{1,3})(?:[ ._-]?-?e?(\\d{1,3}))?", RegexOption.IGNORE_CASE)
+    // Spanish the add-on facts don't read: their word list has no ñ, "LATAM" or flags.
+    private val SPANISH = Regex("(?<![a-z0-9])(español|latam)(?![a-z0-9])|\uD83C\uDDF2\uD83C\uDDFD|\uD83C\uDDEA\uD83C\uDDF8", RegexOption.IGNORE_CASE)
     private val DUBBED = Regex("(?<![a-z0-9])(dubbed|dub)(?![a-z0-9])", RegexOption.IGNORE_CASE)
     private val UNCACHED = Regex(
         "\\[(rd|ad|pm|tb|dl|ed|oc|pd|pk|tr|eb)\\s*download\\]|uncached|not cached|⏳",
@@ -77,6 +85,7 @@ object SmartBestRank {
         val facts: DirectDebridStreamFilter.StreamFacts,
         val episodeSized: Boolean,
         val dropReason: String?,
+        val decodeTier: Int,
         val languageTier: Int,
         val subsTier: Int,
         val startTier: Int,
@@ -92,11 +101,13 @@ object SmartBestRank {
         streams: List<Stream>,
         preferences: DebridStreamPreferences? = null,
         target: Target? = null,
-        log: Boolean = true
+        log: Boolean = true,
+        spanishFirst: Boolean = SpanishApp.isOn,
+        canPlay: (DebridStreamResolution) -> Boolean = DeviceVideoLimits::canPlay
     ): List<Stream> {
         if (streams.isEmpty()) return streams
         val effective = preferences ?: DEFAULT_PREFERENCES
-        val scored = streams.mapIndexed { index, stream -> score(index, stream, effective, target) }
+        val scored = streams.mapIndexed { index, stream -> score(index, stream, effective, target, spanishFirst, canPlay) }
         // When most of the list reads as an "extra", the word is in the title itself (Trailer Park Boys).
         val extrasAreTitle = scored.count { it.dropReason == "extra" } * 2 > scored.size
         val (dropped, kept) = scored.partition {
@@ -108,8 +119,10 @@ object SmartBestRank {
     }
 
     private val order: Comparator<Scored> =
-        // Smooth first: a remux or an over-the-cap file only wins when nothing fits.
-        compareBy<Scored> { it.fitTier }
+        // What the chip can't decode only plays when there is nothing else.
+        compareBy<Scored> { it.decodeTier }
+            // Smooth first: a remux or an over-the-cap file only wins when nothing fits.
+            .thenBy { it.fitTier }
             .thenBy { it.languageTier }
             .thenBy { it.subsTier }
             .thenBy { it.startTier }
@@ -129,7 +142,14 @@ object SmartBestRank {
             }
             .thenBy { it.index }
 
-    private fun score(index: Int, stream: Stream, preferences: DebridStreamPreferences, target: Target?): Scored {
+    private fun score(
+        index: Int,
+        stream: Stream,
+        preferences: DebridStreamPreferences,
+        target: Target?,
+        spanishFirst: Boolean,
+        canPlay: (DebridStreamResolution) -> Boolean
+    ): Scored {
         val facts = DirectDebridStreamFilter.factsFor(stream, preferences)
         val text = textOf(stream)
         val episodeTags = EPISODE_TAG.findAll(text).toList()
@@ -142,9 +162,10 @@ object SmartBestRank {
             else -> null
         }
         val original = target?.originalLanguage?.trim()?.lowercase()?.takeIf { it.length == 2 } ?: "en"
-        val languageTier = languageTier(facts.languages, text, original)
+        val languageTier =
+            if (spanishFirst) spanishTier(facts.languages, text, original) else languageTier(facts.languages, text, original)
         // Non-English originals: a release that says it carries English subtitles goes first (rank only).
-        val subsTier = if (original == "en" || ENGLISH_SUBS.containsMatchIn(text) ||
+        val subsTier = if (spanishFirst || original == "en" || ENGLISH_SUBS.containsMatchIn(text) ||
             stream.subtitles.any { it.lang.startsWith("en", ignoreCase = true) }
         ) 0 else 1
         val size = facts.size
@@ -156,10 +177,11 @@ object SmartBestRank {
             DebridStreamResolution.P720 -> 1
             else -> 2
         }
+        val movieBandMin = if (facts.resolution == DebridStreamResolution.P1080) MOVIE_BAND_MIN_HD else MOVIE_BAND_MIN
         val bandTier = when {
             size == null -> 1
             episodeSized -> if (size in EPISODE_BAND_MIN..EPISODE_BAND_MAX) 0 else 1
-            else -> if (size in MOVIE_BAND_MIN..MOVIE_BAND_MAX) 0 else 1
+            else -> if (size in movieBandMin..MOVIE_BAND_MAX) 0 else 1
         }
         val qualityTier = when (facts.quality) {
             DebridStreamQuality.WEB_DL, DebridStreamQuality.BLURAY -> 0
@@ -180,6 +202,7 @@ object SmartBestRank {
             facts = facts,
             episodeSized = episodeSized,
             dropReason = dropReason,
+            decodeTier = if (canPlay(facts.resolution)) 0 else 1,
             languageTier = languageTier,
             subsTier = subsTier,
             startTier = startTier(stream, text),
@@ -218,6 +241,19 @@ object SmartBestRank {
             known.isEmpty() || (multi && !hasEnglish) -> if (dubbed && !multi) 3 else 2
             multi -> 2
             else -> 3
+        }
+    }
+
+    /** 0 = Latino, 1 = Spanish, 2 = several languages (often with Spanish), 3 = the original or untagged, 4 = another dub. */
+    private fun spanishTier(languages: List<DebridStreamLanguage>, text: String, original: String): Int {
+        val known = languages.filter { it != DebridStreamLanguage.UNKNOWN && it != DebridStreamLanguage.MULTI }
+        return when {
+            DebridStreamLanguage.LA in known -> 0
+            DebridStreamLanguage.ES in known || SPANISH.containsMatchIn(text) -> 1
+            known.isEmpty() && original == "es" -> 1
+            DebridStreamLanguage.MULTI in languages || MULTI_AUDIO.containsMatchIn(text) -> 2
+            known.isEmpty() || known.any { it.code == original } -> 3
+            else -> 4
         }
     }
 
@@ -270,7 +306,7 @@ object SmartBestRank {
             val head = ranked.take(5).mapIndexed { i, s ->
                 "#${i + 1} ${s.facts.resolution.label} ${s.facts.quality.label} ${sizeLabel(s.facts.size) ?: "?"} " +
                     "lang=${s.facts.languages.joinToString("+") { it.code }.ifEmpty { "-" }} " +
-                    "tiers[lang=${s.languageTier} subs=${s.subsTier} start=${s.startTier} fit=${s.fitTier} res=${s.resolutionGroup} " +
+                    "tiers[dec=${s.decodeTier} lang=${s.languageTier} subs=${s.subsTier} start=${s.startTier} fit=${s.fitTier} res=${s.resolutionGroup} " +
                     "band=${s.bandTier} q=${s.qualityTier} enc=${s.encodeTier}] " +
                     "${s.stream.addonName} | ${(s.stream.behaviorHints?.filename ?: s.stream.title ?: s.stream.name).orEmpty().replace('\n', ' ').take(90)}"
             }
@@ -287,19 +323,27 @@ object SmartBestRank {
     fun pickLine(
         facts: DirectDebridStreamFilter.StreamFacts,
         sizeBytes: Long? = null,
-        originalLanguage: String? = null
+        originalLanguage: String? = null,
+        spanish: Boolean = SpanishApp.isOn
     ): String? {
         val original = languageCode(originalLanguage) ?: "en"
         val known = facts.languages.filter { it != DebridStreamLanguage.UNKNOWN && it != DebridStreamLanguage.MULTI }
         // The audio that will play: the original when the file has it, else what the file says it is.
-        val audio = known.firstOrNull { it.code == original } ?: known.firstOrNull()
+        val audio = known.takeIf { spanish }?.let { all ->
+            all.firstOrNull { it == DebridStreamLanguage.LA } ?: all.firstOrNull { it == DebridStreamLanguage.ES }
+        } ?: known.firstOrNull { it.code == original } ?: known.firstOrNull()
         val parts = listOfNotNull(
             facts.resolution.takeIf { it != DebridStreamResolution.UNKNOWN }?.label,
             facts.quality.takeIf { it != DebridStreamQuality.UNKNOWN }?.label,
             sizeLabel(sizeBytes ?: facts.size),
-            audio?.label ?: DebridStreamLanguage.MULTI.label.takeIf { DebridStreamLanguage.MULTI in facts.languages }
+            audio?.let { if (spanish) spanishName(it) else it.label } ?: DebridStreamLanguage.MULTI.label.takeIf { DebridStreamLanguage.MULTI in facts.languages }
         )
         return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    }
+
+    private fun spanishName(language: DebridStreamLanguage): String = when (language) {
+        DebridStreamLanguage.LA -> "Español latino"
+        else -> java.util.Locale(language.code).getDisplayLanguage(java.util.Locale("es")).replaceFirstChar { it.uppercase() }
     }
 
     private fun sizeLabel(bytes: Long?): String? {
@@ -324,7 +368,7 @@ internal object DeviceAv1Support {
         }.getOrDefault(false)
     }
 
-    private fun isHardware(info: android.media.MediaCodecInfo): Boolean {
+    fun isHardware(info: android.media.MediaCodecInfo): Boolean {
         if (android.os.Build.VERSION.SDK_INT >= 29) return info.isHardwareAccelerated
         val name = info.name.lowercase()
         return !name.startsWith("omx.google.") && !name.startsWith("c2.android.") && !name.contains("dav1d") &&

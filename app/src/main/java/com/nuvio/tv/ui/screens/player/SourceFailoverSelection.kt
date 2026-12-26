@@ -68,19 +68,28 @@ internal object SourceFailoverSelection {
         currentRequestKey: String?,
         deadUrls: Set<String>,
         season: Int?,
-        episode: Int?
+        episode: Int?,
+        canPlay: (Stream) -> Boolean = ::chipCanPlay
     ): Stream? {
         if (currentRequestKey == null || listRequestKey != currentRequestKey) return null
         val startIndex = if (currentIndex >= 0) currentIndex + 1 else 0
+        var tooBig: Stream? = null
         for (index in startIndex until streams.size) {
             val candidate = streams[index]
             if (!isAutoFailoverPlayable(candidate, season, episode)) continue
             val key = failoverKey(candidate) ?: continue
             if (key in deadUrls) continue
-            return candidate
+            if (canPlay(candidate)) return candidate
+            if (tooBig == null) tooBig = candidate
         }
-        return null
+        return tooBig
     }
+
+    /** iGuani: false for a 4K file on a 1080p stick; such a file is only tried when nothing else is left. */
+    private fun chipCanPlay(stream: Stream): Boolean = com.nuvio.tv.core.player.DeviceVideoLimits.canPlay(
+        com.nuvio.tv.core.debrid.DirectDebridStreamFilter
+            .factsFor(stream, com.nuvio.tv.domain.model.DebridStreamPreferences()).resolution
+    )
 
     /**
      * Where the next source opens after an automatic switch: the failed source's position, so it does

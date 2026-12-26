@@ -192,6 +192,12 @@ object StreamAutoPlaySelector {
                     stream.behaviorHints?.bingeGroup == targetBingeGroup &&
                     isPlayable(stream)
             }
+            // iGuani: the last episode may have been a 4K file, or started on a bigger TV.
+            if (mode == StreamAutoPlayMode.SMART_BEST && bingeGroupMatches.isNotEmpty() &&
+                bingeGroupMatches.none { DeviceVideoLimits.canPlay(resolutionOf(it)) }
+            ) {
+                return if (bingeGroupOnly) null else selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences, target)
+            }
             val bingeGroupMatch = if (mode == StreamAutoPlayMode.QUALITY_RANK && bingeGroupMatches.size > 1) {
                 StreamQualityRank.rank(bingeGroupMatches, debridStreamPreferences).firstOrNull()
             } else if (mode == StreamAutoPlayMode.SMART_BEST && bingeGroupMatches.size > 1) {
@@ -214,6 +220,9 @@ object StreamAutoPlaySelector {
 
         return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences, target)
     }
+
+    private fun resolutionOf(stream: Stream) =
+        com.nuvio.tv.core.debrid.DirectDebridStreamFilter.factsFor(stream, DebridStreamPreferences()).resolution
 
     private fun selectByMode(
         candidateStreams: List<Stream>,

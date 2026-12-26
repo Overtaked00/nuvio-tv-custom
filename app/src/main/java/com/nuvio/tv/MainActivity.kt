@@ -1335,6 +1335,8 @@ open class MainActivity : ComponentActivity() {
                     val strNavHome = stringResource(R.string.nav_home)
                     val strNavDiscover = stringResource(R.string.nav_discover)
                     val strNavSearch = stringResource(R.string.nav_search)
+                    val strNavLiveTv = stringResource(R.string.nav_live_tv)
+                    val strNavSports = stringResource(R.string.nav_sports)
                     val strNavLibrary = stringResource(R.string.nav_library)
                     val strNavSettings = stringResource(R.string.nav_settings)
                     val strNavCalendar = stringResource(R.string.nav_calendar)
@@ -1343,6 +1345,8 @@ open class MainActivity : ComponentActivity() {
                         strNavHome,
                         strNavDiscover,
                         strNavSearch,
+                        strNavLiveTv,
+                        strNavSports,
                         strNavLibrary,
                         strNavSettings,
                         strNavCalendar,
@@ -1381,7 +1385,7 @@ open class MainActivity : ComponentActivity() {
                             add(
                                 DrawerItem(
                                     route = Screen.LiveTv.route,
-                                    label = "Live TV",
+                                    label = strNavLiveTv,
                                     icon = Icons.Default.LiveTv
                                 )
                             )
@@ -1389,7 +1393,7 @@ open class MainActivity : ComponentActivity() {
                             add(
                                 DrawerItem(
                                     route = Screen.Sports.route,
-                                    label = "Sports",
+                                    label = strNavSports,
                                     icon = Icons.Default.EmojiEvents
                                 )
                             )

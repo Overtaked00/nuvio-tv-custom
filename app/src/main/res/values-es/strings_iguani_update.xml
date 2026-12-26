@@ -8,4 +8,9 @@
     <string name="iguani_update_your_version">Tu versión</string>
     <string name="iguani_update_tell_me">Avisarme en Inicio</string>
     <string name="iguani_update_tell_me_subtitle">Muestra un banner cuando hay una versión nueva</string>
+    <!-- iGuani: flujo de actualización más sencillo. La descarga empieza sola al abrir esta pantalla y un solo botón instala. -->
+    <string name="iguani_update_downloading">Descargando…</string>
+    <string name="iguani_update_ready_to_install">Listo para instalar</string>
+    <string name="iguani_update_installing">Instalando…</string>
+    <string name="iguani_update_install_subtitle">Esto puede tardar aproximadamente un minuto en televisores más antiguos.</string>
 </resources>

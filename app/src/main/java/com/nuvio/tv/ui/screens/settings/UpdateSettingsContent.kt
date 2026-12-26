@@ -38,6 +38,13 @@ internal fun UpdateSettingsContent(initialFocusRequester: FocusRequester?) {
         }
     }
     val update = state.update
+    // iGuani: start the download on its own as soon as an update is found, so the APK is ready and the user only has
+    // to press Instalar once. prefetchUpdate() ignores the call when a download is already running or finished.
+    LaunchedEffect(update?.tag, state.downloadedApkPath) {
+        if (update != null && state.downloadedApkPath == null) {
+            viewModel.prefetchUpdate()
+        }
+    }
     val check = { viewModel.checkForUpdates(force = true, showNoUpdateFeedback = true, quiet = true) }
 
     Column(
@@ -52,18 +59,24 @@ internal fun UpdateSettingsContent(initialFocusRequester: FocusRequester?) {
             // One row that is always first and never goes away, so focus stays put while its job changes.
             SettingsActionRow(
                 title = when {
+                    state.isInstalling -> stringResource(R.string.iguani_update_installing)
                     state.isDownloading -> state.downloadProgress
                         ?.let { stringResource(R.string.update_downloading_progress, (it * 100).toInt()) }
-                        ?: stringResource(R.string.update_downloading_ellipsis)
+                        ?: stringResource(R.string.iguani_update_downloading)
                     state.isChecking -> stringResource(R.string.update_checking)
+                    // Downloaded already (the page fetches it automatically): one clear action left — install.
                     update != null && state.downloadedApkPath != null -> stringResource(R.string.update_install)
-                    update != null -> stringResource(R.string.iguani_update_download_install)
+                    // The automatic download failed: the reason is under this button, which tries again.
+                    update != null && state.errorMessage != null -> stringResource(R.string.iguani_update_download_install)
+                    // Brief window before the automatic download starts; the row still reads as "Descargando…".
+                    update != null -> stringResource(R.string.iguani_update_downloading)
                     else -> stringResource(R.string.about_check_updates)
                 },
                 subtitle = when {
                     state.errorMessage != null -> state.errorMessage
+                    state.isInstalling -> stringResource(R.string.iguani_update_install_subtitle)
                     state.isDownloading || state.isChecking -> null
-                    update != null && state.downloadedApkPath != null -> stringResource(R.string.update_download_complete)
+                    update != null && state.downloadedApkPath != null -> stringResource(R.string.iguani_update_ready_to_install)
                     update != null -> stringResource(R.string.update_available)
                     else -> stringResource(R.string.iguani_update_check_subtitle)
                 },
@@ -71,9 +84,9 @@ internal fun UpdateSettingsContent(initialFocusRequester: FocusRequester?) {
                 leadingIcon = Icons.Default.SystemUpdate,
                 onClick = {
                     when {
-                        state.isDownloading || state.isChecking -> Unit
+                        state.isInstalling || state.isDownloading || state.isChecking -> Unit
                         update != null && state.downloadedApkPath != null -> viewModel.installUpdateOrRequestPermission()
-                        update != null -> viewModel.downloadUpdate()
+                        update != null -> viewModel.prefetchUpdate()
                         else -> check()
                     }
                 },

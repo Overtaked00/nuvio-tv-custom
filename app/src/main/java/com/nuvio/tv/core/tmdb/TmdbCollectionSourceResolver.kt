@@ -57,11 +57,16 @@ class TmdbCollectionSourceResolver @Inject constructor(
 ) {
     private fun string(resId: Int): String = appContext.getString(resId)
 
-    fun resolve(source: TmdbCollectionSource, page: Int = 1): Flow<NetworkResult<CatalogRow>> = flow {
+    /** [languageOverride] replaces the TMDB language from Settings, for rows that are always in one language. */
+    fun resolve(
+        source: TmdbCollectionSource,
+        page: Int = 1,
+        languageOverride: String? = null
+    ): Flow<NetworkResult<CatalogRow>> = flow {
         emit(NetworkResult.Loading)
         val result = runCatching {
             withContext(Dispatchers.IO) {
-                val language = tmdbSettingsDataStore.settings.first().language
+                val language = languageOverride ?: tmdbSettingsDataStore.settings.first().language
                 if (source.ids.isNotEmpty()) return@withContext resolveIds(source, language, page)
                 when (source.sourceType) {
                     TmdbCollectionSourceType.LIST -> resolveList(source, language, page)
