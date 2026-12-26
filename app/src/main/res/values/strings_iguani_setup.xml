@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iguani_first_welcome">Welcome to iGuani</string>
+    <string name="iguani_first_account_title">Do you have an account?</string>
+    <string name="iguani_first_have_account">I have an account</string>
+    <string name="iguani_first_have_account_sub">Sign in with your phone</string>
+    <string name="iguani_first_new">I\'m new</string>
+    <string name="iguani_first_new_sub">Create a free account</string>
+    <string name="iguani_first_hint_have">Scan the code and sign in. If someone made your account for you, read them the short code and they can do it from their phone.</string>
+    <string name="iguani_first_hint_new">Scan the code and create a free account on your phone. This TV opens by itself.</string>
+    <string name="iguani_family_title">Add family</string>
+    <string name="iguani_family_subtitle">Copy your add-ons, rows and settings to their account</string>
+    <string name="iguani_family_working">One moment…</string>
+    <string name="iguani_family_scan">Scan with your phone</string>
+    <string name="iguani_family_scan_sub">Sign in with their account, not yours. Your add-ons, with the services in them, are copied. Your history is not.</string>
+    <string name="iguani_family_or_code">Or go to %1$s and enter</string>
+    <string name="iguani_family_cancel">Cancel</string>
+    <string name="iguani_family_replace">This account is already set up</string>
+    <string name="iguani_family_replace_sub">%1$s already has rows and add-ons. Replace them with yours? Their history stays.</string>
+    <string name="iguani_family_keep">Leave it as it is</string>
+    <string name="iguani_family_replace_yes">Replace with my setup</string>
+    <string name="iguani_family_done">Done. Their account is ready.</string>
+    <string name="iguani_family_done_sub">%1$s now has your setup. On their TV they pick a language and sign in.</string>
+    <string name="iguani_family_close">Close</string>
+    <string name="iguani_family_own">That is your own account</string>
+    <string name="iguani_family_own_sub">Nothing was changed. On your phone, sign in to nuvio.tv with their account and try again.</string>
+    <string name="iguani_family_failed">That didn\'t work</string>
+    <string name="iguani_family_failed_sub">The code may have expired. Trying again is safe.</string>
+    <string name="iguani_family_retry">Try again</string>
+    <string name="iguani_first_torbox_title">Play movies</string>
+    <string name="iguani_first_torbox_sub">Connect your own TorBox account. Scan with your phone.</string>
+    <string name="iguani_first_torbox_code">Or go to %1$s and enter</string>
+    <string name="iguani_first_not_now">Not now</string>
+    <string name="iguani_first_not_now_sub">You can connect it later in Settings</string>
+</resources>

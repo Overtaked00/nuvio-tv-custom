@@ -57,7 +57,11 @@ private data class CatalogUpdateResult(
 @OptIn(FlowPreview::class)
 internal fun HomeViewModel.observeCollectionsPipeline() {
     viewModelScope.launch {
-        combine(collectionsDataStore.collections, builtInCatalogs.collections) { saved, builtIn -> saved + builtIn }
+        combine(
+            collectionsDataStore.collections, builtInCatalogs.collections, com.nuvio.tv.LocaleCache.tags
+        ) { saved, builtIn, tag ->
+            com.nuvio.tv.iguani.SpanishHome.apply(saved + builtIn, com.nuvio.tv.core.locale.SpanishApp.isSpanish(tag))
+        }
             .distinctUntilChanged()
             .debounce(300)
             .collectLatest { collections ->

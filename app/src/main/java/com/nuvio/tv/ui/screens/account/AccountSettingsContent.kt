@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -137,6 +138,8 @@ private fun SignedInAccountSettingsContent(
 ) {
     val listState = rememberLazyListState()
     var showSignOutConfirmation by remember { mutableStateOf(false) }
+    var showAddFamily by remember { mutableStateOf(false) }
+    if (showAddFamily) com.nuvio.tv.iguani.family.AddFamilyDialog(onClose = { showAddFamily = false })
 
     Column(
         modifier = if (isV2Settings()) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),
@@ -156,6 +159,15 @@ private fun SignedInAccountSettingsContent(
             }
             item(key = "account_sync_note_signed_in") {
                 AccountInlineNote(text = stringResource(R.string.account_sync_restart_note))
+            }
+
+            if (!viewModel.usesEmailPasswordLogin) item(key = "account_add_family") {
+                SettingsActionButton(
+                    icon = Icons.Default.GroupAdd,
+                    title = stringResource(R.string.iguani_family_title),
+                    subtitle = stringResource(R.string.iguani_family_subtitle),
+                    onClick = { showAddFamily = true }
+                )
             }
 
             val overview = uiState.syncOverview

@@ -829,6 +829,58 @@ class AuthManager @Inject constructor(
         }
     }
 
+    /** iGuani: another person's account, reached for "Add family" without signing this TV in to it. */
+    class OtherAccount internal constructor(val userId: String, val email: String, internal val accessToken: String)
+
+    /** Exchanges an approved code like [exchangeTvLoginSession], but keeps this TV signed in as it is. */
+    suspend fun exchangeForOtherAccount(code: String, deviceNonce: String): Result<OtherAccount> = try {
+        val body = executeSupabaseJsonRequest(
+            diagnostics = null,
+            endpoint = AUTH_ENDPOINT_EXCHANGE_TV_LOGIN,
+            url = supabaseUrl(AUTH_ENDPOINT_EXCHANGE_TV_LOGIN),
+            headers = supabaseHeaders(),
+            body = buildJsonObject {
+                put("code", code)
+                put("device_nonce", deviceNonce)
+            }.toString()
+        ).body
+        val token = json.decodeFromString<TvLoginExchangeResult>(body).accessToken
+        // Whose account it is comes from the token itself; without it nothing may be copied.
+        val claims = json.parseToJsonElement(
+            String(android.util.Base64.decode(token.split('.')[1], android.util.Base64.URL_SAFE))
+        ) as kotlinx.serialization.json.JsonObject
+        fun claim(name: String) = (claims[name] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+        check(claim("sub").isNotBlank()) { "No account in the token" }
+        Result.success(OtherAccount(claim("sub"), claim("email"), token))
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun rpcAs(account: OtherAccount, function: String, params: kotlinx.serialization.json.JsonObject): String {
+        val endpoint = "/rest/v1/rpc/$function"
+        return executeSupabaseJsonRequest(
+            diagnostics = null,
+            endpoint = endpoint,
+            url = supabaseUrl(endpoint),
+            headers = supabaseHeaders(account.accessToken),
+            body = params.toString()
+        ).body
+    }
+
+    /** Ends the short session "Add family" used. */
+    suspend fun signOutOther(account: OtherAccount) {
+        runCatching {
+            // The scope stays in the endpoint so a retry keeps it: without it all their TVs would be signed out.
+            val endpoint = "/auth/v1/logout?scope=local"
+            executeSupabaseJsonRequest(
+                diagnostics = null, endpoint = endpoint, url = supabaseUrl(endpoint),
+                headers = supabaseHeaders(account.accessToken), body = "{}"
+            )
+        }
+    }
+
     private suspend fun executeSupabaseJsonRequest(
         diagnostics: AuthDiagnosticsSession?,
         endpoint: String,

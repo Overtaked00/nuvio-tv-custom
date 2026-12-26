@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iguani_first_welcome">Bienvenido a iGuani</string>
+    <string name="iguani_first_account_title">¿Ya tienes cuenta?</string>
+    <string name="iguani_first_have_account">Ya tengo cuenta</string>
+    <string name="iguani_first_have_account_sub">Inicia sesión con tu teléfono</string>
+    <string name="iguani_first_new">Soy nuevo</string>
+    <string name="iguani_first_new_sub">Crea una cuenta gratis</string>
+    <string name="iguani_first_hint_have">Escanea el código e inicia sesión. Si alguien te hizo la cuenta, léele el código corto y puede hacerlo desde su teléfono.</string>
+    <string name="iguani_first_hint_new">Escanea el código y crea una cuenta gratis en tu teléfono. Esta TV se abre sola.</string>
+    <string name="iguani_family_title">Agregar familia</string>
+    <string name="iguani_family_subtitle">Copia tus complementos, filas y ajustes a su cuenta</string>
+    <string name="iguani_family_working">Un momento…</string>
+    <string name="iguani_family_scan">Escanea con tu teléfono</string>
+    <string name="iguani_family_scan_sub">Entra con su cuenta, no con la tuya. Se copian tus complementos, con los servicios que usan. Tu historial no se copia.</string>
+    <string name="iguani_family_or_code">O entra a %1$s y escribe</string>
+    <string name="iguani_family_cancel">Cancelar</string>
+    <string name="iguani_family_replace">Esta cuenta ya está configurada</string>
+    <string name="iguani_family_replace_sub">%1$s ya tiene filas y complementos. ¿Quieres reemplazarlos con los tuyos? Su historial se queda.</string>
+    <string name="iguani_family_keep">Dejarla como está</string>
+    <string name="iguani_family_replace_yes">Reemplazar con mi configuración</string>
+    <string name="iguani_family_done">Listo. Su cuenta está preparada.</string>
+    <string name="iguani_family_done_sub">%1$s ya tiene tu configuración. En su TV solo elige el idioma e inicia sesión.</string>
+    <string name="iguani_family_close">Cerrar</string>
+    <string name="iguani_family_own">Esa es tu propia cuenta</string>
+    <string name="iguani_family_own_sub">No se cambió nada. En tu teléfono, entra a nuvio.tv con su cuenta e inténtalo de nuevo.</string>
+    <string name="iguani_family_failed">No funcionó</string>
+    <string name="iguani_family_failed_sub">Puede que el código haya vencido. Puedes intentarlo de nuevo sin problema.</string>
+    <string name="iguani_family_retry">Intentar de nuevo</string>
+    <string name="iguani_first_torbox_title">Ver películas</string>
+    <string name="iguani_first_torbox_sub">Conecta tu propia cuenta de TorBox. Escanea con tu teléfono.</string>
+    <string name="iguani_first_torbox_code">O entra a %1$s y escribe</string>
+    <string name="iguani_first_not_now">Ahora no</string>
+    <string name="iguani_first_not_now_sub">Puedes conectarla después en Configuración</string>
+</resources>

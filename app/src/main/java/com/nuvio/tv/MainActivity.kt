@@ -502,6 +502,8 @@ open class MainActivity : ComponentActivity() {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
             var v2ProfilePickerRequested by rememberSaveable { mutableStateOf(false) }
             var onboardingCompletedThisSession by remember { mutableStateOf(false) }
+            // iGuani: someone who answered "I'm new" also gets the TorBox step and the default Home.
+            var newPersonSetup by rememberSaveable { mutableStateOf(false) }
             var onboardingProfileSyncInProgress by remember { mutableStateOf(false) }
             val hasSeenAuthQrFlow = remember(appOnboardingDataStore) {
                 appOnboardingDataStore.hasSeenAuthQrOnFirstLaunch.map<Boolean, Boolean?> { it }
@@ -866,8 +868,30 @@ open class MainActivity : ComponentActivity() {
                         !onboardingCompletedThisSession
                     ) {
                         SideEffect { startPicture.end() }
+                        // iGuani: language, then "do you have an account?", then the sign-in page.
+                        if (!com.nuvio.tv.iguani.firstopen.FirstOpen.languageChosen(this@MainActivity)) {
+                            com.nuvio.tv.iguani.firstopen.FirstOpenLanguage(
+                                onChosen = { tag ->
+                                    com.nuvio.tv.iguani.firstopen.FirstOpen.chooseLanguage(this@MainActivity, tag)
+                                    recreate()
+                                },
+                                onBack = { finish() }
+                            )
+                            return@Surface
+                        }
+                        var isNewPerson by remember { mutableStateOf<Boolean?>(null) }
+                        val newPerson = isNewPerson
+                        if (newPerson == null) {
+                            com.nuvio.tv.iguani.firstopen.FirstOpenAccount(
+                                onHaveAccount = { isNewPerson = false; newPersonSetup = false },
+                                onNew = { isNewPerson = true; newPersonSetup = true },
+                                onBack = { finish() }
+                            )
+                            return@Surface
+                        }
                         AuthQrSignInScreen(
-                            onBackPress = { finish() },
+                            onBackPress = { isNewPerson = null },
+                            hint = com.nuvio.tv.iguani.firstopen.firstOpenHint(newPerson),
                             onContinue = {
                                 lifecycleScope.launch {
                                     val shouldRunRemoteOnboardingSync =
@@ -904,6 +928,12 @@ open class MainActivity : ComponentActivity() {
                                 }
                             }
                         )
+                        return@Surface
+                    }
+
+                    if (newPersonSetup) {
+                        SideEffect { startPicture.end() }
+                        com.nuvio.tv.iguani.firstopen.FirstOpenTorbox(onDone = { newPersonSetup = false })
                         return@Surface
                     }
 

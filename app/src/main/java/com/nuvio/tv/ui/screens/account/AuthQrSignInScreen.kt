@@ -99,6 +99,7 @@ private val AuthSecondaryButtonBorder = Color.White.copy(alpha = 0.09f)
 fun AuthQrSignInScreen(
     onBackPress: () -> Unit = {},
     onContinue: (() -> Unit)? = null,
+    hint: String? = null,
     viewModel: AccountViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -206,6 +207,7 @@ fun AuthQrSignInScreen(
                 isSignedIn = isSignedIn,
                 fullAccount = fullAccount,
                 useEmailLogin = useEmailLogin,
+                hint = hint.takeIf { !isSignedIn },
                 showRestore = isOnboardingMode && !isSignedIn,
                 onRestore = backupViewModel::openWhereFrom,
                 restoreFocusRequester = restoreFocus
@@ -310,6 +312,7 @@ private fun AuthQrBrandPanel(
     isSignedIn: Boolean,
     fullAccount: AuthState.FullAccount?,
     useEmailLogin: Boolean,
+    hint: String? = null,
     showRestore: Boolean = false,
     onRestore: () -> Unit = {},
     restoreFocusRequester: FocusRequester? = null
@@ -335,6 +338,16 @@ private fun AuthQrBrandPanel(
                 fontWeight = FontWeight.SemiBold
             )
         )
+        if (hint != null) {
+            Spacer(modifier = Modifier.height(18.dp))
+            Text(
+                text = hint,
+                modifier = Modifier.widthIn(max = 420.dp),
+                color = AuthTextPrimary,
+                fontSize = 18.sp,
+                lineHeight = 26.sp
+            )
+        }
         if (isSignedIn || useEmailLogin) {
             Spacer(modifier = Modifier.height(18.dp))
             Text(
