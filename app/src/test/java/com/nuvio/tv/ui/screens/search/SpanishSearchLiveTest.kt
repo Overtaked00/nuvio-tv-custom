@@ -42,7 +42,9 @@ class SpanishSearchLiveTest {
             connection.readTimeout = 15_000
             connection.setRequestProperty("User-Agent", "Mozilla/5.0")
             val code = connection.responseCode
-            val body = (if (code < 400) connection.inputStream else connection.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
+            // Without backgrounds: their size is picked from the screen, which a unit test doesn't have.
+            val body = (if (code < 400) connection.inputStream else connection.errorStream)
+                ?.use { it.readBytes().decodeToString() }.orEmpty().replace("\"backdrop_path\"", "\"unused\"")
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("-")
                 .body(body.toResponseBody("application/json".toMediaType())).build()
         }.build()
