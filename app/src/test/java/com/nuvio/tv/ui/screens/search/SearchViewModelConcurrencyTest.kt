@@ -79,7 +79,7 @@ class SearchViewModelConcurrencyTest {
         // Q2 has completed and is no longer loading before the stale Q1 outer coroutine resumes.
         assertEquals("Deep Cover", viewModel.uiState.value.submittedQuery)
         assertFalse(viewModel.uiState.value.isSearching)
-        assertTrue(catalogRepository.queries.contains("Deep Cover"))
+        assertTrue(catalogRepository.queries.contains("deep cover"))
 
         // Completing the stale Q1 lookup must not revive work for the old generation.
         firstAddonLookup.complete(Unit)
@@ -87,7 +87,7 @@ class SearchViewModelConcurrencyTest {
 
         assertEquals("Deep Cover", viewModel.uiState.value.submittedQuery)
         assertFalse(viewModel.uiState.value.isSearching)
-        assertEquals(listOf("Deep Cover"), catalogRepository.queries.distinct())
+        assertEquals(listOf("deep cover"), catalogRepository.queries.distinct())
     }
 
     @Test

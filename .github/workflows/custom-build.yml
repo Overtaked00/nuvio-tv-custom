@@ -5,7 +5,7 @@ name: Build iGuani
 
 on:
   push:
-    branches: [custom, iguani-test]   # iguani-test: same build, never published, so no TV is offered it
+    branches: [custom, iguani-test, iguani-check]   # iguani-test: same build, never published; iguani-check: tests only
   workflow_dispatch: {}
 
 permissions:
@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref_name != 'iguani-check'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -93,7 +94,7 @@ jobs:
             --latest
 
   tests:
-    if: github.ref_name == 'iguani-test'
+    if: github.ref_name != 'custom'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -114,7 +115,7 @@ jobs:
 
   # The real search against the real services: how many well-known titles does it find by their Spanish name?
   search:
-    if: github.ref_name == 'iguani-test'
+    if: github.ref_name != 'custom'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -132,8 +133,9 @@ jobs:
         run: |
           echo "TMDB_API_KEY=${TMDB_API_KEY}" > local.properties
           touch local.dev.properties
-      - env:
+      - shell: bash   # stops on a failed test even though the output is filtered
+        env:
           SEARCH_REPORT: ${{ github.workspace }}/search-report.txt
-        run: ./gradlew :app:testFullDebugUnitTest --tests '*SpanishSearchLiveTest'
+        run: ./gradlew :app:testFullDebugUnitTest --tests '*SpanishSearchLiveTest' -i | grep -vE '^(w:|Task|Caching)' | tail -120
       - if: always()
         run: cat search-report.txt

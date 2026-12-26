@@ -12,12 +12,19 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import okhttp3.ConnectionSpec
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.File
+import java.net.HttpURLConnection
 
 /** Runs only where SEARCH_REPORT names a file: it asks the real services. */
 class SpanishSearchLiveTest {
@@ -28,8 +35,19 @@ class SpanishSearchLiveTest {
         val report = System.getenv("SEARCH_REPORT").orEmpty()
         assumeTrue(report.isNotEmpty())
         val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
-        fun <T> api(type: Class<T>, base: String): T =
-            Retrofit.Builder().baseUrl(base).addConverterFactory(MoshiConverterFactory.create(moshi)).build().create(type)
+        // OkHttp's Android build can't open a secure connection inside a unit test, so Java's own client does it.
+        val client = OkHttpClient.Builder().connectionSpecs(listOf(ConnectionSpec.CLEARTEXT)).addInterceptor { chain ->
+            val connection = chain.request().url.toUrl().openConnection() as HttpURLConnection
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 15_000
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0")
+            val code = connection.responseCode
+            val body = (if (code < 400) connection.inputStream else connection.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("-")
+                .body(body.toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        fun <T> api(type: Class<T>, base: String): T = Retrofit.Builder().baseUrl(base).client(client)
+            .addConverterFactory(MoshiConverterFactory.create(moshi)).build().create(type)
         val tmdb = api(TmdbApi::class.java, "https://api.themoviedb.org/3/")
         val search = SpanishSearch(tmdb, SearchBackup(api(AddonApi::class.java, "https://v3-cinemeta.strem.io/")))
         val gate = Semaphore(4)
