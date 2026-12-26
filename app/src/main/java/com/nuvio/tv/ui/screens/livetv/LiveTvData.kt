@@ -72,11 +72,10 @@ object LiveTvRepository {
     /** The last guide; in an app in Spanish, its Spanish channels only (the language can change while the app runs). */
     var cached: LiveGuide?
         get() = guide?.let(::shown)
-        set(value) { guide = value }
+        private set(value) { guide = value }
 
     private fun shown(g: LiveGuide): LiveGuide =
         if (SpanishApp.isOn) g.copy(channels = g.channels.filter { it.cat == "Spanish" }) else g
-        private set
     @Volatile private var cachedAtMs = 0L
 
     private fun parseTime(s: String?): Long {

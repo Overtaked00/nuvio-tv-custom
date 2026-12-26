@@ -88,14 +88,26 @@ object SportsRepository {
     /** The last board; in an app in Spanish, its football games only (the language can change while the app runs). */
     var cached: SportsBoard?
         get() = board?.let(::shown)
-        set(value) { board = value }
+        internal set(value) { board = value }
 
     private fun shown(b: SportsBoard): SportsBoard =
-        if (SpanishApp.isOn) b.copy(games = b.games.filter { it.cat == "soccer" }) else b
+        if (SpanishApp.isOn) b.copy(games = b.games.filter(::isFootball)) else b
+
+    /**
+     * ESPN's games are football for sure. For the others the server guesses from the league's name, and "Serie A1",
+     * "Superliga" or "Bundesliga Women" can be volleyball or basketball: only names that say football stay.
+     */
+    internal fun isFootball(g: SportsGame): Boolean =
+        g.cat == "soccer" && (g.kind != "extra" || FOOTBALL.containsMatchIn(g.leagueName))
+
+    private val FOOTBALL = Regex(
+        """soccer|f[uú]tbol|ecuador|liga ?pro\b|copa|libertadores|sudamericana|conmebol|concacaf|uefa|liga mx|primera|segunda|""" +
+            """serie b\b|premier league|championship|\bpro league|ligue|la ?liga\b|eredivisie|\bmls\b|friendl|amistoso|world cup|mundial""",
+        RegexOption.IGNORE_CASE
+    )
 
     /** In Spanish the server also sends Ecuador's league and the Sudamericana. */
     private fun scoresUrl(): String = if (SpanishApp.isOn) "$SCORES_URL?lang=es" else SCORES_URL
-        private set
 
     private fun JSONObject.str(key: String): String? =
         if (!has(key) || isNull(key)) null else optString(key, "").takeIf { it.isNotBlank() }

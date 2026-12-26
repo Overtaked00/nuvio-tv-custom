@@ -46,6 +46,15 @@ class SpanishLiveTest {
     }
 
     @Test
+    fun `leagues that only sound like football are left out in Spanish`() {
+        fun extra(league: String) = """{"id":"$league","cat":"soccer","kind":"extra","lg":"$league"}"""
+        val names = listOf("Serie A1", "Poland - PlusLiga", "ABA League", "Copa Sudamericana", "LigaPro Ecuador", "Soccer")
+        SportsRepository.cached = SportsRepository.parse("""{"games":[${names.joinToString(",") { extra(it) }}]}""")
+        LocaleCache.localeTag = "es"
+        assertEquals(names.takeLast(3), SportsRepository.cached?.games?.map { it.id })
+    }
+
+    @Test
     fun `labels keep their English id and show in Spanish`() {
         LocaleCache.localeTag = "es"
         assertEquals("★ Favoritos", "★ Favorites".inAppLanguage())
