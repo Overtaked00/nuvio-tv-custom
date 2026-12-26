@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_smart_best">Lo mejor para esta TV</string>
+    <string name="autoplay_mode_smart_best_desc">La reproducción inicia la fuente que arranca de inmediato y se ve fluida en esta TV: enlaces instantáneos (en caché), codificaciones 4K o 1080p WEB-DL/BluRay en vez de remux enormes, películas de hasta unos 25 GB y episodios de hasta 4 GB. Sin copias CAM. Si falla, la siguiente mejor inicia sola.</string>
+    <string name="iguani_always_choose_title">Dejarme elegir siempre</string>
+    <string name="iguani_always_choose_desc">Muestra la lista de fuentes cada vez en lugar de iniciar sola la mejor.</string>
+    <string name="iguani_choose_source">Elegir fuente</string>
+    <string name="iguani_loading_getting_ready">Preparándolo…</string>
+    <string name="iguani_loading_almost_there">Casi listo…</string>
+</resources>
