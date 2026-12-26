@@ -13,19 +13,34 @@ internal fun String.searchFold(): String =
 /** [searchFold] with punctuation as spaces: "Yo soy Betty, la fea" holds "betty la fea". */
 internal fun String.searchWords(): String = searchFold().replace(NOT_PLAIN, " ").trim()
 
-/** iGuani: inside a row, exact title matches first, then titles starting with the search, then the rest. */
-internal fun rankForQuery(items: List<MetaPreview>, query: String): List<MetaPreview> {
-    fun norm(s: String) = s.searchWords().removePrefix("the ")
+/** How well a title's name fits, lower being better: the same, starts with it, holds it, or none of these. */
+private fun nameRank(name: String, query: String): Int {
+    fun norm(s: String) = s.replace("&", " and ").searchWords().removePrefix("the ")
+    val n = norm(name)
     val q = norm(query)
-    if (q.isEmpty()) return items
-    // Same match: the ones with a poster first, then the order they came in.
-    return items.sortedBy { it.poster.isNullOrBlank() }.sortedBy { item ->
-        val n = norm(item.name)
-        when {
-            n == q -> 0
-            n.startsWith(q) -> 1
-            n.contains(q) -> 2
-            else -> 3
-        }
+    return when {
+        // "walle" is WALL-E and "mash" is M*A*S*H
+        n == q || n.replace(" ", "") == q.replace(" ", "") -> 0
+        n.startsWith(q) -> 1
+        n.contains(q) -> 2
+        else -> 3
     }
+}
+
+/**
+ * iGuani: inside a row, exact title matches first, then titles starting with the search, then the rest. Within the
+ * same fit the ones with a poster come first, then the order they came in.
+ */
+internal fun rankForQuery(items: List<MetaPreview>, query: String): List<MetaPreview> =
+    if (query.searchWords().isEmpty()) items
+    else items.sortedBy { it.poster.isNullOrBlank() }.sortedBy { nameRank(it.name, query) }
+
+/**
+ * One row from both sources: up to two exact titles, the backup's best guesses, then everything else. Many obscure
+ * films share a famous name, so more exact ones would bury the title meant.
+ */
+internal fun mergeSearch(main: List<MetaPreview>, backup: List<MetaPreview>, query: String): List<MetaPreview> {
+    val ranked = rankForQuery(main, query)
+    val exact = ranked.filter { nameRank(it.name, query) == 0 && !it.poster.isNullOrBlank() }.take(2)
+    return (exact + backup.take(3) + ranked + backup.drop(3)).distinctBy { it.id }
 }

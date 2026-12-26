@@ -1,0 +1,97 @@
+movie|mi pobre angelito|tt0099785
+movie|duro de matar|tt0095016
+movie|rapido y furioso|tt0232500
+movie|buscando a nemo|tt0266543
+movie|buscndo a nemo|tt0266543
+movie|el rey leon|tt0110357
+movie|harry potter y la piedra filosofal|tt0241527
+movie|el laberinto del fauno|tt0457430
+movie|no se aceptan devoluciones|tt2378281
+movie|volver al futuro|tt0088763
+movie|la mascara|tt0110475
+movie|papa por siempre|tt0107614
+movie|el padrino|tt0068646
+movie|la guerra de las galaxias|tt0076759
+movie|la era de hielo|tt0268380
+movie|mi villano favorito|tt1323594
+movie|titanic|tt0120338
+movie|coco|tt2380307
+movie|roma|tt6155172
+movie|que tan lejos|tt0951297
+movie|el gato con botas|tt0448694
+movie|la bella y la bestia|tt0101414
+movie|el juego del miedo|tt0387564
+movie|el conjuro|tt1457767
+movie|un sueño posible|tt0878804
+movie|mujer bonita|tt0100405
+movie|que paso ayer|tt1119646
+movie|son como niños|tt1375670
+movie|una noche en el museo|tt0477347
+movie|los increibles|tt0317705
+movie|intensamente|tt2096673
+movie|en busca de la felicidad|tt0454921
+movie|milagros inesperados|tt0120689
+movie|sueño de fuga|tt0111161
+movie|busqueda implacable|tt0936501
+movie|el transportador|tt0293662
+movie|karate kid|tt0087538
+movie|rescatando al soldado ryan|tt0120815
+movie|el diablo viste a la moda|tt0458352
+movie|la pasion de cristo|tt0335345
+movie|y tu mama tambien|tt0245574
+movie|amores perros|tt0245712
+movie|macario|tt0054042
+movie|contratiempo|tt4857264
+movie|roma ciudad abierta|tt0038890
+movie|el orfanato|tt0464141
+movie|relatos salvajes|tt3011894
+movie|el secreto de sus ojos|tt1305806
+movie|culpa mia|tt21909764
+series|la casa de papel|tt6468322
+series|yo soy betty la fea|tt0233127
+series|betty la fea|tt0233127
+series|pasion de gavilanes|tt0387763
+series|pasion de gabilanes|tt0387763
+series|rubi|tt0391683
+series|maria la del barrio|tt0163464
+series|la usurpadora|tt0211878
+series|cafe con aroma de mujer|tt14471346
+series|el señor de los cielos|tt2777882
+series|la reina del sur|tt1704637
+series|teresa|tt1705090
+series|marimar|tt0130410
+series|la rosa de guadalupe|tt1192302
+series|el chavo del ocho|tt0229889
+series|amar a muerte|tt8682608
+series|corazon salvaje|tt0212653
+series|los simpson|tt0096697
+series|juego de tronos|tt0944947
+series|la ley y el orden|tt0098844
+series|merlina|tt13443470
+series|sin senos si hay paraiso|tt5676412
+series|rosario tijeras|tt6340304
+series|triunfo del amor|tt1743281
+series|la vecina|tt4696338
+series|la fea mas bella|tt0497152
+series|destilando amor|tt0940629
+series|soy tu dueña|tt1630269
+series|amores verdaderos|tt2320524
+series|la madrastra|tt0430839
+series|fuego en la sangre|tt1159993
+series|el clon|tt1596029
+series|la patrona|tt2585808
+series|elite|tt7134908
+series|narcos|tt2707408
+series|la que se avecina|tt0922037
+series|aqui no hay quien viva|tt0381733
+series|el chapulin colorado|tt0229888
+series|la familia peluche|tt1244672
+series|dragon ball z|tt0121220
+series|los caballeros del zodiaco|tt0161952
+series|el juego del calamar|tt10919420
+series|el principe del rap|tt0098800
+series|amor en custodia|tt0495921
+series|cuidado con el angel|tt1245565
+series|el dragon|tt9281190
+series|sin tetas no hay paraiso|tt0888357
+series|doctor milagro|tt6470478

@@ -2,7 +2,6 @@ package com.nuvio.tv.core.catalog
 
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.tmdb.TmdbImageSizes
-import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
@@ -14,7 +13,7 @@ import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
-import com.nuvio.tv.ui.screens.search.searchWords
+import com.nuvio.tv.ui.screens.search.mergeSearch
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -26,7 +25,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import java.net.URLEncoder
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,7 +37,7 @@ import javax.inject.Singleton
 @Singleton
 class SpanishSearch @Inject constructor(
     private val tmdbApi: TmdbApi,
-    private val addonApi: AddonApi
+    private val searchBackup: SearchBackup
 ) : BuiltInCatalogProvider {
 
     override val addons: Flow<List<Addon>> = flowOf(emptyList())
@@ -60,13 +59,13 @@ class SpanishSearch @Inject constructor(
     ): CatalogRow {
         val contentType = ContentType.fromString(type)
         val query = extraArgs["search"].orEmpty()
-        val main = orNull { tmdb(query, contentType) }
-        // TMDB wants the words nearly right; Cinemeta also knows nicknames and forgives typos.
-        val exact = main?.any { it.answers(query) } == true
-        val backup = if (exact) null else orNull { cinemeta(query, contentType) }
+        val (main, backup) = coroutineScope {
+            val main = async { orNull { tmdb(query, contentType) } }
+            val backup = async { orNull { withTimeoutOrNull(BACKUP_WAIT_MS) { spanishBackup(query, contentType) } } }
+            main.await() to backup.await()
+        }
         if (main == null && backup == null) error("Search failed")
-        // Without an exact answer the forgiving search is the better guess, so it goes first.
-        val found = (backup.orEmpty() + main.orEmpty().mapNotNull { preview(it, contentType) }).distinctBy { it.id }
+        val found = mergeSearch(main.orEmpty().mapNotNull { preview(it, contentType) }, backup.orEmpty(), query)
         return CatalogRow(
             addonId = addonId,
             addonName = addonName,
@@ -95,26 +94,15 @@ class SpanishSearch @Inject constructor(
         return first.results.orEmpty() + second?.results.orEmpty()
     }
 
-    private suspend fun cinemeta(query: String, type: ContentType): List<MetaPreview> = coroutineScope {
-        val words = URLEncoder.encode(query, "UTF-8").replace("+", "%20")
-        val url = "https://v3-cinemeta.strem.io/catalog/${type.toApiString()}/top/search=$words.json"
-        val response = addonApi.getCatalog(url)
-        val metas = response.body()?.metas ?: error("Cinemeta search: ${response.code()}")
-        metas.filterNotNull().take(BACKUP_TITLES).map { meta ->
+    /** The backup's best titles under their Spanish names, or their own when there is no Spanish entry. */
+    private suspend fun spanishBackup(query: String, type: ContentType): List<MetaPreview> = coroutineScope {
+        searchBackup.titles(query, type).take(BACKUP_TITLES).map { title ->
             async {
-                val id = meta.id?.takeIf { it.startsWith("tt") } ?: return@async null
-                val titles = orNull { tmdbApi.findTitles(id, BuildConfig.TMDB_API_KEY, LANGUAGE).body() }
-                val match = (if (type == ContentType.MOVIE) titles?.movieResults else titles?.tvResults)?.firstOrNull()
-                match?.let { preview(it, type) } ?: meta.name?.takeIf { it.isNotBlank() }?.let { name ->
-                    // No Spanish entry: still better found under its own name than not at all.
-                    MetaPreview(
-                        id = id, type = type, name = name, poster = meta.poster, posterShape = PosterShape.POSTER,
-                        background = meta.background, logo = null, description = meta.description,
-                        releaseInfo = meta.releaseInfo, imdbRating = null, genres = emptyList()
-                    )
-                }
+                val titles = orNull { tmdbApi.findTitles(title.id, BuildConfig.TMDB_API_KEY, LANGUAGE).body() }
+                (if (type == ContentType.MOVIE) titles?.movieResults else titles?.tvResults)
+                    ?.firstOrNull()?.let { preview(it, type) } ?: title
             }
-        }.awaitAll().filterNotNull()
+        }.awaitAll()
     }
 
     private suspend fun <T> orNull(block: suspend () -> T): T? = try {
@@ -126,7 +114,8 @@ class SpanishSearch @Inject constructor(
     }
 
     companion object {
-        private const val BACKUP_TITLES = 10
+        private const val BACKUP_TITLES = 8
+        private const val BACKUP_WAIT_MS = 4_000L
         const val ADDON_ID = BuiltInCatalogs.ADDON_ID_PREFIX + "spanish-search"
         private const val BASE_URL = BuiltInCatalogs.BASE_PREFIX + "spanish-search"
         private const val LANGUAGE = "es-MX"
@@ -147,12 +136,6 @@ class SpanishSearch @Inject constructor(
             types = listOf(ContentType.MOVIE, ContentType.SERIES),
             resources = listOf(AddonResource(name = "catalog", types = emptyList(), idPrefixes = null))
         )
-
-        /** One of its names, Spanish or original, holds what was typed. */
-        internal fun TmdbDiscoverResult.answers(query: String): Boolean {
-            val typed = query.searchWords()
-            return listOfNotNull(title, name, originalTitle, originalName).any { it.searchWords().contains(typed) }
-        }
 
         internal fun preview(result: TmdbDiscoverResult, type: ContentType): MetaPreview? {
             val name = listOf(result.title, result.name, result.originalTitle, result.originalName)

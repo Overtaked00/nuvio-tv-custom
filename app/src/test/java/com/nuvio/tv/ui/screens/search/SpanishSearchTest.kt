@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.search
 
+import com.nuvio.tv.core.catalog.SearchBackup
 import com.nuvio.tv.core.catalog.SpanishSearch
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.api.TmdbApi
@@ -10,7 +11,6 @@ import com.nuvio.tv.data.remote.dto.CatalogResponseDto
 import com.nuvio.tv.data.remote.dto.MetaPreviewDto
 import com.nuvio.tv.domain.model.ContentType
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -39,15 +39,29 @@ class SpanishSearchTest {
             Response.success(CatalogResponseDto(metas = ids.map { MetaPreviewDto(id = it, name = "Finding Nemo") }))
     }
 
-    private suspend fun search(query: String) = SpanishSearch(tmdb, addons)
+    private suspend fun search(query: String) = SpanishSearch(tmdb, SearchBackup(addons))
         .catalog("", "", "", "search", "", "movie", 0, mapOf("search" to query), "").items
 
     @Test
-    fun `the Spanish and the English title both find it without the backup`() = runTest {
+    fun `the main source answers when the backup is down`() = runTest {
         tmdbFinds(movie(12, "Buscando a Nemo", "Finding Nemo"))
-        assertEquals(listOf("Buscando a Nemo"), search("buscando a nemo").map { it.name })
+        coEvery { addons.getCatalog(any()) } throws IOException()
         assertEquals(listOf("Buscando a Nemo"), search("finding nemo").map { it.name })
-        coVerify(exactly = 0) { addons.getCatalog(any()) }
+    }
+
+    @Test
+    fun `exact titles lead, then the backup guess, then the rest, each once`() {
+        fun item(id: Int, name: String) = SpanishSearch.preview(show(id, name), ContentType.SERIES)!!
+        val main = listOf(item(1, "Dr. Strange Glove"), item(2, "Dr. Strange"), item(3, "Doctor Strange"))
+        val merged = mergeSearch(main, listOf(item(3, "Doctor Strange"), item(4, "Strange")), "dr strange")
+        assertEquals(listOf("tmdb:2", "tmdb:3", "tmdb:4", "tmdb:1"), merged.map { it.id })
+    }
+
+    @Test
+    fun `spaces and signs inside a name do not matter`() {
+        fun item(id: Int, name: String) = SpanishSearch.preview(show(id, name), ContentType.SERIES)!!
+        assertEquals("tmdb:2", rankForQuery(listOf(item(1, "Mashle"), item(2, "M*A*S*H")), "mash").first().id)
+        assertEquals("tmdb:2", rankForQuery(listOf(item(1, "Fast X"), item(2, "Fast & Furious")), "fast and furious").first().id)
     }
 
     @Test

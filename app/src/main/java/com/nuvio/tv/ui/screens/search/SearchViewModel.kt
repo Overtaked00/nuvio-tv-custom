@@ -35,6 +35,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -158,6 +159,9 @@ class SearchViewModel @Inject constructor(
         const val UPDATING_LABEL_DELAY_MS = 600L
 
         const val MAX_SUGGESTIONS = 8
+        private const val BACKUP_WAIT_MS = 3_000L
+        /** The two TMDB searches; other sources (games, a home server) already know exactly what they hold. */
+        private val BACKED_UP_ADDONS = setOf("community.iguani.top10", "com.nuvio.tmdb.catalogs")
         /** Splits titles and queries into words. */
         private val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
         const val MAX_RECENT_SEARCHES = 8
@@ -841,6 +845,7 @@ class SearchViewModel @Inject constructor(
         val speedKey = SearchCatalogSpeed.key(addon.baseUrl, catalog.apiType, catalog.id)
         val started = catalogSpeed.markNow()
         var answered = false
+        val backup = if (addon.id in BACKED_UP_ADDONS) viewModelScope.async { searchBackup(catalog.apiType, query) } else null
         try {
             catalogRepository.getCatalog(
                 addonBaseUrl = addon.baseUrl,
@@ -863,16 +868,22 @@ class SearchViewModel @Inject constructor(
                 when (result) {
                     is NetworkResult.Success -> {
                         if (!isCurrentSearch(generation, query)) return@collect
+                        val merged = when {
+                            backup != null -> mergeSearch(result.data.items, backup.await(), query)
+                            // already merged by the source
+                            addon.id == com.nuvio.tv.core.catalog.SpanishSearch.ADDON_ID -> result.data.items
+                            else -> rankForQuery(result.data.items, query)
+                        }
                         val ratingLimits = com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull(context)
                         val limit = ratingLimits?.let { gate -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gate.activeLimit() } }
-                        val row = if (limit == null || ratingLimits == null) result.data else result.data.copy(
-                            items = ratingLimits.keepFitting(limit, result.data.items) { it.id to it.apiType }
+                        val row = if (limit == null || ratingLimits == null) result.data.copy(items = merged) else result.data.copy(
+                            items = ratingLimits.keepFitting(limit, merged) { it.id to it.apiType }
                         )
                         if (!isCurrentSearch(generation, query)) return@collect
-                        catalogsMap[key] = row.copy(items = rankForQuery(row.items, query))
+                        catalogsMap[key] = row
                         answeredKeys += key
                         if (feedSuggestions) {
-                            offerSuggestions(catalogIndex, result.data.items.map { it.name }, query)
+                            offerSuggestions(catalogIndex, merged.map { it.name }, query)
                         }
                         scheduleCatalogRowsUpdate()
                     }
@@ -893,8 +904,27 @@ class SearchViewModel @Inject constructor(
         } catch (e: CancellationException) {
             if (!answered && timed) catalogSpeed.recordUnanswered(speedKey, started.elapsedNow().inWholeMilliseconds)
             throw e
+        } finally {
+            backup?.cancel()
         }
     }
+
+    /** iGuani: the forgiving second source; nothing when it fails or is slow, so it never holds the results up. */
+    private suspend fun searchBackup(type: String, query: String): List<MetaPreview> =
+        kotlinx.coroutines.withTimeoutOrNull(BACKUP_WAIT_MS) {
+            val result = catalogRepository.getCatalog(
+                addonBaseUrl = com.nuvio.tv.core.catalog.SearchBackup.BASE_URL,
+                addonId = com.nuvio.tv.core.catalog.SearchBackup.ADDON_ID,
+                addonName = "",
+                catalogId = "search",
+                catalogName = "",
+                type = type,
+                skip = 0,
+                extraArgs = mapOf("search" to query),
+                supportsSkip = false
+            ).first { it !is NetworkResult.Loading }
+            (result as? NetworkResult.Success)?.data?.items
+        }.orEmpty()
 
     private fun isCurrentSearch(generation: Long, query: String): Boolean =
         generation == searchGeneration && uiState.value.submittedQuery.trim() == query

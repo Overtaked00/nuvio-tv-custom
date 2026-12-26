@@ -110,3 +110,30 @@ jobs:
           ./gradlew :app:testFullDebugUnitTest
           --tests '*SmartBestRankTest' --tests '*StreamAutoPlaySelectorTest' --tests '*SourceFailoverSelectionTest'
           --tests '*ServerSourceFailoverTest' --tests '*SettingsCatalogTest' --tests '*ReleaseSelectorTest'
+          --tests '*FamilySetupTest' --tests '*SpanishSearchTest' --tests '*SearchViewModel*'
+
+  # The real search against the real services: how many well-known titles does it find by their Spanish name?
+  search:
+    if: github.ref_name == 'iguani-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Settings
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          echo "TMDB_API_KEY=${TMDB_API_KEY}" > local.properties
+          touch local.dev.properties
+      - env:
+          SEARCH_REPORT: ${{ github.workspace }}/search-report.txt
+        run: ./gradlew :app:testFullDebugUnitTest --tests '*SpanishSearchLiveTest'
+      - if: always()
+        run: cat search-report.txt
