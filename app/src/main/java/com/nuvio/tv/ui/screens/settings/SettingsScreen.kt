@@ -2,6 +2,10 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.updater.UpdateViewModel
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.activity.ComponentActivity
 import com.nuvio.tv.ui.v2.components.sidebarPageContent
 
 import com.nuvio.tv.domain.model.AuthState
@@ -184,6 +188,7 @@ private sealed interface ExperienceModeLoadState {
 @Composable
 private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec = when (category) {
     SettingsCategory.SEARCH -> SettingsSectionSpec(category, stringResource(R.string.settings_search_rail), Icons.Default.Search, destination = SettingsSectionDestination.Inline)
+    SettingsCategory.UPDATE -> SettingsSectionSpec(category, stringResource(R.string.iguani_update_title), Icons.Default.SystemUpdate, destination = SettingsSectionDestination.Inline)
     SettingsCategory.ACCOUNT -> SettingsSectionSpec(category, stringResource(R.string.settings_account), Icons.Default.Person, destination = SettingsSectionDestination.Inline)
     SettingsCategory.PROFILES -> SettingsSectionSpec(category, stringResource(R.string.settings_profiles), Icons.Default.People, destination = SettingsSectionDestination.Inline)
     SettingsCategory.APPEARANCE -> SettingsSectionSpec(category, stringResource(R.string.appearance_title), Icons.Default.Palette, destination = SettingsSectionDestination.Inline)
@@ -241,16 +246,21 @@ fun SettingsScreen(
             isPrimaryProfile = isPrimaryProfileActive,
             isEssentialMode = isEssentialMode,
             isDebugBuild = BuildConfig.IS_DEBUG_BUILD,
-            reportsAvailable = IssueReports.available
+            reportsAvailable = IssueReports.available,
+            updatesAvailable = AppFeaturePolicy.inAppUpdatesEnabled
         )
     }
+    val updateViewModel: UpdateViewModel = hiltViewModel(LocalContext.current as ComponentActivity)
+    val updateWaiting by remember(updateViewModel) {
+        updateViewModel.uiState.map { it.isUpdateAvailable }
+    }.collectAsStateWithLifecycle(initialValue = false)
     val visibleSections = visibleCategories.map { category -> settingsSectionSpec(category) }
 
     val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val isHorizonStyle = NuvioTheme.settingsUiStyle == SettingsUiStyle.HORIZON
     var selectedCategory by rememberSaveable {
         mutableStateOf(
-            visibleSections.firstOrNull { it.category != SettingsCategory.SEARCH }?.category ?: SettingsCategory.APPEARANCE
+            visibleSections.firstOrNull { it.category != SettingsCategory.SEARCH && it.category != SettingsCategory.UPDATE }?.category ?: SettingsCategory.APPEARANCE
         )
     }
     val settingsJump = remember { SettingsJumpState() }
@@ -264,6 +274,7 @@ fun SettingsScreen(
     val contentFocusRequesters = remember {
         mapOf(
             SettingsCategory.SEARCH to FocusRequester(),
+            SettingsCategory.UPDATE to FocusRequester(),
             SettingsCategory.APPEARANCE to FocusRequester(),
             SettingsCategory.EXPERIENCE to FocusRequester(),
             SettingsCategory.PROFILES to FocusRequester(),
@@ -412,7 +423,7 @@ fun SettingsScreen(
 
     LaunchedEffect(visibleSections) {
         if (visibleSections.none { it.category == selectedCategory }) {
-            selectedCategory = visibleSections.firstOrNull { it.category != SettingsCategory.SEARCH }?.category
+            selectedCategory = visibleSections.firstOrNull { it.category != SettingsCategory.SEARCH && it.category != SettingsCategory.UPDATE }?.category
                 ?: SettingsCategory.APPEARANCE
         }
     }
@@ -920,6 +931,7 @@ fun SettingsScreen(
                                     SettingsRailDivider()
                                 }
                                 SettingsRailButton(
+                                    showDot = updateWaiting && section.category == SettingsCategory.UPDATE,
                                     onFocused = { onSectionFocused(section) },
                                     title = section.title,
                                     icon = section.icon,
@@ -1144,6 +1156,13 @@ private fun SettingsDetailPane(
             animeSkipFocusRequester = integrationAnimeSkipFocusRequester,
             autoFocusEnabled = allowDetailAutofocus,
             backEnabled = isCurrent && !returnToSearch
+        )
+        SettingsCategory.UPDATE -> UpdateSettingsContent(
+            initialFocusRequester = if (allowDetailAutofocus) {
+                contentFocusRequesters[SettingsCategory.UPDATE]
+            } else {
+                null
+            }
         )
         SettingsCategory.BACKUP -> BackupSettingsContent(
             initialFocusRequester = if (allowDetailAutofocus) {

@@ -25,6 +25,14 @@ class ReleaseSelectorTest {
         assertNull(ReleaseSelector.versionCode(newer.copy(body = "Build 1400")))
     }
 
+    @Test fun `iGuani release names are accepted and the old custom- names are not`() {
+        val release = GitHubReleaseDto(tagName = "1.1.0-nt.9.2-66", body = "iGuani\n<!-- nuvio-fork-version-code: 2066 -->")
+        val old = GitHubReleaseDto(tagName = "custom-1.1.0-nt.9.2-65")
+        assertEquals(listOf(release), ReleaseSelector.eligibleReleases(listOf(old, release)))
+        assertEquals(true, VersionUtils.isRemoteNewer(release.tagName, "1.1.0-nt.9.2", ReleaseSelector.versionCode(release), 2065L))
+        assertEquals(false, VersionUtils.isRemoteNewer(release.tagName, "1.1.0-nt.9.2", ReleaseSelector.versionCode(release), 2066L))
+    }
+
     @Test fun `all legacy channels and version names resolve to beta`() {
         for (value in listOf(null, "stable", "beta", "future"))
             assertEquals(UpdateChannel.BETA, UpdateChannel.fromStoredValue(value))

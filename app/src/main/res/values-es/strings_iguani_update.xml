@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iguani_update_title">Actualizar iGuani</string>
+    <string name="iguani_update_subtitle">Obtén la versión más nueva de la aplicación</string>
+    <string name="iguani_update_download_install">Descargar e instalar</string>
+    <string name="iguani_update_check_subtitle">Buscar una versión nueva ahora</string>
+    <string name="iguani_update_build">Versión %1$d</string>
+    <string name="iguani_update_your_version">Tu versión</string>
+    <string name="iguani_update_tell_me">Avisarme en Inicio</string>
+    <string name="iguani_update_tell_me_subtitle">Muestra un banner cuando hay una versión nueva</string>
+</resources>

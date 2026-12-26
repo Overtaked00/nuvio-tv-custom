@@ -70,6 +70,15 @@ class SettingsCatalogTest {
     }
 
     @Test
+    fun `updating sits right under search, for every profile, and only when the app can update itself`() {
+        listOf(true, false).forEach { primary ->
+            val shown = visibleSettingsCategories(primary, isEssentialMode = true, isDebugBuild = false, updatesAvailable = true)
+            assertEquals(listOf(SettingsCategory.SEARCH, SettingsCategory.UPDATE), shown.take(2))
+        }
+        assertFalse(SettingsCategory.UPDATE in visibleSettingsCategories(true, isEssentialMode = true, isDebugBuild = false))
+    }
+
+    @Test
     fun `about is the last regular category`() {
         allCombinations().forEach { categories ->
             val withoutDebug = categories - SettingsCategory.DEBUG

@@ -84,7 +84,8 @@ class UpdateViewModel @Inject constructor(
         }
     }
 
-    fun checkForUpdates(force: Boolean, showNoUpdateFeedback: Boolean) {
+    /** [quiet]: the settings page shows what was found itself, so the banner stays away. */
+    fun checkForUpdates(force: Boolean, showNoUpdateFeedback: Boolean, quiet: Boolean = false) {
         if (!BuildConfig.UPDATE_CHECK_ENABLED) {
             _uiState.update {
                 it.copy(
@@ -129,7 +130,7 @@ class UpdateViewModel @Inject constructor(
                     if (remoteNewer && downloadedFile == null && update.dismissalKey != dismissedTag && !BuildConfig.IS_DEBUG_BUILD) {
                         UpdateJobService.scheduleCheckNow(context)
                     }
-                    val shouldShow = UpdateBannerPolicy.shouldShow(
+                    val shouldShow = !quiet && UpdateBannerPolicy.shouldShow(
                         isRemoteNewer = remoteNewer,
                         force = force,
                         bannerEnabled = _uiState.value.updateBannerEnabled,

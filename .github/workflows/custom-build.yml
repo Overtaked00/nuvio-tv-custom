@@ -65,14 +65,20 @@ jobs:
       - name: Publish release
         run: |
           ls -la app/build/outputs/apk/full/release/
-          apk="$(ls app/build/outputs/apk/full/release/*.apk | grep -iE 'universal|armeabi-v7a' | head -1)"
-          [ -n "$apk" ] || apk="$(ls app/build/outputs/apk/full/release/*.apk | head -1)"
-          cp "$apk" iguani.apk
-          arm64="$(ls app/build/outputs/apk/full/release/*.apk | grep -i arm64 | head -1)"
-          [ -n "$arm64" ] && cp "$arm64" iguani-arm64.apk
+          # The app's own updater (updater/ReleaseSelector.kt, AbiSelector.kt) only takes a release whose tag starts with
+          # the version number, whose notes carry the version code, and whose files have exactly these app-full-* names.
+          out=app/build/outputs/apk/full/release
+          v7=app-full-armeabi-v7a-release.apk
+          v8=app-full-arm64-v8a-release.apk
+          cp "$out/$v7" "$v7"; cp "$out/$v7" iguani.apk
+          cp "$out/$v8" "$v8"; cp "$out/$v8" iguani-arm64.apk
           version="$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')"
-          tag="custom-${version}-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" iguani*.apk --target "${GITHUB_SHA}" \
+          tag="${version}-${GITHUB_RUN_NUMBER}"
+          code=$((2000 + GITHUB_RUN_NUMBER))
+          printf '%s\n\n%s\n' \
+            "iGuani build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}). First install on Fire TV: Downloader -> https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/iguani.apk" \
+            "<!-- nuvio-fork-version-code: ${code} -->" > notes.md
+          gh release create "$tag" "$v7" "$v8" iguani.apk iguani-arm64.apk --target "${GITHUB_SHA}" \
             --title "iGuani ${version} (build ${GITHUB_RUN_NUMBER})" \
-            --notes "iGuani (custom Nuvio TV) build from ${GITHUB_SHA::7}. Fire TV: Downloader -> https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/iguani.apk" \
+            --notes-file notes.md \
             --latest

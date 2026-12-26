@@ -11,6 +11,8 @@ internal enum class SettingsRailGroup {
 
 internal enum class SettingsCategory(val group: SettingsRailGroup) {
     SEARCH(SettingsRailGroup.FIND),
+    /** iGuani: its own page near the top, so an update nobody installed from the banner is easy to find. */
+    UPDATE(SettingsRailGroup.FIND),
     ACCOUNT(SettingsRailGroup.YOU),
     PROFILES(SettingsRailGroup.YOU),
     APPEARANCE(SettingsRailGroup.LOOK),
@@ -32,7 +34,8 @@ internal fun visibleSettingsCategories(
     isPrimaryProfile: Boolean,
     isEssentialMode: Boolean,
     isDebugBuild: Boolean,
-    reportsAvailable: Boolean = false
+    reportsAvailable: Boolean = false,
+    updatesAvailable: Boolean = false
 ): List<SettingsCategory> = SettingsCategory.entries.filter { category ->
     when (category) {
         SettingsCategory.ACCOUNT,
@@ -42,6 +45,7 @@ internal fun visibleSettingsCategories(
         SettingsCategory.EXPERIENCE -> false
         SettingsCategory.SCOUT -> com.nuvio.tv.domain.model.ScoutFeature.available
         SettingsCategory.REPORT -> reportsAvailable
+        SettingsCategory.UPDATE -> updatesAvailable
         else -> true
     }
 }

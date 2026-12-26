@@ -376,7 +376,9 @@ internal fun SettingsRailButton(
     focusRequester: FocusRequester? = null,
     onFocused: () -> Unit = {},
     icon: ImageVector? = null,
-    rawIconRes: Int? = null
+    rawIconRes: Int? = null,
+    /** A small green dot at the end of the row, for a page with something waiting. */
+    showDot: Boolean = false
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val zen = isFlatSettingsStyle()
@@ -495,6 +497,16 @@ internal fun SettingsRailButton(
                             fontWeight = if (isSelected || isFocused) FontWeight.SemiBold else FontWeight.Medium
                         ),
                         color = if (isSelected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                    )
+                }
+
+                if (showDot) {
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = NuvioTheme.spacing.sm)
+                            .size(9.dp)
+                            .clip(RoundedCornerShape(SettingsPillRadius))
+                            .background(Color(0xFF7ED348))
                     )
                 }
 
