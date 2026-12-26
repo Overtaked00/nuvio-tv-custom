@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -66,7 +67,8 @@ internal fun SetupChoice(title: String, subtitle: String?, onClick: () -> Unit, 
             focusedContainerColor = Color.White,
             focusedContentColor = Color.Black
         ),
-        scale = CardDefaults.scale(focusedScale = 1.02f)
+        scale = CardDefaults.scale(focusedScale = 1.02f),
+        border = CardDefaults.border(focusedBorder = Border.None)
     ) {
         Column(modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp)) {
             Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold)

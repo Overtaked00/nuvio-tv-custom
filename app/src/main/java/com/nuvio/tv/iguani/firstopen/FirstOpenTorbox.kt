@@ -95,7 +95,7 @@ internal fun FirstOpenTorbox(
                 SetupTitle(stringResource(R.string.iguani_first_torbox_title), stringResource(R.string.iguani_first_torbox_sub))
                 login?.let {
                     Text(
-                        stringResource(R.string.iguani_first_torbox_code, it.verificationUrl.substringAfter("://")),
+                        stringResource(R.string.iguani_first_torbox_code, it.verificationUrl.substringAfter("://").substringBefore('?')),
                         color = Color(0xFFBDBDBD), fontSize = 17.sp
                     )
                     Text(it.userCode, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
@@ -108,5 +108,5 @@ internal fun FirstOpenTorbox(
             qr?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.size(220.dp)) }
         }
     }
-    LaunchedEffect(Unit) { focus.requestFocusAfterFrames(frames = 3) }
+    LaunchedEffect(login?.userCode) { focus.requestFocusAfterFrames(frames = 3) }
 }

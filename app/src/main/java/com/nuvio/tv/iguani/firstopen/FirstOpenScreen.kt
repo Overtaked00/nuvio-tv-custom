@@ -69,8 +69,3 @@ internal fun FirstOpenAccount(onHaveAccount: () -> Unit, onNew: () -> Unit, onBa
     }
     LaunchedEffect(Unit) { first.requestFocusAfterFrames(frames = 3) }
 }
-
-/** What to do on the sign-in page, by the answer above. */
-@Composable
-internal fun firstOpenHint(isNew: Boolean): String =
-    stringResource(if (isNew) R.string.iguani_first_hint_new else R.string.iguani_first_hint_have)

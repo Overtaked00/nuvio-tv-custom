@@ -204,7 +204,6 @@ import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.navigation.rememberNavSessionViewModelStoreOwner
 import com.nuvio.tv.ui.screens.calendar.openCalendarWatchTarget
 import com.nuvio.tv.ui.membership.LocalMemberAccess
-import com.nuvio.tv.ui.screens.account.AuthQrSignInScreen
 import com.nuvio.tv.ui.screens.addon.EssentialAddonSetupScreen
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionScreen
 import com.nuvio.tv.ui.theme.NuvioComponents
@@ -889,9 +888,9 @@ open class MainActivity : ComponentActivity() {
                             )
                             return@Surface
                         }
-                        AuthQrSignInScreen(
-                            onBackPress = { isNewPerson = null },
-                            hint = com.nuvio.tv.iguani.firstopen.firstOpenHint(newPerson),
+                        com.nuvio.tv.iguani.firstopen.FirstOpenSignIn(
+                            isNew = newPerson,
+                            onBack = { isNewPerson = null },
                             onContinue = {
                                 lifecycleScope.launch {
                                     val shouldRunRemoteOnboardingSync =

@@ -32,4 +32,7 @@
     <string name="iguani_first_torbox_code">O entra a %1$s y escribe</string>
     <string name="iguani_first_not_now">Ahora no</string>
     <string name="iguani_first_not_now_sub">Puedes conectarla después en Configuración</string>
+    <string name="iguani_first_no_camera">¿Sin cámara? Entra a %1$s y escribe</string>
+    <string name="iguani_first_no_account">Continuar sin cuenta</string>
+    <string name="iguani_first_back">Volver</string>
 </resources>
