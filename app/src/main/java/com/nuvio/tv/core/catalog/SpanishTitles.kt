@@ -27,7 +27,7 @@ class SpanishTitles @Inject constructor(private val tmdbApi: TmdbApi) {
     suspend fun inSpanish(result: NetworkResult<CatalogRow>): NetworkResult<CatalogRow> =
         if (result is NetworkResult.Success) NetworkResult.Success(result.data.copy(items = inSpanish(result.data.items))) else result
 
-    private suspend fun inSpanish(items: List<MetaPreview>): List<MetaPreview> = coroutineScope {
+    suspend fun inSpanish(items: List<MetaPreview>): List<MetaPreview> = coroutineScope {
         val gate = Semaphore(5)
         items.map { item ->
             async {

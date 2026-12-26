@@ -227,7 +227,7 @@ internal fun LiveGameInfoPanel(game: SportsGame?, detail: GameDetail?, onInterac
     val plays = detail?.plays.orEmpty().take(8)
     val status = listOfNotNull(
         (detail?.detail ?: game?.detail)?.takeIf { it.isNotBlank() },
-        game?.network?.takeIf { it.isNotBlank() }?.let { "on $it" }
+        game?.network?.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }
     ).joinToString(" · ")
     HudSidePanel(
         title = listOfNotNull(game?.league?.takeIf { it.isNotBlank() }, es("Game info", "Datos del partido")).joinToString(" · "),

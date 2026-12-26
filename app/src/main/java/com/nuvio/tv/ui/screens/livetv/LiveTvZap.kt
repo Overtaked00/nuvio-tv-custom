@@ -115,7 +115,7 @@ private fun gameHeader(g: SportsGame?, detail: GameDetail?, fallbackTitle: Strin
     }
     val line = listOfNotNull(
         (detail?.detail ?: g?.detail)?.takeIf { it.isNotBlank() },
-        (g?.network ?: detail?.network)?.takeIf { it.isNotBlank() }?.let { "on $it" }
+        (g?.network ?: detail?.network)?.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }
     ).joinToString(" · ")
     return LiveGameHeader(
         league = g?.leagueName?.takeIf { it.isNotBlank() } ?: g?.league.orEmpty(),

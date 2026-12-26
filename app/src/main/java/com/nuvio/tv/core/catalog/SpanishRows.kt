@@ -5,12 +5,15 @@ import com.nuvio.tv.LocaleCache
 import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.tmdb.TmdbCollectionSourceResolver
+import com.nuvio.tv.data.mapper.toDomainOrNull
+import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.TmdbCollectionFilters
 import com.nuvio.tv.domain.model.TmdbCollectionMediaType
 import com.nuvio.tv.domain.model.TmdbCollectionSort
@@ -26,7 +29,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,7 +40,9 @@ import javax.inject.Singleton
 @Singleton
 class SpanishRows @Inject constructor(
     private val resolver: TmdbCollectionSourceResolver,
-    private val tmdbApi: TmdbApi
+    private val tmdbApi: TmdbApi,
+    private val addonApi: AddonApi,
+    private val spanishTitles: SpanishTitles
 ) : BuiltInCatalogProvider {
 
     override val addons: Flow<List<Addon>> = LocaleCache.tags
@@ -87,24 +91,29 @@ class SpanishRows @Inject constructor(
         )
     }
 
-    /** Films already out to watch at home (no cinema-only ones) and the week's shows, from any country. */
+    /**
+     * What is popular this week, from any country. The films are the list our own add-on shows in English (only ones
+     * already out to watch at home); TMDB's own "popular" is full of old favourites. Shows come from TMDB's week.
+     */
     private suspend fun trending(
         addonBaseUrl: String, addonId: String, addonName: String, catalogName: String, type: String, page: Int
     ): CatalogRow {
         val contentType = ContentType.fromString(type)
-        val today = LocalDate.now()
-        val response = if (contentType == ContentType.MOVIE) {
-            tmdbApi.discoverPlayableMovies(
-                BuildConfig.TMDB_API_KEY, TMDB_LANGUAGE, page, from = "${today.minusMonths(9)}", to = "$today", votes = 40
-            )
+        val shown: List<MetaPreview>
+        val more: Boolean
+        if (contentType == ContentType.MOVIE) {
+            val metas = addonApi.getCatalog(TRENDING_FILMS).body()?.metas ?: error("Trending films")
+            shown = spanishTitles.inSpanish(metas.filterNotNull().mapNotNull { it.toDomainOrNull("movie") })
+            more = false
         } else {
-            tmdbApi.getTrendingShows(BuildConfig.TMDB_API_KEY, TMDB_LANGUAGE, page)
+            val response = tmdbApi.getTrendingShows(BuildConfig.TMDB_API_KEY, TMDB_LANGUAGE, page)
+            val found = response.body() ?: error("Trending shows: ${response.code()}")
+            shown = found.results.orEmpty()
+                .filter { it.genreIds.orEmpty().none(NOT_A_SHOW::contains) }
+                .mapNotNull { SpanishSearch.preview(it, contentType) }
+                .filterNot { it.poster.isNullOrBlank() }
+            more = page < (found.totalPages ?: 1)
         }
-        val found = response.body() ?: error("Trending: ${response.code()}")
-        val shown = found.results.orEmpty()
-            .filter { contentType == ContentType.MOVIE || it.genreIds.orEmpty().none(NOT_A_SHOW::contains) }
-            .mapNotNull { SpanishSearch.preview(it, contentType) }
-            .filterNot { it.poster.isNullOrBlank() }
         return CatalogRow(
             addonId = addonId,
             addonName = addonName,
@@ -114,7 +123,7 @@ class SpanishRows @Inject constructor(
             type = contentType,
             rawType = type,
             items = shown,
-            hasMore = page < (found.totalPages ?: 1),
+            hasMore = more,
             currentPage = page - 1,
             supportsSkip = true,
             skipStep = PAGE_SIZE
@@ -140,6 +149,7 @@ class SpanishRows @Inject constructor(
         private const val NOT_SERIES = "10763,10764,10767" // news, reality, talk
 
         private const val TRENDING = "trending"
+        private const val TRENDING_FILMS = "https://nuvio-top10.nuvio-cw.workers.dev/catalog/movie/trending-digital.json"
         private val NOT_A_SHOW = setOf(10763, 10764, 10767) // news, reality, talk
 
         /** Our own add-on's "Trending Movies" has the same films under English names. */

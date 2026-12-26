@@ -77,9 +77,6 @@ class TmdbMetadataService(
         return enrichmentCache.entries.firstOrNull { it.key.startsWith(prefix) }?.value?.originalTitle
     }
 
-    /** Home's core result never waits on credits, trailers, alternative titles or other addons.
-     * Separate cache: a partial Home response must never masquerade as complete Details data.
-     */
     /** Many titles are described in Spain's Spanish only: better than falling back to English. */
     private suspend fun otherSpanishOverview(id: Int, tv: Boolean, language: String): String? {
         if (!language.startsWith("es-") || language == "es-ES") return null
@@ -93,6 +90,9 @@ class TmdbMetadataService(
         }
     }
 
+    /** Home's core result never waits on credits, trailers, alternative titles or other addons.
+     * Separate cache: a partial Home response must never masquerade as complete Details data.
+     */
     suspend fun fetchHomeHero(tmdbId: String, contentType: ContentType, language: String = "en"): TmdbEnrichment? =
         withContext(ioDispatcher) {
             val normalized = normalizeTmdbLanguage(language)

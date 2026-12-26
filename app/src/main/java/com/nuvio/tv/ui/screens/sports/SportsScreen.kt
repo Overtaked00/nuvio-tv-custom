@@ -640,7 +640,7 @@ private fun Hero(
                     }
                     val status = listOfNotNull(
                         game.detail.takeIf { it.isNotBlank() && !game.isUpcoming },
-                        game.network.takeIf { it.isNotBlank() }?.let { "on $it" }
+                        game.network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }
                     ).joinToString(" · ")
                     if (status.isNotBlank()) Text(status, color = Color(0xFFE8E9EE), fontSize = 12.sp, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.width(190.dp), textAlign = TextAlign.Center)
