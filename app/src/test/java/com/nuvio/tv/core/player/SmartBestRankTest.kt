@@ -1,5 +1,10 @@
 package com.nuvio.tv.core.player
 
+import com.nuvio.tv.core.streams.SpanishSource
+import com.nuvio.tv.domain.model.AddonStreams
+import com.nuvio.tv.domain.model.DebridSettings
+import com.nuvio.tv.domain.model.StreamDebridCacheState
+import com.nuvio.tv.domain.model.StreamDebridCacheStatus
 import com.nuvio.tv.domain.model.DebridStreamResolution
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
@@ -42,6 +47,32 @@ class SmartBestRankTest {
             listOf(italian, multi720, film1080, castellano, latino), target = english, log = false, spanishFirst = true, canPlay = { true }
         )
         assertEquals(listOf(latino, castellano, film1080, multi720, italian), ranked)
+    }
+
+    @Test
+    fun `Lion King in Spanish wins over the sharper file that names no language`() {
+        val unnamed = file("The.Lion.King.1994.1080p.BluRay.x264.AAC.2.0.DTS-4KHDHUB.mkv", 13.6)
+        val dualLat = file("The.Lion.King.1994.1080p-Dual-Lat", 2.8)
+        val flag = file("The Lion King (1994) 1080p Dual Audio / \uD83C\uDDF2\uD83C\uDDFD", 1.84)
+        assertEquals(dualLat, best(unnamed, dualLat, spanish = true))
+        assertEquals(flag, best(unnamed, castellano, flag, spanish = true))
+        assertEquals(unnamed, best(unnamed, castellano))
+    }
+
+    @Test
+    fun `the Spanish source is asked only in Spanish with a service, and keeps only ready Spanish versions`() {
+        val connected = DebridSettings(enabled = true, torboxApiKey = "x")
+        assertEquals(1, SpanishSource.with(emptyList(), connected, spanish = true).size)
+        assertEquals(0, SpanishSource.with(emptyList(), connected, spanish = false).size)
+        assertEquals(0, SpanishSource.with(emptyList(), DebridSettings(), spanish = true).size)
+        fun status(state: StreamDebridCacheState) = StreamDebridCacheStatus("torbox", "TorBox", state)
+        val ready = latino.copy(debridCacheStatus = status(StreamDebridCacheState.CACHED))
+        val later = castellano.copy(debridCacheStatus = status(StreamDebridCacheState.NOT_CACHED))
+        val group = AddonStreams(addonName = SpanishSource.NAME, addonLogo = null, streams = listOf(ready, later, film1080))
+        assertEquals(listOf(ready, later), SpanishSource.onlySpanish(group).streams)
+        assertEquals(listOf(ready), SpanishSource.onlyReady(group).streams)
+        val other = group.copy(addonName = "Other")
+        assertEquals(other, SpanishSource.onlyReady(SpanishSource.onlySpanish(other)))
     }
 
     @Test

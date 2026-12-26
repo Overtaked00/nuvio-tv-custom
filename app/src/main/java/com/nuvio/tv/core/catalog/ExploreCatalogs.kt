@@ -127,8 +127,11 @@ class ExploreCatalogs @Inject constructor(
 
         /** What the page offers, in the app's language. */
         fun all(): List<DiscoverCatalog> {
-            val types = listOf("movie" to MOVIE_GENRES.keys.toList(), "series" to SHOW_GENRES.keys.toList()) +
-                (if (SpanishApp.isOn) listOf(NOVELAS to emptyList()) else emptyList())
+            val types = buildList<Pair<String, List<String>>> {
+                add("movie" to MOVIE_GENRES.keys.toList())
+                add("series" to SHOW_GENRES.keys.toList())
+                if (SpanishApp.isOn) add(NOVELAS to emptyList())
+            }
             val sorts = listOf(
                 POPULAR to es("Popular", "Populares"), NEW to es("New", "Nuevas"), TOP to es("Top rated", "Mejor calificadas")
             )

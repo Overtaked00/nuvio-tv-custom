@@ -40,6 +40,7 @@ import com.nuvio.tv.domain.model.ProxyHeaders
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.core.streams.SpanishSource
 import com.nuvio.tv.core.streams.supportsStreamResource
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
@@ -346,7 +347,7 @@ class StreamRepositoryImpl @Inject constructor(
 
             return StreamSourceConfigurationSnapshot(
                 profileId = profileId,
-                addons = addons,
+                addons = SpanishSource.with(addons, debridSettings),
                 pluginsEnabled = pluginsEnabled,
                 enabledScrapers = enabledScrapers,
                 groupPluginsByRepository = groupPluginsByRepository,
@@ -672,7 +673,7 @@ class StreamRepositoryImpl @Inject constructor(
                     // CACHECHECK_MS. Memoised hashes make repeat batches cheap;
                     // this line shows the real cost per batch either way.
                     val checkT0 = android.os.SystemClock.elapsedRealtime()
-                    val checkingBatch = localDebridAvailabilityService.markChecking(batch)
+                    val checkingBatch = localDebridAvailabilityService.markChecking(batch.map(SpanishSource::onlySpanish))
                     val checkedBatch = localDebridAvailabilityService.annotateCachedAvailability(checkingBatch)
                     Log.i(
                         TAG,
@@ -680,7 +681,8 @@ class StreamRepositoryImpl @Inject constructor(
                             "batch_groups=${batch.size} " +
                             "batch_streams=${batch.sumOf { it.streams.size }}"
                     )
-                    val finalBatch = if (checkedBatch.size == batch.size) checkedBatch else batch
+                    val finalBatch = (if (checkedBatch.size == batch.size) checkedBatch else batch)
+                        .map(SpanishSource::onlyReady).filterNot { it.addonName == SpanishSource.NAME && it.streams.isEmpty() }
                     finalBatch.forEach { checkedResult ->
                         mergePresentedResult(accumulatedResults, checkedResult, debridSettings)
                     }

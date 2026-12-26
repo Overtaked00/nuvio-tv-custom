@@ -56,6 +56,8 @@ object SmartBestRank {
     private val EPISODE_TAG = Regex("(?<![a-z0-9])s(\\d{1,2})[ ._-]?e(\\d{1,3})(?:[ ._-]?-?e?(\\d{1,3}))?", RegexOption.IGNORE_CASE)
     // Spanish the add-on facts don't read: their word list has no ñ, "LATAM" or flags.
     private val SPANISH = Regex("(?<![a-z0-9])(español|latam)(?![a-z0-9])|\uD83C\uDDF2\uD83C\uDDFD|\uD83C\uDDEA\uD83C\uDDF8", RegexOption.IGNORE_CASE)
+    // "Dual-Lat", and the Mexican flag the public lists use for Latin American audio.
+    private val LATINO = Regex("(?<![a-z0-9])(latino|lat|latam)(?![a-z0-9])|\uD83C\uDDF2\uD83C\uDDFD", RegexOption.IGNORE_CASE)
     private val DUBBED = Regex("(?<![a-z0-9])(dubbed|dub)(?![a-z0-9])", RegexOption.IGNORE_CASE)
     private val UNCACHED = Regex(
         "\\[(rd|ad|pm|tb|dl|ed|oc|pd|pk|tr|eb)\\s*download\\]|uncached|not cached|⏳",
@@ -251,7 +253,7 @@ object SmartBestRank {
     private fun spanishTier(languages: List<DebridStreamLanguage>, text: String, original: String): Int {
         val known = languages.filter { it != DebridStreamLanguage.UNKNOWN && it != DebridStreamLanguage.MULTI }
         return when {
-            DebridStreamLanguage.LA in known -> 0
+            DebridStreamLanguage.LA in known || LATINO.containsMatchIn(text) -> 0
             DebridStreamLanguage.ES in known || SPANISH.containsMatchIn(text) -> 1
             known.isEmpty() && original == "es" -> 1
             known.isEmpty() || known.any { it.code == original } -> 2
