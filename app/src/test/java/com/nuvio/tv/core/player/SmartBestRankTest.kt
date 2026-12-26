@@ -16,7 +16,7 @@ class SmartBestRankTest {
     private val film1080 = file("Movie.2001.1080p.WEB-DL.H264.English.mkv", 6.0)
     private val latino = file("Movie.2001.1080p.WEB-DL.H264.Latino.mkv", 5.0)
     private val castellano = file("Movie.2001.1080p.WEB-DL.H264.Castellano.mkv", 5.0)
-    private val dual = file("Movie.2001.1080p.WEB-DL.H264.Dual.Audio.mkv", 5.0)
+    private val multi720 = file("Movie.2001.720p.BluRay.Multi.Audio.mkv", 1.6)
     private val italian = file("Movie.2001.1080p.WEB-DL.H264.Italian.mkv", 5.0)
 
     @Test
@@ -37,11 +37,11 @@ class SmartBestRankTest {
     }
 
     @Test
-    fun `Spanish order is Latino, Spanish, dual audio, original, other dubs`() {
+    fun `Spanish order is Latino, Spanish, original or multi by quality, other dubs`() {
         val ranked = SmartBestRank.rank(
-            listOf(italian, film1080, dual, castellano, latino), target = english, log = false, spanishFirst = true, canPlay = { true }
+            listOf(italian, multi720, film1080, castellano, latino), target = english, log = false, spanishFirst = true, canPlay = { true }
         )
-        assertEquals(listOf(latino, castellano, dual, film1080, italian), ranked)
+        assertEquals(listOf(latino, castellano, film1080, multi720, italian), ranked)
     }
 
     @Test

@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.Flow
@@ -906,6 +907,8 @@ class PlayerSettingsDataStore @Inject constructor(
     private val rememberAudioDelayPerDeviceKey = booleanPreferencesKey("remember_audio_delay_per_device")
     private val preferredAudioLanguageKey = stringPreferencesKey("preferred_audio_language")
     private val secondaryPreferredAudioLanguageKey = stringPreferencesKey("secondary_preferred_audio_language")
+    /** iGuani: set once a subtitle setting is picked with the app in Spanish. */
+    private val iguaniSubtitlesChosenKey = booleanPreferencesKey("iguani_subtitle_language_chosen")
     /** iGuani: set once the viewer picks an audio language, so a chosen Device stays Device. */
     private val iguaniAudioChosenKey = booleanPreferencesKey("iguani_audio_language_chosen")
     private val loadingOverlayEnabledKey = booleanPreferencesKey("loading_overlay_enabled")
@@ -1348,14 +1351,44 @@ class PlayerSettingsDataStore @Inject constructor(
                 .map { PlayerRuntimeSettingsSnapshot(pid, it) }
         }
 
+    /** Reads the settings again when the app changes language, which [withSpanishSubtitles] depends on. */
+    private fun Flow<Preferences>.withAppLanguage(): Flow<Preferences> =
+        combine(com.nuvio.tv.LocaleCache.tags) { prefs, _ -> prefs }
+
+    /**
+     * iGuani: with the app in Spanish, Spanish subtitles come on by themselves when the audio isn't Spanish, until
+     * someone picks a subtitle setting in that language. What was saved before (off, or English) was picked for an
+     * app in English, often on another TV.
+     */
+    private fun withSpanishSubtitles(prefs: Preferences): Preferences =
+        if (usesSpanishSubtitles(prefs)) prefs.toMutablePreferences().also(::setSpanishSubtitles) else prefs
+
+    private fun usesSpanishSubtitles(prefs: Preferences): Boolean =
+        com.nuvio.tv.core.locale.SpanishApp.isOn && prefs.typed(iguaniSubtitlesChosenKey) != true
+
+    private fun setSpanishSubtitles(prefs: MutablePreferences) {
+        prefs[subtitlePreferredLanguageKey] = "es-419"
+        prefs[subtitleSecondaryLanguageKey] = "es"
+        prefs[subtitleUseForcedSubtitlesKey] = true
+        prefs.remove(subtitleTertiaryLanguageKey)
+        prefs.remove(subtitlePreferredLanguageBeforeOffKey)
+    }
+
+    /** Before a subtitle choice is saved: from here on the saved values count, starting from the ones in use. */
+    private fun ownSubtitleChoice(prefs: MutablePreferences) {
+        if (!usesSpanishSubtitles(prefs)) return
+        setSpanishSubtitles(prefs)
+        prefs[iguaniSubtitlesChosenKey] = true
+    }
+
     val playerSettings: Flow<PlayerSettings> = readPlayerSettings(
         profileManager.activeProfileId.flatMapLatest { pid ->
-            factory.get(pid, FEATURE).data.onStart { migrateProfile(pid) }
+            factory.get(pid, FEATURE).data.onStart { migrateProfile(pid) }.withAppLanguage()
         }
     )
 
     internal fun playerSettingsForProfile(profileId: Int): Flow<PlayerSettings> = readPlayerSettings(
-        factory.get(profileId, FEATURE).data.onStart { migrateProfile(profileId) }
+        factory.get(profileId, FEATURE).data.onStart { migrateProfile(profileId) }.withAppLanguage()
     )
 
     private fun readPlayerSettings(data: Flow<androidx.datastore.preferences.core.Preferences>): Flow<PlayerSettings> = data.map { prefs ->
@@ -1599,28 +1632,29 @@ class PlayerSettingsDataStore @Inject constructor(
                 nuvioPerformanceModeEnabled = (prefs.typed(nuvioPerformanceModeEnabledKey) ?: PlayerSettings.DEFAULT_NUVIO_PERFORMANCE_MODE_ENABLED) &&
                         android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O,
                 subtitleStyle = run {
+                    val languages = withSpanishSubtitles(prefs)
                     val resolvedPreferredLanguage = resolveSubtitlePreferredLanguage(
-                        storedSubtitlePreferredLanguage(prefs),
-                        prefs.typed(subtitleSecondaryLanguageKey)
+                        storedSubtitlePreferredLanguage(languages),
+                        languages.typed(subtitleSecondaryLanguageKey)
                     )
                     SubtitleStyleSettings(
                         preferredLanguage = resolvedPreferredLanguage.languageCode,
                         isPreferredLanguageSystemDefault = resolvedPreferredLanguage.isSystemDefault,
-                        secondaryPreferredLanguage = prefs.typed(subtitleSecondaryLanguageKey)
+                        secondaryPreferredLanguage = languages.typed(subtitleSecondaryLanguageKey)
                             ?.let(::normalizeSelectableLanguageCode)
                             ?.takeUnless { it == SUBTITLE_LANGUAGE_FORCED },
-                        tertiaryPreferredLanguage = prefs.typed(subtitleTertiaryLanguageKey)
+                        tertiaryPreferredLanguage = languages.typed(subtitleTertiaryLanguageKey)
                             ?.let(::normalizeSelectableLanguageCode)
                             ?.takeUnless { it == SUBTITLE_LANGUAGE_FORCED },
-                        preferredLanguageBeforeOff = prefs.typed(subtitlePreferredLanguageBeforeOffKey)
+                        preferredLanguageBeforeOff = languages.typed(subtitlePreferredLanguageBeforeOffKey)
                             ?.takeIf { resolvedPreferredLanguage.languageCode == "none" }
-                            ?.let { resolveSubtitlePreferredLanguage(it, prefs.typed(subtitleSecondaryLanguageKey)).languageCode }
+                            ?.let { resolveSubtitlePreferredLanguage(it, languages.typed(subtitleSecondaryLanguageKey)).languageCode }
                             ?.takeUnless { it == "none" },
-                        useForcedSubtitles = (prefs.typed(subtitleUseForcedSubtitlesKey)
-                            ?: (prefs.typed(subtitlePreferredLanguageKey) == null)) ||
-                            prefs.typed(subtitlePreferredLanguageKey)?.let(::normalizeSelectableLanguageCode) == SUBTITLE_LANGUAGE_FORCED ||
-                            prefs.typed(subtitleSecondaryLanguageKey)?.let(::normalizeSelectableLanguageCode) == SUBTITLE_LANGUAGE_FORCED ||
-                            prefs.typed(subtitleTertiaryLanguageKey)?.let(::normalizeSelectableLanguageCode) == SUBTITLE_LANGUAGE_FORCED,
+                        useForcedSubtitles = (languages.typed(subtitleUseForcedSubtitlesKey)
+                            ?: (languages.typed(subtitlePreferredLanguageKey) == null)) ||
+                            languages.typed(subtitlePreferredLanguageKey)?.let(::normalizeSelectableLanguageCode) == SUBTITLE_LANGUAGE_FORCED ||
+                            languages.typed(subtitleSecondaryLanguageKey)?.let(::normalizeSelectableLanguageCode) == SUBTITLE_LANGUAGE_FORCED ||
+                            languages.typed(subtitleTertiaryLanguageKey)?.let(::normalizeSelectableLanguageCode) == SUBTITLE_LANGUAGE_FORCED,
                         preferAddonSubtitles = prefs.typed(subtitlePreferAddonKey) ?: false,
                         showOnlyPreferredLanguages = prefs.typed(subtitleShowOnlyPreferredLanguagesKey) ?: false,
                         stripSdh = prefs.typed(subtitleStripSdhKey) ?: false,
@@ -2604,6 +2638,7 @@ class PlayerSettingsDataStore @Inject constructor(
      */
     suspend fun rememberPlayerSubtitleChoice(language: String) {
         store().edit { prefs ->
+            ownSubtitleChoice(prefs)
             if (prefs.typed(subtitleUseForcedSubtitlesKey) == null) {
                 prefs[subtitleUseForcedSubtitlesKey] = prefs.typed(subtitlePreferredLanguageKey) == null
             }
@@ -2644,12 +2679,14 @@ class PlayerSettingsDataStore @Inject constructor(
     // Subtitle styles
     suspend fun setSubtitlePreferredLanguage(language: String) {
         store().edit { prefs ->
+            ownSubtitleChoice(prefs)
             prefs[subtitlePreferredLanguageKey] = normalizeSelectableLanguageCode(language.ifBlank { SubtitleLanguageOption.DEVICE })
             prefs.remove(subtitlePreferredLanguageBeforeOffKey)
         }
     }
     suspend fun setSubtitleSecondaryLanguage(language: String?) {
         store().edit { prefs ->
+            ownSubtitleChoice(prefs)
             val normalizedLanguage = language?.takeIf { it.isNotBlank() }?.let(::normalizeSelectableLanguageCode)
             if (normalizedLanguage != null) prefs[subtitleSecondaryLanguageKey] = normalizedLanguage
             else prefs.remove(subtitleSecondaryLanguageKey)
@@ -2657,6 +2694,7 @@ class PlayerSettingsDataStore @Inject constructor(
     }
     suspend fun setSubtitleTertiaryLanguage(language: String?) {
         store().edit { prefs ->
+            ownSubtitleChoice(prefs)
             val normalizedLanguage = language?.takeIf { it.isNotBlank() }?.let(::normalizeSelectableLanguageCode)
             if (normalizedLanguage != null) prefs[subtitleTertiaryLanguageKey] = normalizedLanguage
             else prefs.remove(subtitleTertiaryLanguageKey)
@@ -2745,6 +2783,7 @@ class PlayerSettingsDataStore @Inject constructor(
 
     suspend fun setUseForcedSubtitles(enabled: Boolean) {
         store().edit { prefs ->
+            ownSubtitleChoice(prefs)
             prefs[subtitleUseForcedSubtitlesKey] = enabled
         }
     }

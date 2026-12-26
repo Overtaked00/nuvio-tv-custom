@@ -14,6 +14,10 @@ internal object SpanishHome {
         "live-tv-sports" to (setOf("Live TV & Sports", "Sports") to "En vivo y deportes")
     )
 
+    /** Our own add-on's row has an English name for everyone. */
+    fun rowTitle(name: String): String =
+        if (name == "Trending Movies" && com.nuvio.tv.core.locale.SpanishApp.isOn) "Películas en tendencia" else name
+
     fun apply(collections: List<Collection>, spanish: Boolean): List<Collection> = if (!spanish) collections else
         collections.filterNot { HIDDEN[it.id]?.contains(it.title) == true }.map { collection ->
             val (english, name) = NAMES[collection.id] ?: return@map collection

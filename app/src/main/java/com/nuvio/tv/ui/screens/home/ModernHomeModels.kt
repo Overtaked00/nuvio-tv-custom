@@ -676,7 +676,7 @@ internal fun catalogRowTitle(
     strTypeMovie: String = "",
     strTypeSeries: String = ""
 ): String {
-    val catalogName = row.catalogName.replaceFirstChar { it.uppercase() }
+    val catalogName = com.nuvio.tv.iguani.SpanishHome.rowTitle(row.catalogName).replaceFirstChar { it.uppercase() }
     if (!showCatalogTypeSuffix || ServerCatalog.isServerAddonId(row.addonId)) return catalogName
     val typeLabel = when (row.apiType.lowercase()) {
         "movie" -> strTypeMovie.ifBlank { row.apiType.replaceFirstChar { it.uppercase() } }

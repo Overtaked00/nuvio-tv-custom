@@ -18,7 +18,7 @@ internal object FamilySetup {
 
     /** The other person's own language decides these. */
     private val LANGUAGE_KEYS = setOf(
-        "preferred_audio_language", "secondary_preferred_audio_language", "iguani_audio_language_chosen",
+        "preferred_audio_language", "secondary_preferred_audio_language", "iguani_audio_language_chosen", "iguani_subtitle_language_chosen",
         "subtitle_preferred_language", "subtitle_secondary_language", "subtitle_tertiary_language",
         "subtitle_preferred_language_before_off", "subtitle_use_forced_subtitles", "tmdb_language"
     )

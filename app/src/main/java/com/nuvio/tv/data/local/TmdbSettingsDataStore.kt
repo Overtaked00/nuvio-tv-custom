@@ -1,8 +1,10 @@
 package com.nuvio.tv.data.local
 
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.TmdbSettings
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +27,7 @@ class TmdbSettingsDataStore @Inject constructor(
 ) {
     companion object {
         private const val FEATURE = "tmdb_settings"
+        private const val SPANISH = "es-419"
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -48,14 +51,14 @@ class TmdbSettingsDataStore @Inject constructor(
     private val useCollectionsKey = booleanPreferencesKey("tmdb_use_collections")
 
     val settings: StateFlow<TmdbSettings> = profileManager.activeProfileId.flatMapLatest { pid ->
-        // iGuani: until a language is picked here, titles and descriptions follow an app in Spanish.
+        // iGuani: until something is picked here, an app in Spanish gets titles and descriptions in Spanish.
         combine(factory.get(pid, FEATURE).data, com.nuvio.tv.LocaleCache.tags) { prefs, appLanguage ->
+            val spanish = SpanishApp.isSpanish(appLanguage) && prefs[languageKey] == null
             TmdbSettings(
-                enabled = prefs[enabledKey] ?: false,
-                modernHomeEnabled = prefs[modernHomeEnabledKey] ?: false,
+                enabled = spanish || prefs[enabledKey] ?: false,
+                modernHomeEnabled = spanish || prefs[modernHomeEnabledKey] ?: false,
                 enrichContinueWatching = prefs[enrichContinueWatchingKey] ?: true,
-                language = prefs[languageKey]
-                    ?: if (com.nuvio.tv.core.locale.SpanishApp.isSpanish(appLanguage)) "es-419" else "en",
+                language = prefs[languageKey] ?: if (spanish) SPANISH else "en",
                 useArtwork = prefs[useArtworkKey] ?: true,
                 useBasicInfo = prefs[useBasicInfoKey] ?: true,
                 useDetails = prefs[useDetailsKey] ?: true,
@@ -70,12 +73,20 @@ class TmdbSettingsDataStore @Inject constructor(
         }
     }.stateIn(scope, SharingStarted.Eagerly, TmdbSettings())
 
+    /** From the first choice on the saved values count, starting from the ones in use. */
+    private fun ownChoice(prefs: MutablePreferences) {
+        if (!SpanishApp.isOn || prefs[languageKey] != null) return
+        prefs[languageKey] = SPANISH
+        prefs[enabledKey] = true
+        prefs[modernHomeEnabledKey] = true
+    }
+
     suspend fun setEnabled(enabled: Boolean) {
-        store().edit { it[enabledKey] = enabled }
+        store().edit { ownChoice(it); it[enabledKey] = enabled }
     }
 
     suspend fun setModernHomeEnabled(enabled: Boolean) {
-        store().edit { it[modernHomeEnabledKey] = enabled }
+        store().edit { ownChoice(it); it[modernHomeEnabledKey] = enabled }
     }
 
     suspend fun setEnrichContinueWatching(enabled: Boolean) {
@@ -83,7 +94,7 @@ class TmdbSettingsDataStore @Inject constructor(
     }
 
     suspend fun setLanguage(language: String) {
-        store().edit { it[languageKey] = language.ifBlank { "en" } }
+        store().edit { ownChoice(it); it[languageKey] = language.ifBlank { "en" } }
     }
 
     suspend fun setUseArtwork(enabled: Boolean) {

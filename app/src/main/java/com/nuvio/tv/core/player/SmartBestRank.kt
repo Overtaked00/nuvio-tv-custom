@@ -244,16 +244,18 @@ object SmartBestRank {
         }
     }
 
-    /** 0 = Latino, 1 = Spanish, 2 = several languages (often with Spanish), 3 = the original or untagged, 4 = another dub. */
+    /**
+     * 0 = Latino, 1 = Spanish, 2 = the original or untagged, 3 = another dub. "Multi" alone counts as untagged: it is
+     * as often Hindi, Tamil and Telugu as Spanish, and must not beat a sharper copy.
+     */
     private fun spanishTier(languages: List<DebridStreamLanguage>, text: String, original: String): Int {
         val known = languages.filter { it != DebridStreamLanguage.UNKNOWN && it != DebridStreamLanguage.MULTI }
         return when {
             DebridStreamLanguage.LA in known -> 0
             DebridStreamLanguage.ES in known || SPANISH.containsMatchIn(text) -> 1
             known.isEmpty() && original == "es" -> 1
-            DebridStreamLanguage.MULTI in languages || MULTI_AUDIO.containsMatchIn(text) -> 2
-            known.isEmpty() || known.any { it.code == original } -> 3
-            else -> 4
+            known.isEmpty() || known.any { it.code == original } -> 2
+            else -> 3
         }
     }
 

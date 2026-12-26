@@ -145,6 +145,8 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 
 
+private val FOUR_K = Regex("(?i)\\b(4k|2160p|uhd)\\b")
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun StreamScreen(
@@ -1755,7 +1757,11 @@ private fun StreamCard(
                 }
             }
 
-            if (isRecommended) {
+            // Picked for a TV that plays everything and for English: not said about what this TV can't play, or in Spanish.
+            val showRecommended = isRecommended && !com.nuvio.tv.core.locale.SpanishApp.isOn &&
+                (com.nuvio.tv.core.player.DeviceVideoLimits.canPlay(com.nuvio.tv.domain.model.DebridStreamResolution.P2160) ||
+                    !FOUR_K.containsMatchIn(rawStreamName))
+            if (showRecommended) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
