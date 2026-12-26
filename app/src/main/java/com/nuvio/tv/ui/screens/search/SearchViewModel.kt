@@ -354,9 +354,10 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    /** Match rank for [title], lower being better, or null when it does not match [queryLower]. */
-    private fun suggestionRank(title: String, queryLower: String): Int? {
-        val titleLower = title.lowercase()
+    /** Match rank for [title], lower being better, or null when it does not match [query]. Accents are ignored. */
+    private fun suggestionRank(title: String, query: String): Int? {
+        val queryLower = query.searchFold()
+        val titleLower = title.searchFold()
         if (titleLower == queryLower) return 0
         if (titleLower.startsWith(queryLower)) return 1
         if (titleLower.contains(queryLower)) return 2
@@ -1368,6 +1369,11 @@ class SearchViewModel @Inject constructor(
         val sports = distinctTargets.filter { (addon, catalog) ->
             addon.id == "community.sportslive.merged" && catalog.id == "sports-search"
         }
+        // iGuani in Spanish: names and posters in Spanish, found by their Spanish or English title.
+        if (com.nuvio.tv.core.locale.SpanishApp.isOn) {
+            val spanish = com.nuvio.tv.core.catalog.SpanishSearch.ADDON
+            return spanish.catalogs.map { spanish to it } + sports
+        }
         if (iguani.size >= 2) return iguani.sortedBy { if (it.second.apiType == "series") 0 else 1 } + sports
         val preferred = distinctTargets.filter { (addon, catalog) ->
             addon.id == "com.nuvio.tmdb.catalogs" && (catalog.apiType == "series" || catalog.apiType == "movie")
@@ -1376,17 +1382,6 @@ class SearchViewModel @Inject constructor(
         return distinctTargets.filter { (addon, catalog) ->
             catalog.apiType in setOf("movie", "series", "anime") && !addon.displayName.contains("CNC", ignoreCase = true)
         }
-    }
-
-    /** iGuani: inside a row, exact title matches first, then titles starting with the search, then the rest. */
-    private fun rankForQuery(items: List<com.nuvio.tv.domain.model.MetaPreview>, query: String): List<com.nuvio.tv.domain.model.MetaPreview> {
-        fun norm(s: String) = s.lowercase().replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim().removePrefix("the ")
-        val q = norm(query)
-        if (q.isEmpty()) return items
-        return items.withIndex().sortedWith(compareBy({ (_, m) ->
-            val n = norm(m.name)
-            when { n == q -> 0; n.startsWith(q) -> 1; n.contains(q) -> 2; else -> 3 }
-        }, { it.index })).map { it.value }
     }
 
     /**

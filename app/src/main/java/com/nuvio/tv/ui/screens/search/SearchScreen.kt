@@ -247,6 +247,8 @@ fun SearchScreen(
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, VOICE_SEARCH_PAUSE_MS)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+            // iGuani: the TV itself may be in another language than the app.
+            if (com.nuvio.tv.core.locale.SpanishApp.isOn) putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-US")
         }
     }
     val hasRecordAudioPermission by remember(context) {
