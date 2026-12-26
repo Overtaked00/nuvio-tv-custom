@@ -6,6 +6,7 @@ import com.nuvio.tv.core.player.LiveLinkSpeed
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.ui.screens.livetv.CATEGORIES
 import com.nuvio.tv.ui.screens.sports.SportsRepository
+import com.nuvio.tv.ui.screens.sports.footballPillIds
 import com.nuvio.tv.ui.screens.sports.sportsPillForKey
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,6 +44,18 @@ class SpanishLiveTest {
         LocaleCache.localeTag = "en"
         assertEquals(3, SportsRepository.cached?.games?.size)
         assertEquals("nba", sportsPillForKey("nba"))
+    }
+
+    @Test
+    fun `every league has its own pill, the ones with games today first`() {
+        val games = SportsRepository.parse(
+            """{"games":[{"id":"a","cat":"soccer","lgName":"Scottish Premiership"},{"id":"b","cat":"soccer","lgName":"LaLiga"},
+               {"id":"c","cat":"soccer","lgName":"LaLiga"}]}"""
+        ).games
+        val ids = footballPillIds(games)
+        assertEquals(listOf("live", "my", "lg:LaLiga", "lg:Scottish Premiership", "lg:LigaPro Ecuador"), ids.take(5))
+        assertEquals(listOf("soccer", "later"), ids.takeLast(2))
+        assertEquals(ids.size, ids.distinct().size)
     }
 
     @Test

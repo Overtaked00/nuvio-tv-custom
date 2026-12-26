@@ -95,6 +95,29 @@ private val ALL_PILLS = listOf(
 private val PILLS: List<Pill>
     get() = if (SpanishApp.isOn) ALL_PILLS.filter { it.id in setOf("live", "my", "soccer", "later") } else ALL_PILLS
 
+private const val LEAGUE = "lg:"
+
+/** Names as the scoreboard writes them, the ones looked for most first. */
+private val MAIN_LEAGUES = listOf(
+    "LigaPro Ecuador", "Liga MX", "Premier League", "LaLiga", "Champions League", "Copa Libertadores", "Copa Sudamericana",
+    "MLS", "Serie A", "Bundesliga", "Ligue 1", "Europa League"
+)
+
+/**
+ * In Spanish every league has its own pill: the ones with games today first, then the other main ones, so a league is
+ * always in the row. "All leagues" after them has the rest.
+ */
+internal fun footballPillIds(games: List<SportsGame>): List<String> {
+    val today = games.filter { it.kind == "team" }.map { it.leagueName }.filter { it.isNotBlank() }.distinct()
+    val leagues = MAIN_LEAGUES.filter { it in today } + today.filter { it !in MAIN_LEAGUES }.sorted() + MAIN_LEAGUES.filter { it !in today }
+    return listOf("live", "my") + leagues.map { LEAGUE + it } + listOf("soccer", "later")
+}
+
+private fun pillsFor(games: List<SportsGame>): List<Pill> =
+    if (!SpanishApp.isOn) PILLS else footballPillIds(games).map { id ->
+        PILLS.firstOrNull { it.id == id } ?: Pill(id, id.removePrefix(LEAGUE))
+    }
+
 /** How long focus rests on a pill before it switches the games (focus-to-select). */
 private const val PILL_SELECT_DELAY_MS = 300L
 
@@ -166,7 +189,7 @@ private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<Strin
         "all" -> byState(all)
         "later" -> listOf(Section("Later today", all.filter { it.isUpcoming }.ordered(followed)))
         "soccer" -> soccerSections(all.filter { it.cat == "soccer" }, followed)
-        else -> byState(all.filter { it.cat == pill })
+        else -> byState(all.filter { if (pill.startsWith(LEAGUE)) it.leagueName == pill.removePrefix(LEAGUE) else it.cat == pill })
     }.filter { it.games.isNotEmpty() }
 }
 
@@ -237,13 +260,16 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     val hero = visible.firstOrNull { it.id == heroId } ?: visible.firstOrNull { it.isLive } ?: visible.firstOrNull()
     val liveCount = games.count { it.isLive }
 
-    val pillRequesters = remember { PILLS.associate { it.id to FocusRequester() } }
+    val pills = remember(board) { pillsFor(games) }
+    // Kept by id: the leagues with games can change with a refresh.
+    val pillRequesters = remember { HashMap<String, FocusRequester>() }
+    fun requesterOf(id: String) = pillRequesters.getOrPut(id) { FocusRequester() }
     val pillListState = rememberLazyListState()
     // Opened from a Home sports tile: that sport's pill is selected and focused.
     if (startPill != null) LaunchedEffect(Unit) {
-        pillListState.scrollToItem(PILLS.indexOfFirst { it.id == startPill }.coerceAtLeast(0))
+        pillListState.scrollToItem(pills.indexOfFirst { it.id == startPill }.coerceAtLeast(0))
         repeat(10) {
-            if (runCatching { pillRequesters.getValue(startPill).requestFocus() }.isSuccess) return@LaunchedEffect
+            if (runCatching { requesterOf(startPill).requestFocus() }.isSuccess) return@LaunchedEffect
             delay(50)
         }
     }
@@ -283,15 +309,15 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                 contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp, end = 40.dp),
                 // coming up from the featured game lands on the selected pill, not the nearest one
                 modifier = Modifier.focusProperties {
-                    onEnter = { runCatching { pillRequesters.getValue(pill).requestFocus() } }
+                    onEnter = { runCatching { requesterOf(pill).requestFocus() } }
                 }
             ) {
-                items(PILLS, key = { it.id }) { p ->
+                items(pills, key = { it.id }) { p ->
                     SportsPill(
                         label = p.label.inAppLanguage(),
                         count = if (p.id == "live" && liveCount > 0) liveCount else null,
                         selected = p.id == pill,
-                        requester = pillRequesters.getValue(p.id),
+                        requester = requesterOf(p.id),
                         down = if (hero != null) watchRequester else null,
                         onFocus = { has -> if (has) focusedPill = p.id else if (focusedPill == p.id) focusedPill = null },
                     ) {
@@ -342,7 +368,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                             "my" -> es("Follow a team from a game's ★ Follow team button and its games show up here.", "Sigue a un equipo con el botón ★ Seguir equipo de un partido y sus partidos aparecerán aquí.")
                             "later" -> es("Nothing else on today.", "No hay nada más hoy.")
                             "live" -> es("No games on right now.", "No hay partidos en este momento.")
-                            else -> es("No ${PILLS.first { it.id == pill }.label} games today.", "Hoy no hay partidos.")
+                            else -> es("No ${pills.firstOrNull { it.id == pill }?.label.orEmpty()} games today.", "Hoy no hay partidos.")
                         }
                     )
                 }
