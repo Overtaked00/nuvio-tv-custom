@@ -19,7 +19,7 @@ import java.time.OffsetDateTime
  * channels, watch counts and reminders. The guide comes from the Sports worker ([GUIDE_URL]); every channel id is a
  * "sports:" id, so the existing stream path (iGuani Live plugin + auto-play with fallback) plays it.
  */
-const val GUIDE_URL = "https://nuvio-sports.nuvio-cw.workers.dev/live/guide.json"
+const val GUIDE_URL = "https://nuvio-sports.nuvio-cw.workers.dev/live/guide.json?latino=1"
 
 data class LiveProgram(
     val startMs: Long,
@@ -41,6 +41,8 @@ data class LiveChannel(
     val logo: String?,
     val live: Boolean,
     val programs: List<LiveProgram>,
+    /** Set on the Latin American channels ("Ecuador", "Novelas"...): only an app in Spanish shows them. */
+    val region: String? = null,
 ) {
     /** What is on at [now], or the next thing coming up when nothing is on. */
     fun nowProgram(now: Long): LiveProgram? =
@@ -66,16 +68,23 @@ fun LiveProgram.ownImage(channel: LiveChannel?): String? {
 
 data class LiveGuide(val updatedMs: Long, val categories: List<String>, val channels: List<LiveChannel>)
 
+/** The button for Univision, Telemundo and the other US channels, in an app in Spanish. */
+internal const val US_IN_SPANISH = "Estados Unidos"
+
 object LiveTvRepository {
     @Volatile private var guide: LiveGuide? = null
 
-    /** The last guide; in an app in Spanish, its Spanish channels only (the language can change while the app runs). */
+    /** The last guide; in an app in Spanish, the US channels in Spanish and the Latin American ones (the language can change while the app runs). */
     var cached: LiveGuide?
         get() = guide?.let(::shown)
         private set(value) { guide = value }
 
-    private fun shown(g: LiveGuide): LiveGuide =
-        if (SpanishApp.isOn) g.copy(channels = g.channels.filter { it.cat == "Spanish" }) else g
+    internal fun shown(g: LiveGuide): LiveGuide =
+        g.copy(channels = if (SpanishApp.isOn) {
+            g.channels.filter { it.region != null || it.cat == "Spanish" }.map { if (it.region == null) it.copy(cat = US_IN_SPANISH) else it }
+        } else {
+            g.channels.filter { it.region == null }
+        })
     @Volatile private var cachedAtMs = 0L
 
     private fun parseTime(s: String?): Long {
@@ -125,6 +134,7 @@ object LiveTvRepository {
                 logo = c.optStringOrNull("logo"),
                 live = c.optBoolean("live", false),
                 programs = list.sortedBy { it.startMs },
+                region = c.optStringOrNull("region"),
             )
         }
         return LiveGuide(

@@ -5,6 +5,7 @@ import com.nuvio.tv.core.catalog.SpanishRows
 import com.nuvio.tv.core.player.LiveLinkSpeed
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.ui.screens.livetv.CATEGORIES
+import com.nuvio.tv.ui.screens.livetv.LiveTvRepository
 import com.nuvio.tv.ui.screens.sports.SportsRepository
 import com.nuvio.tv.ui.screens.sports.footballPillIds
 import com.nuvio.tv.ui.screens.sports.sportsPillForKey
@@ -92,6 +93,21 @@ class SpanishLiveTest {
     fun `only our own English trending row is replaced`() {
         assertTrue(SpanishRows.replaces("community.iguani.top10", "trending-digital"))
         assertFalse(SpanishRows.replaces("community.iguani.top10", "top10-netflix"))
+    }
+
+    @Test
+    fun `Latin American channels show only in Spanish, each under its country`() {
+        val guide = LiveTvRepository.parse(
+            """{"updated":"2026-12-26T00:00:00Z","channels":[{"id":"a","num":101,"name":"CNN","cat":"News"},
+               {"id":"b","num":801,"name":"Univision","cat":"Spanish"},
+               {"id":"c","num":811,"name":"Ecuavisa","cat":"Ecuador","region":"Ecuador"}]}"""
+        )
+        LocaleCache.localeTag = "es"
+        assertEquals(listOf("Estados Unidos", "Ecuador"), LiveTvRepository.shown(guide).channels.map { it.cat })
+        assertTrue(LiveTvRepository.shown(guide).channels.all { it.cat in CATEGORIES })
+        LocaleCache.localeTag = "en"
+        assertEquals(listOf("a", "b"), LiveTvRepository.shown(guide).channels.map { it.id })
+        assertEquals("Spanish", LiveTvRepository.shown(guide).channels.last().cat)
     }
 
     private fun link(name: String) = Stream(

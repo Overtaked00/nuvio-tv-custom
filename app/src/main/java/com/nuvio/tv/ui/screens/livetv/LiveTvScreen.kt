@@ -76,9 +76,13 @@ private val ALL_CATEGORIES = listOf(
     "Recent", "★ Favorites", "All", "News", "Sports", "Entertainment", "Reality", "Food", "Kids", "Movies", "Live Games"
 )
 
-/** In Spanish all the channels are Spanish ones, too few to split up. */
+private val SPANISH_CATEGORIES = listOf(
+    "All", "★ Favorites", US_IN_SPANISH, "Ecuador", "Novelas", "México", "Colombia", "Chile", "Cine y series", "Recent"
+)
+
+/** In Spanish: by country, and novelas and films on their own (the names the guide gives these channels). */
 internal val CATEGORIES: List<String>
-    get() = if (SpanishApp.isOn) listOf("All", "★ Favorites", "Recent") else ALL_CATEGORIES
+    get() = if (SpanishApp.isOn) SPANISH_CATEGORIES else ALL_CATEGORIES
 
 /** How long focus rests on a category chip before it switches the content (focus-to-select). */
 internal const val CHIP_SELECT_DELAY_MS = 300L
@@ -226,7 +230,6 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                                 storeTick = storeTick
                             )
                         }
-                        if (SpanishApp.isOn && category == "All") item(key = "coming") { ComingSoonColumn() }
                     }
                 }
             }
@@ -263,29 +266,6 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                 menuFor = null
             }
         )
-    }
-}
-
-/** iGuani in Spanish: the last column says which channels come next. It takes focus so the remote can reach it. */
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun ComingSoonColumn() {
-    Surface(
-        onClick = {},
-        modifier = Modifier.padding(top = 60.dp).width(260.dp),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color(0xFF1C1E26), contentColor = Color.White,
-            focusedContainerColor = Color(0xFF2A2D37), focusedContentColor = Color.White,
-            pressedContainerColor = Color(0xFF2A2D37)
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("PRÓXIMAMENTE", color = Color(0xFFAEEABA), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("Más canales en español", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("Ecuador, novelas, noticias y más deportes.", color = Color(0xFFB4B7C3), fontSize = 13.sp)
-        }
     }
 }
 

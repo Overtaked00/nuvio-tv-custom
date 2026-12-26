@@ -156,6 +156,9 @@ class SpanishRows @Inject constructor(
         fun replaces(addonId: String, catalogId: String): Boolean =
             addonId == "community.iguani.top10" && catalogId == "trending-digital"
 
+        private fun from(country: String, votes: Int) =
+            TmdbCollectionFilters(withOriginalLanguage = "es", withOriginCountry = country, voteCountGte = votes)
+
         private val ROWS = listOf(
             Row("novelas", "Novelas", ContentType.SERIES,
                 TmdbCollectionFilters(withOriginalLanguage = "es", withGenres = SOAP, voteCountGte = 5)),
@@ -163,7 +166,14 @@ class SpanishRows @Inject constructor(
                 TmdbCollectionFilters(withOriginalLanguage = "es", voteCountGte = 80)),
             // Telenovelas have their own row.
             Row("series", "Series en español", ContentType.SERIES,
-                TmdbCollectionFilters(withOriginalLanguage = "es", withoutGenres = "$SOAP,$NOT_SERIES", voteCountGte = 40))
+                TmdbCollectionFilters(withOriginalLanguage = "es", withoutGenres = "$SOAP,$NOT_SERIES", voteCountGte = 40)),
+            Row("movies-mx", "Películas mexicanas", ContentType.MOVIE, from("MX", 25)),
+            Row("series-mx", "Series mexicanas", ContentType.SERIES, from("MX", 10).copy(withoutGenres = "$SOAP,$NOT_SERIES")),
+            // Colombia's and Chile's best-known shows are telenovelas, so these keep them.
+            Row("series-co", "Series y novelas colombianas", ContentType.SERIES, from("CO", 5).copy(withoutGenres = NOT_SERIES)),
+            Row("movies-co", "Películas colombianas", ContentType.MOVIE, from("CO", 5)),
+            Row("series-cl", "Series y novelas chilenas", ContentType.SERIES, from("CL", 2).copy(withoutGenres = NOT_SERIES)),
+            Row("movies-cl", "Películas chilenas", ContentType.MOVIE, from("CL", 5))
         )
 
         private val ADDON = Addon(
