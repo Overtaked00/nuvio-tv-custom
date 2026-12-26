@@ -118,7 +118,7 @@ class SpanishSearch @Inject constructor(
         private const val BACKUP_WAIT_MS = 4_000L
         const val ADDON_ID = BuiltInCatalogs.ADDON_ID_PREFIX + "spanish-search"
         private const val BASE_URL = BuiltInCatalogs.BASE_PREFIX + "spanish-search"
-        private const val LANGUAGE = "es-MX"
+        internal const val LANGUAGE = "es-MX"
 
         private val SEARCH = listOf(CatalogExtra(name = "search", isRequired = true))
 

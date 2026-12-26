@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -46,7 +47,8 @@ class CatalogRepositoryImpl @Inject constructor(
     private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
     private val healthStore: AddonHealthStore,
     private val serverCatalog: ServerCatalog,
-    private val builtInCatalogs: com.nuvio.tv.core.catalog.BuiltInCatalogs = com.nuvio.tv.core.catalog.BuiltInCatalogs.None
+    private val builtInCatalogs: com.nuvio.tv.core.catalog.BuiltInCatalogs = com.nuvio.tv.core.catalog.BuiltInCatalogs.None,
+    private val spanishTitles: com.nuvio.tv.core.catalog.SpanishTitles? = null
 ) : CatalogRepository {
     companion object {
         private const val TAG = "CatalogRepository"
@@ -270,6 +272,9 @@ class CatalogRepositoryImpl @Inject constructor(
             }
             NetworkResult.Loading -> { /* Already emitted */ }
         }
+    }.map { result ->
+        val titles = spanishTitles?.takeIf { it.handles(addonId) && com.nuvio.tv.core.locale.SpanishApp.isOn }
+        titles?.inSpanish(result) ?: result
     }.flowOn(Dispatchers.Default)
 
     private fun recordAddonHealth(baseUrl: String, outcome: HealthOutcome, latencyMs: Long) {

@@ -16,3 +16,35 @@ private val LABELS = mapOf(
     "Tuning in…" to "Sintonizando…", "Checking the best link…" to "Buscando el mejor enlace…",
     "Starting the picture…" to "Iniciando la imagen…", "Trying a backup link…" to "Probando otro enlace…", "Almost there…" to "Ya casi…"
 )
+
+/** A row or pill of a streaming service's page ("Top 10 Shows Today", "Comedy"), named in English in the collection. */
+internal fun String.serviceRowInAppLanguage(): String {
+    if (!SpanishApp.isOn) return this
+    SERVICE_ROWS[this]?.let { return it }
+    if (!startsWith("Top 10", ignoreCase = true)) return this
+    val what = when {
+        contains("anime movie", ignoreCase = true) -> " películas de anime"
+        contains("anime", ignoreCase = true) -> " anime"
+        contains("movie", ignoreCase = true) -> " películas"
+        contains("show", ignoreCase = true) || contains("series", ignoreCase = true) -> " series"
+        else -> ""
+    }
+    val whenShown = when {
+        contains("week", ignoreCase = true) -> " de la semana"
+        contains("today", ignoreCase = true) -> " de hoy"
+        else -> ""
+    }
+    return "Top 10$what$whenShown"
+}
+
+private val SERVICE_ROWS = mapOf(
+    "Originals" to "Originales", "New Movies" to "Películas nuevas", "New Shows" to "Series nuevas", "New Releases" to "Estrenos",
+    "Popular Series" to "Series populares", "Popular Shows" to "Series populares", "Popular Movies" to "Películas populares",
+    "Popular Anime" to "Anime popular", "Trending" to "Tendencias", "Trending Now" to "Tendencias", "Action" to "Acción",
+    "Adventure" to "Aventura", "Animation" to "Animación", "Comedy" to "Comedia", "Crime" to "Crimen", "Drama" to "Drama",
+    "Family" to "Familia", "Kids" to "Niños", "Fantasy" to "Fantasía", "Horror" to "Terror", "Mystery" to "Misterio",
+    "Romance" to "Romance", "Sci-Fi" to "Ciencia ficción", "Thriller" to "Suspenso", "Documentaries" to "Documentales",
+    "Documentary" to "Documentales", "Reality" to "Reality", "Sports" to "Deportes", "Anime Movies" to "Películas de anime",
+    "This Season" to "Esta temporada", "Next Season" to "Próxima temporada", "Continue Watching" to "Seguir viendo",
+    "Trending Anime" to "Anime en tendencia", "Movies" to "Películas", "Shows" to "Series", "Series" to "Series"
+)

@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.serviceRowInAppLanguage
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -499,7 +501,7 @@ private fun TabbedGridContent(
                     Tab(
                         selected = false, onFocus = {}, onClick = { onBrowse() },
                         modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
-                    ) { PillTabLabel("Browse", selected = false, focused = browseFocused, brand = brand) }
+                    ) { PillTabLabel(es("Browse", "Explorar"), selected = false, focused = browseFocused, brand = brand) }
                 }
                 val pillIndexes = uiState.tabs.withIndex()
                     .filter { (_, t) -> t.isAllTab || (!isContinueWatchingTab(t.label) && !t.isTopTen()) }
@@ -519,7 +521,7 @@ private fun TabbedGridContent(
                         } else Modifier).onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
                     ) {
                         PillTabLabel(
-                            label = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else customTabLabel(tab.label),
+                            label = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else customTabLabel(tab.label).serviceRowInAppLanguage(),
                             selected = index == uiState.selectedTabIndex,
                             focused = pillFocused,
                             brand = brand
@@ -950,7 +952,7 @@ private fun RowsContent(
                 Tab(
                     selected = true, onFocus = {}, onClick = {},
                     modifier = Modifier.onFocusChanged { browseFocused = it.isFocused }.padding(end = 10.dp)
-                ) { PillTabLabel("Browse", selected = true, focused = browseFocused, brand = brand) }
+                ) { PillTabLabel(es("Browse", "Explorar"), selected = true, focused = browseFocused, brand = brand) }
                 val pillTabs = sourceTabs.filter { !isContinueWatchingTab(it.label) && !it.isTopTen() }.take(MAX_PILLS)
                 sourceTabs.forEachIndexed { index, tab ->
                     if (tab !in pillTabs) return@forEachIndexed
@@ -968,7 +970,7 @@ private fun RowsContent(
                         },
                         modifier = Modifier.onFocusChanged { pillFocused = it.isFocused }.padding(end = 10.dp)
                     ) {
-                        PillTabLabel(customTabLabel(tab.label), selected = false, focused = pillFocused, brand = brand)
+                        PillTabLabel(customTabLabel(tab.label).serviceRowInAppLanguage(), selected = false, focused = pillFocused, brand = brand)
                     }
                 }
             }
@@ -1047,9 +1049,9 @@ private fun RowsContent(
                 }
                 val rowTitle = remember(tab.label, localizedTypeLabel, uiState.catalogTypeSuffixEnabled) {
                     if (uiState.catalogTypeSuffixEnabled && tab.label != tab.typeLabel && localizedTypeLabel.isNotEmpty()) {
-                        "${tab.label} - $localizedTypeLabel"
+                        "${tab.label.serviceRowInAppLanguage()} - $localizedTypeLabel"
                     } else {
-                        tab.label
+                        tab.label.serviceRowInAppLanguage()
                     }
                 }
                 val globalLandscape = LocalLandscapePosterMode.current
@@ -1106,7 +1108,7 @@ private fun RowsContent(
                         com.nuvio.tv.ui.components.ContinueWatchingSection(
                             items = mine,
                             onItemFocused = { idx -> cwFocus?.value = mine.getOrNull(idx) },
-                            title = "Continue Watching",
+                            title = es("Continue Watching", "Seguir viendo"),
                             onItemClick = iguaniCw.onResume,
                             onDetailsClick = { item ->
                                 when (item) {
@@ -1131,7 +1133,7 @@ private fun RowsContent(
                                 catalogRow.catalogId == "anime-top10-movies" -> "Top 10 Trending Anime Movies"
                                 catalogRow.catalogId.contains("movie", ignoreCase = true) -> "Top 10 Movies"
                                 else -> "Top 10 Shows"
-                            },
+                            }.serviceRowInAppLanguage(),
                             catalogRow = catalogRow,
                             brand = serviceBrandColor(brandFolderId) ?: NuvioTheme.colors.FocusRing,
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
@@ -1152,8 +1154,9 @@ private fun RowsContent(
                         val rowFocusRequester = rowFocusRequesters.getOrPut(rowKey) { FocusRequester() }
                         CatalogRowSection(
                             // iGuani: genre rows are titled by their genre ("Action"), not the list's name
-                            catalogRow = if (tab.label.contains(" · ") && !tab.label.startsWith("Current Season") &&
-                                !tab.label.startsWith("Upcoming Season")) catalogRow.copy(catalogName = customTabLabel(tab.label)) else catalogRow,
+                            catalogRow = (if (tab.label.contains(" · ") && !tab.label.startsWith("Current Season") &&
+                                !tab.label.startsWith("Upcoming Season")) catalogRow.copy(catalogName = customTabLabel(tab.label)) else catalogRow)
+                                .let { it.copy(catalogName = it.catalogName.serviceRowInAppLanguage()) },
                             onItemClick = onNavigateToDetail,
                             onItemLongPress = onItemLongPress,
                             posterCardStyle = posterCardStyle,
@@ -1490,10 +1493,10 @@ private fun IguaniPillBar(
             .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        IguaniPill("Browse", selected = browsing, brand = brand, requester = requesters[0],
+        IguaniPill(es("Browse", "Explorar"), selected = browsing, brand = brand, requester = requesters[0],
             onFocus = { focusedPill = -1 }, onClick = { focusedPill = -1; onShowBrowse() })
         pills.forEachIndexed { pos, (index, tab) ->
-            IguaniPill(customTabLabel(tab.label), selected = !browsing && index == uiState.selectedTabIndex, brand = brand,
+            IguaniPill(customTabLabel(tab.label).serviceRowInAppLanguage(), selected = !browsing && index == uiState.selectedTabIndex, brand = brand,
                 requester = requesters[pos + 1], onFocus = { focusedPill = index }, onClick = { focusedPill = index; onShowTab(index) })
         }
     }

@@ -65,6 +65,17 @@ class SpanishLiveTest {
     }
 
     @Test
+    fun `service rows show in Spanish only in Spanish`() {
+        LocaleCache.localeTag = "es"
+        assertEquals("Top 10 series de hoy", "Top 10 Shows Today".serviceRowInAppLanguage())
+        assertEquals("Top 10 películas de la semana", "Top 10 Movies in the U.S. This Week".serviceRowInAppLanguage())
+        assertEquals("Comedia", "Comedy".serviceRowInAppLanguage())
+        assertEquals("FX", "FX".serviceRowInAppLanguage())
+        LocaleCache.localeTag = "en"
+        assertEquals("Top 10 Shows Today", "Top 10 Shows Today".serviceRowInAppLanguage())
+    }
+
+    @Test
     fun `only our own English trending row is replaced`() {
         assertTrue(SpanishRows.replaces("community.iguani.top10", "trending-digital"))
         assertFalse(SpanishRows.replaces("community.iguani.top10", "top10-netflix"))

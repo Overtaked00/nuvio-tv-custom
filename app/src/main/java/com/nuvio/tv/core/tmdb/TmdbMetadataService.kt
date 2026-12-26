@@ -80,6 +80,19 @@ class TmdbMetadataService(
     /** Home's core result never waits on credits, trailers, alternative titles or other addons.
      * Separate cache: a partial Home response must never masquerade as complete Details data.
      */
+    /** Many titles are described in Spain's Spanish only: better than falling back to English. */
+    private suspend fun otherSpanishOverview(id: Int, tv: Boolean, language: String): String? {
+        if (!language.startsWith("es-") || language == "es-ES") return null
+        return try {
+            (if (tv) tmdbApi.getTvDetails(id, TMDB_API_KEY, "es-ES") else tmdbApi.getMovieDetails(id, TMDB_API_KEY, "es-ES"))
+                .body()?.overview?.takeIf(String::isNotBlank)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun fetchHomeHero(tmdbId: String, contentType: ContentType, language: String = "en"): TmdbEnrichment? =
         withContext(ioDispatcher) {
             val normalized = normalizeTmdbLanguage(language)
@@ -108,7 +121,7 @@ class TmdbMetadataService(
                     if (details == null) { images.cancel(); return@coroutineScope null }
                     TmdbEnrichment(
                         localizedTitle = details.title ?: details.name,
-                        description = details.overview?.takeIf(String::isNotBlank),
+                        description = details.overview?.takeIf(String::isNotBlank) ?: otherSpanishOverview(id, tv, normalized),
                         genres = details.genres.orEmpty().map { it.name }.filter(String::isNotBlank),
                         backdrop = buildImageUrl(details.backdropPath, "original"),
                         logo = buildImageUrl(images.await()?.logos?.let { selectBestLocalizedImagePath(it, normalized) }, "original"),
@@ -341,6 +354,7 @@ class TmdbMetadataService(
                     genre.name.trim().takeIf { name -> name.isNotBlank() }
                 } ?: emptyList()
                 val description = details?.overview?.takeIf { it.isNotBlank() }
+                    ?: otherSpanishOverview(numericId, tmdbType == "tv", normalizedLanguage)
                 val status = details?.status?.trim()?.takeIf { it.isNotBlank() }
                 val releaseInfo = if (tmdbType == "tv") {
                     details?.firstAirDate.yearPart()?.let { startYear ->
