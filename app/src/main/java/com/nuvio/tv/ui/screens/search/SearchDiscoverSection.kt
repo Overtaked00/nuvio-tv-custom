@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.search
 
+import com.nuvio.tv.iguani.es
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.appearance.V2Atmosphere
 import com.nuvio.tv.ui.v2.components.nuvioControlSurface
@@ -129,14 +130,14 @@ internal fun DiscoverSection(
     }
 
     val localContext = LocalContext.current
-    fun localizedTypeLabel(type: String): String = localizedContentType(localContext, type)
+    fun localizedTypeLabel(type: String): String = if (type == "novelas") "Novelas" else localizedContentType(localContext, type)
 
     val availableTypes = remember(uiState.discoverCatalogs) {
         uiState.discoverCatalogs.map { it.type }.distinct()
     }
     val selectedTypeLabel = localizedTypeLabel(uiState.selectedDiscoverType)
     val selectedCatalogLabel = selectedCatalog?.catalogName ?: stringResource(R.string.discover_select_catalog)
-    val selectedGenreLabel = uiState.selectedDiscoverGenre?.let { localizedGenreLabel(it) } ?: stringResource(R.string.discover_genre_default)
+    val selectedGenreLabel = uiState.selectedDiscoverGenre?.let { localizedGenreLabel(it) } ?: es("All", "Todos")
 
     Column(
         modifier = modifier
@@ -177,7 +178,7 @@ internal fun DiscoverSection(
 
             DiscoverDropdownPicker(
                 modifier = Modifier.weight(1f),
-                title = stringResource(R.string.discover_filter_catalog),
+                title = if (selectedCatalog?.addonId == com.nuvio.tv.core.catalog.ExploreCatalogs.ADDON_ID) es("Sort by", "Ordenar") else stringResource(R.string.discover_filter_catalog),
                 value = selectedCatalogLabel,
                 selectedValue = uiState.selectedDiscoverCatalogKey,
                 expanded = expandedPicker == "catalog",
@@ -199,7 +200,7 @@ internal fun DiscoverSection(
                 selectedValue = uiState.selectedDiscoverGenre ?: "__default__",
                 expanded = expandedPicker == "genre",
                 options = buildList {
-                    add(DiscoverOption(stringResource(R.string.discover_genre_default), "__default__"))
+                    add(DiscoverOption(es("All", "Todos"), "__default__"))
                     addAll(genres.map { DiscoverOption(localizedGenreLabel(it), it) })
                 },
                 onExpandedChange = { shouldExpand ->

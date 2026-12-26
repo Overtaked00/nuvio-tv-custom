@@ -1092,7 +1092,8 @@ class SearchViewModel @Inject constructor(
             return
         }
 
-        val discoverCatalogs = addons.flatMap { addon ->
+        // iGuani: our own films and shows, then a home server's catalogs (they are the viewer's own collection).
+        val discoverCatalogs = com.nuvio.tv.core.catalog.ExploreCatalogs.all() + addons.filter { ServerCatalog.isServerAddon(it.baseUrl) }.flatMap { addon ->
             addon.catalogs
                 .filter { catalog ->
                     !(catalog.supportsExtra("search") &&
@@ -1189,7 +1190,7 @@ class SearchViewModel @Inject constructor(
             it.copy(
                 selectedDiscoverCatalogKey = catalog.key,
                 selectedDiscoverType = catalog.type,
-                selectedDiscoverGenre = null,
+                selectedDiscoverGenre = it.selectedDiscoverGenre?.takeIf { genre -> genre in catalog.genres },
                 selectedDiscoverLetter = null,
                 discoverUnwatchedOnly = false,
                 discoverResults = emptyList(),

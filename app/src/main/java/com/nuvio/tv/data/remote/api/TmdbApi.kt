@@ -245,7 +245,10 @@ interface TmdbApi {
         @Query("with_runtime.lte") withRuntimeLte: Int? = null,
         @Query("with_runtime.gte") withRuntimeGte: Int? = null,
         @Query("certification_country") certificationCountry: String? = null,
-        @Query("certification.lte") certificationLte: String? = null
+        @Query("certification.lte") certificationLte: String? = null,
+        @Query("with_release_type") withReleaseType: String? = null,
+        @Query("region") region: String? = null,
+        @Query("release_date.lte") anyReleaseLte: String? = null
     ): Response<TmdbDiscoverResponse>
 
     @GET("discover/tv")

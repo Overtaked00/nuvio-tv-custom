@@ -137,12 +137,12 @@ class SpanishSearch @Inject constructor(
             resources = listOf(AddonResource(name = "catalog", types = emptyList(), idPrefixes = null))
         )
 
-        internal fun preview(result: TmdbDiscoverResult, type: ContentType): MetaPreview? {
+        internal fun preview(result: TmdbDiscoverResult, type: ContentType, showCountry: Boolean = true): MetaPreview? {
             val name = listOf(result.title, result.name, result.originalTitle, result.originalName)
                 .firstOrNull { !it.isNullOrBlank() } ?: return null
             val date = (if (type == ContentType.MOVIE) result.releaseDate else result.firstAirDate)?.takeIf { it.isNotBlank() }
             // Novelas are remade under one name in several countries ("Rubí"), so shows also say where they are from.
-            val country = result.originCountry?.firstOrNull()?.takeIf { type != ContentType.MOVIE && it != "US" }
+            val country = result.originCountry?.firstOrNull()?.takeIf { showCountry && type != ContentType.MOVIE && it != "US" }
                 ?.let { Locale("", it).getDisplayCountry(Locale("es")) }
             return MetaPreview(
                 id = "tmdb:${result.id}",
