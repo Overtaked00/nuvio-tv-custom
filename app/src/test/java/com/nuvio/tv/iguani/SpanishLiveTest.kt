@@ -1,0 +1,68 @@
+package com.nuvio.tv.iguani
+
+import com.nuvio.tv.LocaleCache
+import com.nuvio.tv.core.catalog.SpanishRows
+import com.nuvio.tv.core.player.LiveLinkSpeed
+import com.nuvio.tv.domain.model.Stream
+import com.nuvio.tv.ui.screens.livetv.CATEGORIES
+import com.nuvio.tv.ui.screens.sports.SportsRepository
+import com.nuvio.tv.ui.screens.sports.sportsPillForKey
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SpanishLiveTest {
+    private val universo = link("NBC Universo · Spanish")
+    private val sky = link("Sky Sports · English")
+    private val arabic = link("beIN · Arabic")
+
+    @After
+    fun tearDown() {
+        LocaleCache.localeTag = LocaleCache.UNSET
+        SportsRepository.cached = null
+    }
+
+    @Test
+    fun `Spanish commentary comes first only in Spanish, then English, then the rest`() {
+        LocaleCache.localeTag = "es-419"
+        assertEquals(listOf(universo, sky, arabic), listOf(arabic, sky, universo).sortedBy { LiveLinkSpeed.languageRank(it) })
+        LocaleCache.localeTag = "en"
+        assertEquals(sky, listOf(arabic, universo, sky).minByOrNull { LiveLinkSpeed.languageRank(it) })
+    }
+
+    @Test
+    fun `sports are football only in Spanish and everything in English`() {
+        SportsRepository.cached = SportsRepository.parse(
+            """{"games":[{"id":"a","cat":"soccer"},{"id":"b","cat":"nba"},{"id":"c","cat":"nfl"}]}"""
+        )
+        LocaleCache.localeTag = "es"
+        assertEquals(listOf("a"), SportsRepository.cached?.games?.map { it.id })
+        assertEquals("live", sportsPillForKey("nba"))
+        LocaleCache.localeTag = "en"
+        assertEquals(3, SportsRepository.cached?.games?.size)
+        assertEquals("nba", sportsPillForKey("nba"))
+    }
+
+    @Test
+    fun `labels keep their English id and show in Spanish`() {
+        LocaleCache.localeTag = "es"
+        assertEquals("★ Favoritos", "★ Favorites".inAppLanguage())
+        assertTrue(CATEGORIES.none { it == "News" })
+        LocaleCache.localeTag = "en"
+        assertEquals("★ Favorites", "★ Favorites".inAppLanguage())
+        assertTrue("News" in CATEGORIES)
+    }
+
+    @Test
+    fun `only our own English trending row is replaced`() {
+        assertTrue(SpanishRows.replaces("community.iguani.top10", "trending-digital"))
+        assertFalse(SpanishRows.replaces("community.iguani.top10", "top10-netflix"))
+    }
+
+    private fun link(name: String) = Stream(
+        name = name, title = null, description = null, url = "https://example.com/$name", ytId = null, infoHash = null,
+        fileIdx = null, externalUrl = null, behaviorHints = null, addonName = "Live", addonLogo = null
+    )
+}

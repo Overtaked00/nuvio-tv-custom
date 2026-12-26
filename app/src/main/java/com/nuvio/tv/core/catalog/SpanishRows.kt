@@ -1,9 +1,11 @@
 package com.nuvio.tv.core.catalog
 
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.LocaleCache
 import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.tmdb.TmdbCollectionSourceResolver
+import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
 import com.nuvio.tv.domain.model.CatalogDescriptor
@@ -24,16 +26,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Poster rows of Spanish-language films, telenovelas and series, only when the app is shown in Spanish.
+ * Poster rows for an app in Spanish: what is popular everywhere right now, then telenovelas and Spanish-language films
+ * and series.
  * They start right under the pinned collections; the user can move or hide them like any other row.
  */
 @Singleton
 class SpanishRows @Inject constructor(
-    private val resolver: TmdbCollectionSourceResolver
+    private val resolver: TmdbCollectionSourceResolver,
+    private val tmdbApi: TmdbApi
 ) : BuiltInCatalogProvider {
 
     override val addons: Flow<List<Addon>> = LocaleCache.tags
@@ -42,7 +47,7 @@ class SpanishRows @Inject constructor(
         .map { spanish -> if (spanish) listOf(ADDON) else emptyList() }
 
     override val defaultFirstKeys: List<String> =
-        ROWS.map { catalogRowLegacyKey(ADDON_ID, it.type.toApiString(), it.id) }
+        ADDON.catalogs.map { catalogRowLegacyKey(ADDON_ID, it.type.toApiString(), it.id) }
 
     override fun handles(baseUrl: String?): Boolean = baseUrl == BASE_URL
 
@@ -59,6 +64,7 @@ class SpanishRows @Inject constructor(
         extraArgs: Map<String, String>,
         posterPattern: String
     ): CatalogRow {
+        if (catalogId == TRENDING) return trending(addonBaseUrl, addonId, addonName, catalogName, type, skip / PAGE_SIZE + 1)
         val row = ROWS.firstOrNull { it.id == catalogId }
         val result = row?.let {
             resolver.resolve(it.source, page = skip / PAGE_SIZE + 1, languageOverride = TMDB_LANGUAGE)
@@ -76,6 +82,40 @@ class SpanishRows @Inject constructor(
             items = found?.items.orEmpty(),
             hasMore = found?.hasMore == true,
             currentPage = skip / PAGE_SIZE,
+            supportsSkip = true,
+            skipStep = PAGE_SIZE
+        )
+    }
+
+    /** Films already out to watch at home (no cinema-only ones) and the week's shows, from any country. */
+    private suspend fun trending(
+        addonBaseUrl: String, addonId: String, addonName: String, catalogName: String, type: String, page: Int
+    ): CatalogRow {
+        val contentType = ContentType.fromString(type)
+        val today = LocalDate.now()
+        val response = if (contentType == ContentType.MOVIE) {
+            tmdbApi.discoverPlayableMovies(
+                BuildConfig.TMDB_API_KEY, TMDB_LANGUAGE, page, from = "${today.minusMonths(9)}", to = "$today", votes = 40
+            )
+        } else {
+            tmdbApi.getTrendingShows(BuildConfig.TMDB_API_KEY, TMDB_LANGUAGE, page)
+        }
+        val found = response.body() ?: error("Trending: ${response.code()}")
+        val shown = found.results.orEmpty()
+            .filter { contentType == ContentType.MOVIE || it.genreIds.orEmpty().none(NOT_A_SHOW::contains) }
+            .mapNotNull { SpanishSearch.preview(it, contentType) }
+            .filterNot { it.poster.isNullOrBlank() }
+        return CatalogRow(
+            addonId = addonId,
+            addonName = addonName,
+            addonBaseUrl = addonBaseUrl,
+            catalogId = TRENDING,
+            catalogName = catalogName,
+            type = contentType,
+            rawType = type,
+            items = shown,
+            hasMore = page < (found.totalPages ?: 1),
+            currentPage = page - 1,
             supportsSkip = true,
             skipStep = PAGE_SIZE
         )
@@ -99,11 +139,18 @@ class SpanishRows @Inject constructor(
         private const val SOAP = "10766"
         private const val NOT_SERIES = "10763,10764,10767" // news, reality, talk
 
+        private const val TRENDING = "trending"
+        private val NOT_A_SHOW = setOf(10763, 10764, 10767) // news, reality, talk
+
+        /** Our own add-on's "Trending Movies" has the same films under English names. */
+        fun replaces(addonId: String, catalogId: String): Boolean =
+            addonId == "community.iguani.top10" && catalogId == "trending-digital"
+
         private val ROWS = listOf(
-            Row("movies", "Películas en español", ContentType.MOVIE,
-                TmdbCollectionFilters(withOriginalLanguage = "es", voteCountGte = 80)),
             Row("novelas", "Novelas", ContentType.SERIES,
                 TmdbCollectionFilters(withOriginalLanguage = "es", withGenres = SOAP, voteCountGte = 5)),
+            Row("movies", "Películas en español", ContentType.MOVIE,
+                TmdbCollectionFilters(withOriginalLanguage = "es", voteCountGte = 80)),
             // Telenovelas have their own row.
             Row("series", "Series en español", ContentType.SERIES,
                 TmdbCollectionFilters(withOriginalLanguage = "es", withoutGenres = "$SOAP,$NOT_SERIES", voteCountGte = 40))
@@ -116,7 +163,10 @@ class SpanishRows @Inject constructor(
             description = null,
             logo = null,
             baseUrl = BASE_URL,
-            catalogs = ROWS.map { CatalogDescriptor(type = it.type, id = it.id, name = it.name, showInHome = true) },
+            catalogs = listOf(
+                CatalogDescriptor(type = ContentType.MOVIE, id = TRENDING, name = "Películas en tendencia", showInHome = true),
+                CatalogDescriptor(type = ContentType.SERIES, id = TRENDING, name = "Series en tendencia", showInHome = true)
+            ) + ROWS.map { CatalogDescriptor(type = it.type, id = it.id, name = it.name, showInHome = true) },
             types = listOf(ContentType.MOVIE, ContentType.SERIES),
             resources = listOf(AddonResource(name = "catalog", types = emptyList(), idPrefixes = null))
         )

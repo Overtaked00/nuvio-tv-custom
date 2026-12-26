@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.sports
 
+import com.nuvio.tv.core.locale.SpanishApp
+import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.inAppLanguage
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -82,11 +85,15 @@ private val Soft = Color(0xFFD7DAE4)
 
 private data class Pill(val id: String, val label: String)
 
-private val PILLS = listOf(
+private val ALL_PILLS = listOf(
     Pill("live", "Live now"), Pill("my", "★ My teams"), Pill("all", "All"), Pill("nfl", "NFL"), Pill("ncaaf", "College FB"),
     Pill("nba", "NBA"), Pill("ncaab", "College BB"), Pill("nhl", "NHL"), Pill("soccer", "Soccer"), Pill("fights", "UFC · Boxing"),
     Pill("motorsport", "F1"), Pill("later", "Later today"),
 )
+
+/** In Spanish the page is football only, so the other sports' pills are gone. */
+private val PILLS: List<Pill>
+    get() = if (SpanishApp.isOn) ALL_PILLS.filter { it.id in setOf("live", "my", "soccer", "later") } else ALL_PILLS
 
 /** How long focus rests on a pill before it switches the games (focus-to-select). */
 private const val PILL_SELECT_DELAY_MS = 300L
@@ -98,6 +105,7 @@ private const val PILL_SELECT_DELAY_MS = 300L
 fun sportsPillForKey(key: String?): String {
     val k = key?.lowercase()?.trim().orEmpty()
     if (PILLS.any { it.id == k }) return k
+    if (SpanishApp.isOn) return "live"
     return when (k) {
         "f1", "formula1", "nascar", "indycar", "racing", "motogp" -> "motorsport"
         "ufc", "mma", "boxing", "fight", "wrestling", "wwe", "aew" -> "fights"
@@ -219,7 +227,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     val rows = remember(sections) {
         buildList {
             sections.forEachIndexed { i, sec ->
-                add(GridRow.Header(sec.title, if (i == 0 && sec.title == "Live now") "scores update every minute · ▼ to see more" else null, sec.logo))
+                add(GridRow.Header(sec.title, if (i == 0 && sec.title == "Live now") es("scores update every minute · ▼ to see more", "los marcadores se actualizan cada minuto · ▼ ver más") else null, sec.logo))
                 sec.games.forEach { add(GridRow.Game(it)) }
             }
         }
@@ -258,9 +266,9 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     fun play(g: SportsGame) {
         when {
             g.playable -> { SportsUsage.record(g.cat); onPlay(g) }
-            g.isUpcoming -> Toast.makeText(context, g.startMs?.let { "Starts at ${timeText(it)} · you can tune in from ${timeText(it - PREGAME_MS)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
-            g.isFinal -> Toast.makeText(context, "This game has finished", Toast.LENGTH_SHORT).show()
-            else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
+            g.isUpcoming -> Toast.makeText(context, g.startMs?.let { es("Starts at ${timeText(it)} · you can tune in from ${timeText(it - PREGAME_MS)}", "Empieza a las ${timeText(it)} · puedes entrar desde las ${timeText(it - PREGAME_MS)}") } ?: es("Not started yet", "Todavía no empieza"), Toast.LENGTH_SHORT).show()
+            g.isFinal -> Toast.makeText(context, es("This game has finished", "Este partido ya terminó"), Toast.LENGTH_SHORT).show()
+            else -> Toast.makeText(context, es("No link yet for this game · scores only", "Aún no hay enlace para este partido · solo marcador"), Toast.LENGTH_SHORT).show()
         }
     }
     // OK on a card: a two-team game opens its game page; other cards play (or say why not)
@@ -268,7 +276,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
 
     Box(Modifier.fillMaxSize().background(Bg)) {
         Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 28.dp, top = 22.dp)) {
-            Text("Sports", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(es("Sports", "Fútbol"), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             LazyRow(
                 state = pillListState,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -280,7 +288,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
             ) {
                 items(PILLS, key = { it.id }) { p ->
                     SportsPill(
-                        label = p.label,
+                        label = p.label.inAppLanguage(),
                         count = if (p.id == "live" && liveCount > 0) liveCount else null,
                         selected = p.id == pill,
                         requester = pillRequesters.getValue(p.id),
@@ -300,7 +308,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                     settings
                     val muted = SportsStore.muted
                     SportsPill(
-                        label = if (muted) "🔕 Alerts off" else "🔔 Alerts on",
+                        label = if (muted) es("🔕 Alerts off", "🔕 Alertas apagadas") else es("🔔 Alerts on", "🔔 Alertas activas"),
                         count = null, selected = false, requester = remember { FocusRequester() },
                         onLongClick = {
                             val sample = games.firstOrNull { it.isLive && it.kind == "team" }
@@ -310,17 +318,17 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                         SportsStore.muted = !muted
                         settings++
                         SportsAlerts.settingsTick.intValue++
-                        Toast.makeText(context, if (muted) "Sports alerts on" else "Sports alerts muted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (muted) es("Sports alerts on", "Alertas activadas") else es("Sports alerts muted", "Alertas silenciadas"), Toast.LENGTH_SHORT).show()
                     }
                 }
                 item(key = "ticker") {
                     settings
                     val on = SportsStore.ticker
-                    SportsPill(label = if (on) "Ticker on" else "Ticker off", count = null, selected = false, requester = remember { FocusRequester() }) {
+                    SportsPill(label = if (on) es("Ticker on", "Marcador activo") else es("Ticker off", "Marcador apagado"), count = null, selected = false, requester = remember { FocusRequester() }) {
                         SportsStore.ticker = !on
                         settings++
                         SportsAlerts.settingsTick.intValue++
-                        Toast.makeText(context, if (on) "Score ticker off" else "Score ticker on: your teams' live scores at the bottom", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (on) es("Score ticker off", "Marcador apagado") else es("Score ticker on: your teams' live scores at the bottom", "Marcador activo: los resultados de tus equipos abajo"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -331,10 +339,10 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
                     // keep the hero's focus anchor out of the way; nothing to show
                     Message(
                         when (pill) {
-                            "my" -> "Follow a team from a game's ★ Follow team button and its games show up here."
-                            "later" -> "Nothing else on today."
-                            "live" -> "No games on right now."
-                            else -> "No ${PILLS.first { it.id == pill }.label} games today."
+                            "my" -> es("Follow a team from a game's ★ Follow team button and its games show up here.", "Sigue a un equipo con el botón ★ Seguir equipo de un partido y sus partidos aparecerán aquí.")
+                            "later" -> es("Nothing else on today.", "No hay nada más hoy.")
+                            "live" -> es("No games on right now.", "No hay partidos en este momento.")
+                            else -> es("No ${PILLS.first { it.id == pill }.label} games today.", "Hoy no hay partidos.")
                         }
                     )
                 }
@@ -388,7 +396,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
             onToggle = { key, name ->
                 val on = SportsStore.toggle(key)
                 storeTick++
-                Toast.makeText(context, if (on) "★ Following $name" else "Stopped following $name", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, if (on) es("★ Following $name", "★ Siguiendo a $name") else es("Stopped following $name", "Dejaste de seguir a $name"), Toast.LENGTH_SHORT).show()
                 followFor = null
             }
         )
@@ -422,7 +430,7 @@ private fun BoardSkeleton() {
 private fun LoadFailed(onRetry: () -> Unit) {
     val retry = remember { FocusRequester() }
     Column(Modifier.fillMaxWidth().padding(top = 90.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Couldn't load games", color = Color(0xFFD7DAE4), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text(es("Couldn't load games", "No se pudieron cargar los partidos"), color = Color(0xFFD7DAE4), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(14.dp))
         Surface(
             onClick = onRetry,
@@ -434,7 +442,7 @@ private fun LoadFailed(onRetry: () -> Unit) {
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
         ) {
-            Text("Try again", fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 9.dp))
+            Text(es("Try again", "Reintentar"), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 9.dp))
         }
     }
     LaunchedEffect(Unit) { runCatching { retry.requestFocus() } }
@@ -454,7 +462,7 @@ private fun SectionHeader(title: String, sub: String?, logo: String? = null) {
             Logo(logo, 20.dp, 48)
             Spacer(Modifier.width(8.dp))
         }
-        Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(title.inAppLanguage(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         if (sub != null) Text("   $sub", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 1.dp))
     }
 }
@@ -507,10 +515,10 @@ private fun Badge(text: String, bg: Color, fg: Color = Color.White, fontSize: In
 }
 
 private fun statusBadge(g: SportsGame): Pair<String, Color> = when {
-    g.isLive -> "● LIVE" to LiveRed
-    g.isPregame && g.hasLinks -> "PRE-GAME" to Color(0xFFB7791F)
-    g.isFinal -> "FINAL" to Color(0xFF2A2C35)
-    else -> (g.startMs?.let { timeText(it) } ?: "LATER") to Color(0xFF2A2C35)
+    g.isLive -> es("● LIVE", "● EN VIVO") to LiveRed
+    g.isPregame && g.hasLinks -> es("PRE-GAME", "PREVIA") to Color(0xFFB7791F)
+    g.isFinal -> es("FINAL", "FINAL") to Color(0xFF2A2C35)
+    else -> (g.startMs?.let { timeText(it) } ?: es("LATER", "MÁS TARDE")) to Color(0xFF2A2C35)
 }
 
 /** "4:16 - 1st · Fox" for a live game, "CBS" for an upcoming one, "No link yet" when nobody carries it. */
@@ -518,12 +526,12 @@ private fun bottomLine(g: SportsGame): String {
     val parts = mutableListOf<String>()
     if (g.kind == "extra") {
         parts += g.league
-        if (g.links > 0) parts += "${g.links} links"
+        if (g.links > 0) parts += es("${g.links} links", "${g.links} enlaces")
     } else {
         if (!g.isUpcoming && g.detail.isNotBlank()) parts += g.detail
         if (g.network.isNotBlank()) parts += g.network
     }
-    if (!g.isFinal && !g.hasLinks) parts += "No link yet"
+    if (!g.isFinal && !g.hasLinks) parts += es("No link yet", "Aún sin enlace")
     return parts.joinToString(" · ")
 }
 
@@ -562,7 +570,7 @@ private fun GameCard(game: SportsGame, mine: Boolean, requester: FocusRequester,
                             CardTeam(game.away)
                             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                                 if (game.isUpcoming) {
-                                    Text(game.startMs?.let { timeText(it) } ?: "TBA", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(game.startMs?.let { timeText(it) } ?: es("TBA", "Por definir"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                                 } else {
                                     val score = "${game.away.score ?: "0"} – ${game.home.score ?: "0"}"
                                     Text(score, color = Color.White, fontSize = if (score.length > 7) 15.sp else 19.sp,
@@ -621,7 +629,7 @@ private fun Hero(
                 HeroTeam(game.away)
                 Column(Modifier.padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (game.isUpcoming) {
-                        Text(game.startMs?.let { timeText(it) } ?: "Later", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Black)
+                        Text(game.startMs?.let { timeText(it) } ?: es("Later", "Más tarde"), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Black)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(game.away.score ?: "0", color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.Black)
@@ -677,19 +685,19 @@ private fun Hero(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val watchLabel = when {
-                game.playable && game.isPregame -> "▶  Watch pre-game"
-                game.playable -> "▶  Watch live"
-                game.isUpcoming -> game.startMs?.let { "Starts ${timeText(it)}" } ?: "Not started"
-                game.isFinal -> "Final"
-                else -> "No link yet"
+                game.playable && game.isPregame -> es("▶  Watch pre-game", "▶  Ver la previa")
+                game.playable -> es("▶  Watch live", "▶  Ver en vivo")
+                game.isUpcoming -> game.startMs?.let { es("Starts ${timeText(it)}", "Empieza ${timeText(it)}") } ?: es("Not started", "No ha empezado")
+                game.isFinal -> es("Final", "Terminado")
+                else -> es("No link yet", "Aún sin enlace")
             }
             HeroButton(watchLabel, primary = game.playable, modifier = Modifier.focusRequester(watchRequester), onClick = onWatch)
             if (game.kind == "team" && game.away != null && game.home != null) {
                 val names = listOf(game.away, game.home).filter { game.teamKey(it) in followed }.map { it.short.ifBlank { it.name } }
-                HeroButton(if (names.isEmpty()) "★  Follow team" else "★  Following ${names.joinToString(" & ")}", primary = false, onClick = onFollow)
+                HeroButton(if (names.isEmpty()) es("★  Follow team", "★  Seguir equipo") else es("★  Following ${names.joinToString(" & ")}", "★  Siguiendo a ${names.joinToString(" y ")}"), primary = false, onClick = onFollow)
             }
             if (game.hasLinks && !game.isFinal) {
-                HeroButton(if (game.links > 0) "Links · ${game.links}" else "Links", primary = false, onClick = onWatch)
+                HeroButton(if (game.links > 0) es("Links · ${game.links}", "Enlaces · ${game.links}") else es("Links", "Enlaces"), primary = false, onClick = onWatch)
             }
         }
     }
@@ -736,15 +744,15 @@ private fun FollowMenu(game: SportsGame, onDismiss: () -> Unit, onToggle: (key: 
     val teams = listOfNotNull(game.away, game.home)
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.width(420.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B1D25)).padding(24.dp)) {
-            Text("Follow a team", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("Their games show first everywhere, and under ★ My teams.", color = Color(0xFFB4B7C3), fontSize = 14.sp,
+            Text(es("Follow a team", "Seguir a un equipo"), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(es("Their games show first everywhere, and under ★ My teams.", "Sus partidos salen primero, y también en ★ Mis equipos."), color = Color(0xFFB4B7C3), fontSize = 14.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
             teams.forEachIndexed { i, t ->
                 val key = game.teamKey(t)
                 val on = SportsStore.isFollowed(key)
                 FollowRow(
                     team = t,
-                    label = if (on) "★  Unfollow ${t.name}" else "☆  Follow ${t.name}",
+                    label = if (on) es("★  Unfollow ${t.name}", "★  Dejar de seguir a ${t.name}") else es("☆  Follow ${t.name}", "☆  Seguir a ${t.name}"),
                     modifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                 ) { onToggle(key, t.name) }
                 Spacer(Modifier.height(8.dp))

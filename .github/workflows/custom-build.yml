@@ -113,7 +113,7 @@ jobs:
           ./gradlew :app:testFullDebugUnitTest
           --tests '*SmartBestRankTest' --tests '*StreamAutoPlaySelectorTest' --tests '*SourceFailoverSelectionTest'
           --tests '*ServerSourceFailoverTest' --tests '*SettingsCatalogTest' --tests '*ReleaseSelectorTest'
-          --tests '*FamilySetupTest' --tests '*SpanishSearchTest' --tests '*SearchViewModel*'
+          --tests '*FamilySetupTest' --tests '*SpanishLiveTest' --tests '*SpanishSearchTest' --tests '*SearchViewModel*'
 
   # The real search against the real services: how many well-known titles does it find by their Spanish name?
   search:

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.sports
 
+import com.nuvio.tv.iguani.es
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -105,7 +106,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
                 Brush.horizontalGradient(0f to tint(away?.color), 0.42f to Color(0xFF121318), 0.58f to Color(0xFF121318), 1f to tint(home?.color))
             )
         ) {
-            val badge = when (state) { "in" -> "● LIVE · $league" to Color(0xFFE5262D); "post" -> "FINAL · $league" to Color(0xFF2A2C35); else -> "UPCOMING · $league" to Color(0xFF2A2C35) }
+            val badge = when (state) { "in" -> es("● LIVE · $league", "● EN VIVO · $league") to Color(0xFFE5262D); "post" -> "FINAL · $league" to Color(0xFF2A2C35); else -> es("UPCOMING · $league", "PRÓXIMO · $league") to Color(0xFF2A2C35) }
             Box(Modifier.padding(start = 30.dp, top = 18.dp).clip(RoundedCornerShape(6.dp)).background(badge.second).padding(horizontal = 9.dp, vertical = 3.dp)) {
                 Text(badge.first, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -113,7 +114,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
                 PageTeam(away)
                 Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (state == "pre") {
-                        Text(startMs?.let { hm(it) } ?: "Later", color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Black)
+                        Text(startMs?.let { hm(it) } ?: es("Later", "Más tarde"), color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Black)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(away?.score ?: "0", color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.Black)
@@ -121,7 +122,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
                             Text(home?.score ?: "0", color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.Black)
                         }
                     }
-                    val line = listOfNotNull(statusText.takeIf { it.isNotBlank() && state != "pre" }, network.takeIf { it.isNotBlank() }?.let { "on $it" }).joinToString(" · ")
+                    val line = listOfNotNull(statusText.takeIf { it.isNotBlank() && state != "pre" }, network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }).joinToString(" · ")
                     if (line.isNotBlank()) Text(line, color = Color(0xFFE8E9EE), fontSize = 13.sp, maxLines = 1)
                 }
                 PageTeam(home)
@@ -133,58 +134,58 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
         Row(Modifier.padding(start = 30.dp, end = 30.dp).offset(y = (-18).dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val playable = g?.playable == true
             val watchLabel = when {
-                playable && state == "pre" -> startMs?.let { "▶  Watch pre-game · starts ${hm(it)}" } ?: "▶  Watch pre-game"
-                playable -> "▶  Watch live"
-                state == "pre" -> startMs?.let { "Starts ${hm(it)}" } ?: "Not started"
-                state == "post" -> "Final"
-                else -> "No link yet"
+                playable && state == "pre" -> startMs?.let { es("▶  Watch pre-game · starts ${hm(it)}", "▶  Ver la previa · empieza ${hm(it)}") } ?: es("▶  Watch pre-game", "▶  Ver la previa")
+                playable -> es("▶  Watch live", "▶  Ver en vivo")
+                state == "pre" -> startMs?.let { es("Starts ${hm(it)}", "Empieza ${hm(it)}") } ?: es("Not started", "No ha empezado")
+                state == "post" -> es("Final", "Terminado")
+                else -> es("No link yet", "Aún sin enlace")
             }
             PageButton(watchLabel, primary = true, modifier = Modifier.focusRequester(first)) {
                 when {
                     g != null && playable -> { SportsUsage.record(g.cat); onWatch(g) }
-                    state == "pre" -> Toast.makeText(context, startMs?.let { "Starts at ${hm(it)} · you can tune in from ${hm(it - PREGAME_MS)}" } ?: "Not started yet", Toast.LENGTH_SHORT).show()
-                    state == "post" -> Toast.makeText(context, "This game has finished", Toast.LENGTH_SHORT).show()
-                    else -> Toast.makeText(context, "No link yet for this game · scores only", Toast.LENGTH_SHORT).show()
+                    state == "pre" -> Toast.makeText(context, startMs?.let { es("Starts at ${hm(it)} · you can tune in from ${hm(it - PREGAME_MS)}", "Empieza a las ${hm(it)} · puedes entrar desde las ${hm(it - PREGAME_MS)}") } ?: es("Not started yet", "Todavía no empieza"), Toast.LENGTH_SHORT).show()
+                    state == "post" -> Toast.makeText(context, es("This game has finished", "Este partido ya terminó"), Toast.LENGTH_SHORT).show()
+                    else -> Toast.makeText(context, es("No link yet for this game · scores only", "Aún no hay enlace para este partido · solo marcador"), Toast.LENGTH_SHORT).show()
                 }
             }
             if (state == "in") {
                 val on = remember(tick) { gameId in SportsStore.closeAlerts() }
-                PageButton(if (on) "🔔  Close-game alert on" else "🔔  Alert me if it's close", primary = false) {
+                PageButton(if (on) es("🔔  Close-game alert on", "🔔  Aviso activado") else es("🔔  Alert me if it's close", "🔔  Avísame si está reñido"), primary = false) {
                     val now = SportsStore.toggleCloseAlert(gameId)
                     tick++
-                    Toast.makeText(context, if (now) "We'll tell you if it gets close" else "Close-game alert off", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, if (now) es("We'll tell you if it gets close", "Te avisaremos si se pone reñido") else es("Close-game alert off", "Aviso apagado"), Toast.LENGTH_SHORT).show()
                 }
             } else if (state == "pre") {
                 val on = remember(tick) { gameId in SportsStore.reminders() }
-                PageButton(if (on) "🔔  Reminder set" else "🔔  Remind me at kick-off", primary = false) {
+                PageButton(if (on) es("🔔  Reminder set", "🔔  Aviso puesto") else es("🔔  Remind me at kick-off", "🔔  Avísame al empezar"), primary = false) {
                     val now = SportsStore.toggleReminder(gameId)
                     tick++
-                    Toast.makeText(context, if (now) "We'll remind you 5 min before" else "Reminder removed", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, if (now) es("We'll remind you 5 min before", "Te avisaremos 5 min antes") else es("Reminder removed", "Aviso quitado"), Toast.LENGTH_SHORT).show()
                 }
             }
             if (g != null && g.kind == "team") {
                 listOfNotNull(g.away, g.home).forEach { t ->
                     val key = g.teamKey(t)
                     val on = remember(tick, key) { SportsStore.isFollowed(key) }
-                    PageButton(if (on) "★  Following ${t.abbr}" else "☆  Follow ${t.abbr}", primary = false) {
+                    PageButton(if (on) es("★  Following ${t.abbr}", "★  Siguiendo a ${t.abbr}") else es("☆  Follow ${t.abbr}", "☆  Seguir a ${t.abbr}"), primary = false) {
                         val now = SportsStore.toggle(key)
                         tick++
-                        Toast.makeText(context, if (now) "★ Following ${t.name}" else "Stopped following ${t.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (now) es("★ Following ${t.name}", "★ Siguiendo a ${t.name}") else es("Stopped following ${t.name}", "Dejaste de seguir a ${t.name}"), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
             if (g != null && g.hasLinks && state != "post") {
-                PageButton(if (g.links > 0) "Other links · ${g.links}" else "Other links", primary = false) { onLinks(g) }
+                PageButton(if (g.links > 0) es("Other links · ${g.links}", "Otros enlaces · ${g.links}") else es("Other links", "Otros enlaces"), primary = false) { onLinks(g) }
             }
         }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 
         Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp)) {
             if (state == "pre") {
-                Text("Kick-off", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-                InfoLine(listOfNotNull(startMs?.let { "Starts at ${hm(it)}" }, network.takeIf { it.isNotBlank() }?.let { "on $it" }).joinToString(" · "))
-                d?.odds?.let { InfoLine("Odds · $it") }
-                if (g != null && g.hasLinks) InfoLine(if (g.links > 0) "${g.links} links found so far" else "Links found")
+                Text(es("Kick-off", "Inicio"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                InfoLine(listOfNotNull(startMs?.let { es("Starts at ${hm(it)}", "Empieza a las ${hm(it)}") }, network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }).joinToString(" · "))
+                d?.odds?.let { InfoLine(es("Odds · $it", "Momios · $it")) }
+                if (g != null && g.hasLinks) InfoLine(if (g.links > 0) es("${g.links} links found so far", "${g.links} enlaces encontrados") else es("Links found", "Enlaces encontrados"))
                 return@Column
             }
             // ---- win probability ----
@@ -194,7 +195,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
                 Row(Modifier.fillMaxWidth()) {
                     Text("${away.abbr} ${ha.toInt()}%", color = Color(0xFFD7DAE4), fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("Win probability", color = Color(0xFFB4B7C3), fontSize = 11.sp)
+                    Text(es("Win probability", "Probabilidad de ganar"), color = Color(0xFFB4B7C3), fontSize = 11.sp)
                     Spacer(Modifier.weight(1f))
                     Text("${home.abbr} ${wh.toInt()}%", color = Color(0xFFD7DAE4), fontSize = 11.sp)
                 }
@@ -206,9 +207,9 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(0.45f)) {
-                    Text("Top performers", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(es("Top performers", "Mejores jugadores"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     val leaders = d?.leaders.orEmpty().take(4)
-                    if (leaders.isEmpty()) InfoLine(if (d == null) "Loading…" else "No stats yet")
+                    if (leaders.isEmpty()) InfoLine(if (d == null) es("Loading…", "Cargando…") else es("No stats yet", "Aún sin estadísticas"))
                     leaders.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { l -> LeaderCard(l, Modifier.weight(1f)) }
@@ -217,9 +218,9 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
                     }
                 }
                 Column(Modifier.weight(0.55f)) {
-                    Text("Latest plays", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(es("Latest plays", "Últimas jugadas"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     val plays = d?.plays.orEmpty().take(6)
-                    if (plays.isEmpty()) InfoLine(if (d == null) "Loading…" else "No plays yet")
+                    if (plays.isEmpty()) InfoLine(if (d == null) es("Loading…", "Cargando…") else es("No plays yet", "Aún sin jugadas"))
                     plays.forEach { p ->
                         Row(
                             Modifier.fillMaxWidth().padding(top = 5.dp).clip(RoundedCornerShape(8.dp)).background(Panel)

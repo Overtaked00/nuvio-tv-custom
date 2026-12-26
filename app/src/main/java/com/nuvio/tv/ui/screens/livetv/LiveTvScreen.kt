@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.core.locale.SpanishApp
+import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.inAppLanguage
 import android.widget.Toast
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
@@ -69,9 +72,13 @@ private val Green = Color(0xFF3E9B2E)
 private val GreenText = Color(0xFF2C7A21)
 private val LiveRed = Color(0xFFE6282F)
 
-internal val CATEGORIES = listOf(
+private val ALL_CATEGORIES = listOf(
     "Recent", "★ Favorites", "All", "News", "Sports", "Entertainment", "Reality", "Food", "Kids", "Movies", "Live Games"
 )
+
+/** In Spanish all the channels are Spanish ones, too few to split up. */
+internal val CATEGORIES: List<String>
+    get() = if (SpanishApp.isOn) listOf("All", "★ Favorites", "Recent") else ALL_CATEGORIES
 
 /** How long focus rests on a category chip before it switches the content (focus-to-select). */
 internal const val CHIP_SELECT_DELAY_MS = 300L
@@ -150,8 +157,8 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
             // header: What's on / Today + category chips
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("What's on", color = Color(0xFFC8CBD6), fontSize = 14.sp)
-                    Text("Today", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Text(es("What's on", "En la tele"), color = Color(0xFFC8CBD6), fontSize = 14.sp)
+                    Text(es("Today", "Hoy"), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(36.dp))
                 val chipRequesters = remember { CATEGORIES.associateWith { FocusRequester() } }
@@ -175,7 +182,7 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                 ) {
                     itemsIndexed(CATEGORIES) { _, c ->
                         LiveChip(
-                            label = c, selected = c == category, requester = chipRequesters.getValue(c),
+                            label = c.inAppLanguage(), selected = c == category, requester = chipRequesters.getValue(c),
                             onFocus = { has -> if (has) focusedChip = c else if (focusedChip == c) focusedChip = null }
                         ) {
                             category = c
@@ -190,9 +197,9 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                 g == null -> GuideSkeleton()
                 channels.isEmpty() -> Message(
                     when (category) {
-                        "Recent" -> "Channels you watch will show up here."
-                        "★ Favorites" -> "Long-press a channel's card to add it to your favorites."
-                        else -> "No channels in $category right now."
+                        "Recent" -> es("Channels you watch will show up here.", "Aquí aparecerán los canales que veas.")
+                        "★ Favorites" -> es("Long-press a channel's card to add it to your favorites.", "Mantén presionado un canal para agregarlo a favoritos.")
+                        else -> es("No channels in $category right now.", "No hay canales aquí ahora.")
                     }
                 )
                 else -> {
@@ -213,12 +220,13 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                                 onFavorite = {
                                     val on = LiveTvStore.toggleFavorite(ch.id)
                                     storeTick++
-                                    Toast.makeText(context, if (on) "★ ${ch.name} added to favorites" else "${ch.name} removed from favorites", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, if (on) es("★ ${ch.name} added to favorites", "★ ${ch.name} agregado a favoritos") else es("${ch.name} removed from favorites", "${ch.name} quitado de favoritos"), Toast.LENGTH_SHORT).show()
                                 },
                                 onLaterShow = { p -> menuFor = ch to p },
                                 storeTick = storeTick
                             )
                         }
+                        if (SpanishApp.isOn && category == "All") item(key = "coming") { ComingSoonColumn() }
                     }
                 }
             }
@@ -237,10 +245,10 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                         LiveTvStore.reminders()
                             .filter { it.channelId == ch.id && (it.startMs == p.startMs || (it.everyNew && it.title == p.title)) }
                             .forEach { LiveTvStore.removeReminder(it.key) }
-                        Toast.makeText(context, "Reminder removed", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, es("Reminder removed", "Aviso quitado"), Toast.LENGTH_LONG).show()
                     } else {
                         LiveTvStore.addReminder(LiveTvStore.Reminder(ch.id, ch.name, ch.num, p.title, p.startMs, everyNew = false, setAtMs = System.currentTimeMillis()))
-                        Toast.makeText(context, "Reminder set · ${p.title} · ${timeText(p.startMs)}\nI'll pop up 5 min before it starts", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, es("Reminder set · ${p.title} · ${timeText(p.startMs)}\nI'll pop up 5 min before it starts", "Aviso puesto · ${p.title} · ${timeText(p.startMs)}\nTe avisaré 5 min antes"), Toast.LENGTH_LONG).show()
                     }
                     1 -> {
                         val on = LiveTvStore.toggleFollowShow(ch.id, ch.name, ch.num, p.title, p.startMs)
@@ -248,13 +256,36 @@ fun LiveTvScreen(onPlay: (channel: LiveChannel, surfList: List<LiveChannel>) -> 
                     }
                     2 -> {
                         val on = LiveTvStore.toggleFavorite(ch.id)
-                        Toast.makeText(context, if (on) "★ ${ch.name} added to favorites" else "${ch.name} removed from favorites", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (on) es("★ ${ch.name} added to favorites", "★ ${ch.name} agregado a favoritos") else es("${ch.name} removed from favorites", "${ch.name} quitado de favoritos"), Toast.LENGTH_SHORT).show()
                     }
                 }
                 storeTick++
                 menuFor = null
             }
         )
+    }
+}
+
+/** iGuani in Spanish: the last column says which channels come next. It takes focus so the remote can reach it. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun ComingSoonColumn() {
+    Surface(
+        onClick = {},
+        modifier = Modifier.padding(top = 60.dp).width(260.dp),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color(0xFF1C1E26), contentColor = Color.White,
+            focusedContainerColor = Color(0xFF2A2D37), focusedContentColor = Color.White,
+            pressedContainerColor = Color(0xFF2A2D37)
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("PRÓXIMAMENTE", color = Color(0xFFAEEABA), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Más canales en español", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Ecuador, novelas, noticias y más deportes.", color = Color(0xFFB4B7C3), fontSize = 13.sp)
+        }
     }
 }
 
@@ -286,7 +317,7 @@ private fun GuideSkeleton() {
 private fun LoadFailed(onRetry: () -> Unit) {
     val retry = remember { FocusRequester() }
     Column(Modifier.fillMaxWidth().padding(top = 110.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Couldn't load channels", color = Color(0xFFD7DAE4), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(es("Couldn't load channels", "No se pudieron cargar los canales"), color = Color(0xFFD7DAE4), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(16.dp))
         Surface(
             onClick = onRetry,
@@ -298,7 +329,7 @@ private fun LoadFailed(onRetry: () -> Unit) {
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
         ) {
-            Text("Try again", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 26.dp, vertical = 10.dp))
+            Text(es("Try again", "Reintentar"), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 26.dp, vertical = 10.dp))
         }
     }
     LaunchedEffect(Unit) { runCatching { retry.requestFocus() } }
@@ -465,19 +496,19 @@ private fun NowCard(
                 Box(
                     Modifier.padding(12.dp).clip(RoundedCornerShape(8.dp)).background(LiveRed)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) { Text("● LIVE", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(es("● LIVE", "● EN VIVO"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 if (focused) {
                     Box(
                         Modifier.align(Alignment.TopEnd).padding(12.dp).clip(RoundedCornerShape(18.dp)).background(Green)
                             .padding(horizontal = 14.dp, vertical = 6.dp)
-                    ) { Text("▶  Watch", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text(es("▶  Watch", "▶  Ver"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                 }
             }
             Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 12.dp)) {
                 if (p != null) {
                     val started = p.startMs <= now
                     Text(
-                        if (started) "${timeShort(p.startMs)} – ${timeText(p.endMs)}" else "Starts ${timeText(p.startMs)}",
+                        if (started) "${timeShort(p.startMs)} – ${timeText(p.endMs)}" else es("Starts ${timeText(p.startMs)}", "Empieza ${timeText(p.startMs)}"),
                         color = GreenText, fontSize = 14.sp, fontWeight = FontWeight.Bold
                     )
                     Text(p.title, color = Color(0xFF0C0C10), fontSize = if (isFocusedColumn) 16.sp else 14.sp,
@@ -496,12 +527,12 @@ private fun NowCard(
                             Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFDDE0E6))) {
                                 Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(Green))
                             }
-                            Text("  $left min left", color = Color(0xFF3C3E46), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(es("  $left min left", "  faltan $left min"), color = Color(0xFF3C3E46), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 } else {
                     Text(channel.name, color = Color(0xFF0C0C10), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("Live channel", color = Color(0xFF555863), fontSize = 13.sp)
+                    Text(es("Live channel", "Canal en vivo"), color = Color(0xFF555863), fontSize = 13.sp)
                 }
             }
         }
@@ -538,7 +569,7 @@ private fun UpNextTile(p: LiveProgram, isFocusedColumn: Boolean, dim: Float, cha
             }
             if (p.isNew) {
                 Box(Modifier.clip(RoundedCornerShape(7.dp)).background(Green).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                    Text("NEW", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(es("NEW", "NUEVO"), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -554,13 +585,13 @@ private fun ReminderMenu(channel: LiveChannel, program: LiveProgram, onDismiss: 
             Modifier.width(460.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B1D25)).padding(24.dp)
         ) {
             Text(program.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2)
-            Text("${timeText(program.startMs)}  ·  Ch ${channel.num} ${channel.name}", color = Color(0xFFB4B7C3), fontSize = 15.sp,
+            Text(es("${timeText(program.startMs)}  ·  Ch ${channel.num} ${channel.name}", "${timeText(program.startMs)}  ·  Canal ${channel.num} ${channel.name}"), color = Color(0xFFB4B7C3), fontSize = 15.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
             val reminded = remember { LiveTvStore.hasReminder(channel.id, program.title, program.startMs) }
             val options = listOf(
-                if (reminded) "🔕  Remove reminder" else "🔔  Remind me",
-                if (LiveTvStore.followsShow(channel.id, program.title)) "🔕  Stop new-episode reminders" else "🔁  Remind me of new episodes",
-                if (LiveTvStore.isFavorite(channel.id)) "★  Remove channel from favorites" else "★  Favorite channel"
+                if (reminded) es("🔕  Remove reminder", "🔕  Quitar aviso") else es("🔔  Remind me", "🔔  Avísame"),
+                if (LiveTvStore.followsShow(channel.id, program.title)) es("🔕  Stop new-episode reminders", "🔕  No avisar más de capítulos nuevos") else es("🔁  Remind me of new episodes", "🔁  Avísame de capítulos nuevos"),
+                if (LiveTvStore.isFavorite(channel.id)) es("★  Remove channel from favorites", "★  Quitar canal de favoritos") else es("★  Favorite channel", "★  Canal favorito")
             )
             options.forEachIndexed { i, label ->
                 MenuRow(label, if (i == 0) Modifier.focusRequester(first) else Modifier) { onChoice(i) }

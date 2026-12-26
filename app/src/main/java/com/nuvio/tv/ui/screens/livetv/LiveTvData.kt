@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.livetv
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.sync.IGuaniLocalSync
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +67,15 @@ fun LiveProgram.ownImage(channel: LiveChannel?): String? {
 data class LiveGuide(val updatedMs: Long, val categories: List<String>, val channels: List<LiveChannel>)
 
 object LiveTvRepository {
-    @Volatile var cached: LiveGuide? = null
+    @Volatile private var guide: LiveGuide? = null
+
+    /** The last guide; in an app in Spanish, its Spanish channels only (the language can change while the app runs). */
+    var cached: LiveGuide?
+        get() = guide?.let(::shown)
+        set(value) { guide = value }
+
+    private fun shown(g: LiveGuide): LiveGuide =
+        if (SpanishApp.isOn) g.copy(channels = g.channels.filter { it.cat == "Spanish" }) else g
         private set
     @Volatile private var cachedAtMs = 0L
 
@@ -138,7 +147,7 @@ object LiveTvRepository {
         if (!file.exists()) return@withContext null
         runCatching { parse(file.readText()) }.getOrNull()?.takeIf { it.channels.isNotEmpty() }?.also {
             if (cached == null) { cached = it; cachedAtMs = 0L }
-        }
+        }?.let(::shown)
     }
 
     /** The guide, at most [maxAgeMs] old. On a network failure: the last good copy, or (debug builds) the sample. */
@@ -167,7 +176,7 @@ object LiveTvRepository {
                     conn.disconnect()
                 }
             }.getOrNull()
-            val guide = fresh?.takeIf { it.channels.isNotEmpty() }
+            val latest = fresh?.takeIf { it.channels.isNotEmpty() }?.let(::shown)
                 ?: cached
                 ?: if (BuildConfig.DEBUG) runCatching {
                     parse(context.assets.open("livetv_sample.json").bufferedReader().use { it.readText() })
@@ -176,7 +185,7 @@ object LiveTvRepository {
                 cached = fresh
                 cachedAtMs = now
             }
-            guide
+            latest
         }
 }
 

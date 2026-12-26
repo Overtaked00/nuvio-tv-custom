@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.iguani.es
 import android.content.Context
 import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
@@ -50,14 +51,14 @@ object NewEpisodesOnTv {
      */
     fun announce(context: Context, scope: CoroutineScope, on: Boolean, title: String) {
         if (!on) {
-            Toast.makeText(context, "Reminder removed", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, es("Reminder removed", "Aviso quitado"), Toast.LENGTH_LONG).show()
             return
         }
         scope.launch {
             val added = IguaniShowLibrary.addIfConfident(context, title)
             Toast.makeText(
                 context,
-                "You'll get a reminder for new episodes" + if (added) "\n$title added to your Library and Calendar" else "",
+                es("You'll get a reminder for new episodes" + if (added) "\n$title added to your Library and Calendar" else "", "Te avisaremos de capítulos nuevos" + if (added) "\n$title agregado a tu Biblioteca y Calendario" else ""),
                 Toast.LENGTH_LONG
             ).show()
         }

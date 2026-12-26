@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.sports
 
+import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.inAppLanguage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -149,7 +151,7 @@ object SportsAlerts {
     fun closeAlert(g: SportsGame) = Alert(
         key = "close|${g.id}", game = g, header = "🔥  CLOSE GAME · ${g.league}", headerColor = Color(0xFFFF6B5E),
         title = scoreLine(g),
-        line = listOfNotNull(g.detail.takeIf { it.isNotBlank() }, g.network.takeIf { it.isNotBlank() }?.let { "on $it" }).joinToString(" · ")
+        line = listOfNotNull(g.detail.takeIf { it.isNotBlank() }, g.network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }).joinToString(" · ")
     )
 
     private fun startAlert(g: SportsGame, mine: Boolean): Alert {
@@ -158,13 +160,13 @@ object SportsAlerts {
         val names = if (a != null && h != null) "${a.short.ifBlank { a.abbr }} vs ${h.short.ifBlank { h.abbr }}" else g.title
         val time = g.startMs?.let { SimpleDateFormat("h:mm a", Locale.US).format(Date(it)) }
         val links = when {
-            g.links > 0 -> "${g.links} links ready"
-            g.links < 0 -> "links ready"
+            g.links > 0 -> es("${g.links} links ready", "${g.links} enlaces listos")
+            g.links < 0 -> es("links ready", "enlaces listos")
             else -> null
         }
         return Alert(
             key = "start|${g.id}", game = g,
-            header = if (mine) "★  YOUR TEAM · STARTS IN 5 MIN" else "🔔  REMINDER · STARTS IN 5 MIN", headerColor = Color(0xFF3FD07A),
+            header = if (mine) es("★  YOUR TEAM · STARTS IN 5 MIN", "★  TU EQUIPO · EMPIEZA EN 5 MIN") else es("🔔  REMINDER · STARTS IN 5 MIN", "🔔  AVISO · EMPIEZA EN 5 MIN"), headerColor = Color(0xFF3FD07A),
             title = listOfNotNull(names, time).joinToString(" · "),
             line = listOfNotNull(g.network.takeIf { it.isNotBlank() }, links).joinToString(" · ")
         )
@@ -310,12 +312,12 @@ private fun AlertCard(a: SportsAlerts.Alert, armed: Boolean, selected: Int) {
                                 .border(BorderStroke(if (on) 2.dp else 0.dp, if (on) Color(0xFF3FD07A) else Color.Transparent), RoundedCornerShape(50))
                                 .padding(horizontal = 12.dp, vertical = 5.dp)
                         ) {
-                            Text(label, color = if (on || (!armed && primary)) Color(0xFF0C0C10) else Color.White, fontSize = 11.sp,
+                            Text(label.inAppLanguage(), color = if (on || (!armed && primary)) Color(0xFF0C0C10) else Color.White, fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
-                if (!armed) Text("☰ Menu to choose", color = Color(0xFF8A8E99), fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
+                if (!armed) Text(es("☰ Menu to choose", "☰ Menú para elegir"), color = Color(0xFF8A8E99), fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -329,7 +331,7 @@ private fun Ticker(games: List<SportsGame>, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(22.dp)
     ) {
         Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Color(0xFFE5262D)).padding(horizontal = 7.dp, vertical = 2.dp)) {
-            Text("● LIVE", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+            Text(es("● LIVE", "● EN VIVO"), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
         }
         games.forEach { g ->
             val a = g.away ?: return@forEach

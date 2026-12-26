@@ -117,7 +117,7 @@ internal fun FirstOpenSignIn(
             }
         }
     }
-    LaunchedEffect(Unit) { focus.requestFocusAfterFrames(frames = 3) }
+    LaunchedEffect(state.qrLoginUserCode) { focus.requestFocusAfterFrames(frames = 3) }
 }
 
 private const val RETRY_MS = 5_000L

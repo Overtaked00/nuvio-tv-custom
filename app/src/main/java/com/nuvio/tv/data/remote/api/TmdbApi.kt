@@ -134,6 +134,13 @@ interface TmdbApi {
         @Query("language") language: String? = null
     ): Response<ScoutTitleFacts>
 
+    @GET("trending/tv/week")
+    suspend fun getTrendingShows(
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String? = null,
+        @Query("page") page: Int = 1
+    ): Response<TmdbDiscoverResponse>
+
     @GET("trending/all/week")
     suspend fun getTrendingWeek(
         @Query("api_key") apiKey: String,

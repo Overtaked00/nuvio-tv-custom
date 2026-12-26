@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.iguani.es
 import android.os.SystemClock
 import android.view.KeyEvent as AndroidKeyEvent
 import android.widget.Toast
@@ -110,7 +111,7 @@ private fun gameHeader(g: SportsGame?, detail: GameDetail?, fallbackTitle: Strin
     val title = when {
         away != null && home != null && state == "pre" -> "${away.short.ifBlank { away.name }} vs ${home.short.ifBlank { home.name }}"
         away != null && home != null -> "${away.short.ifBlank { away.name }} ${away.score ?: 0} – ${home.score ?: 0} ${home.short.ifBlank { home.name }}"
-        else -> g?.title?.takeIf { it.isNotBlank() } ?: fallbackTitle ?: "Live game"
+        else -> g?.title?.takeIf { it.isNotBlank() } ?: fallbackTitle ?: es("Live game", "Partido en vivo")
     }
     val line = listOfNotNull(
         (detail?.detail ?: g?.detail)?.takeIf { it.isNotBlank() },
@@ -308,7 +309,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
             return
         }
         // the same switch the auto-switch (switchToNextLiveLink) makes
-        toast("Switching to ${row.name}")
+        toast(es("Switching to ${row.name}", "Cambiando a ${row.name}"))
         controller.switchToSourceStream(row.stream)
         paused = false
         behindMs = 0L
@@ -322,7 +323,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                 behindMs = 0L
                 hideHud()
             } else {
-                toast("No other link for this channel right now")
+                toast(es("No other link for this channel right now", "No hay otro enlace para este canal ahora"))
             }
         }
     }
@@ -541,9 +542,9 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
             val behindMin = behindNow / 60_000L
             val topLine = listOfNotNull(
                 when {
-                    links.links.isNotEmpty() && links.currentIndex >= 0 -> "Link ${links.currentIndex + 1} of ${links.links.size}"
-                    links.links.size > 1 -> "${links.links.size} links"
-                    links.links.size == 1 -> "1 link"
+                    links.links.isNotEmpty() && links.currentIndex >= 0 -> es("Link ${links.currentIndex + 1} of ${links.links.size}", "Enlace ${links.currentIndex + 1} de ${links.links.size}")
+                    links.links.size > 1 -> es("${links.links.size} links", "${links.links.size} enlaces")
+                    links.links.size == 1 -> es("1 link", "1 enlace")
                     else -> null
                 },
                 qualityLabel(playerViewModel.exoPlayer?.videoSize?.height?.takeIf { it > 0 } ?: controller.currentVideoHeight),
@@ -566,9 +567,9 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                     topLine = topLine,
                     paused = paused,
                     behindText = when {
-                        paused && behindMin >= 1 -> "Paused · $behindMin min behind live"
-                        paused -> "Paused"
-                        behindMin >= 1 -> "$behindMin min behind live"
+                        paused && behindMin >= 1 -> es("Paused · $behindMin min behind live", "En pausa · $behindMin min atrás")
+                        paused -> es("Paused", "En pausa")
+                        behindMin >= 1 -> es("$behindMin min behind live", "$behindMin min atrás del vivo")
                         else -> null
                     },
                     showBackToLive = paused || behindMs >= 30_000L,
@@ -580,14 +581,14 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                     followingShow = followingShow,
                     game = if (isGame) gameHeader(g, gameDetail, playerState.title) else null,
                     favLabel = when {
-                        !isGame -> if (favorite) "Favorited" else "Favorite"
-                        followedAbbr != null -> "Following $followedAbbr"
-                        else -> "Follow team"
+                        !isGame -> if (favorite) es("Favorited", "En favoritos") else es("Favorite", "Favorito")
+                        followedAbbr != null -> es("Following $followedAbbr", "Siguiendo a $followedAbbr")
+                        else -> es("Follow team", "Seguir equipo")
                     },
                     remindLabel = when {
-                        !isGame -> if (followingShow) "Reminding: new eps ✓" else "Remind: new eps"
-                        g?.isUpcoming == true -> if (gameAlertOn) "Reminder set ✓" else "Remind at start"
-                        else -> if (gameAlertOn) "Alert if close ✓" else "Alert if close"
+                        !isGame -> if (followingShow) es("Reminding: new eps ✓", "Avisando: nuevos ✓") else es("Remind: new eps", "Avisar: nuevos")
+                        g?.isUpcoming == true -> if (gameAlertOn) es("Reminder set ✓", "Aviso puesto ✓") else es("Remind at start", "Avisar al empezar")
+                        else -> if (gameAlertOn) es("Alert if close ✓", "Aviso si está reñido ✓") else es("Alert if close", "Avisar si está reñido")
                     },
                     remindOn = if (isGame) gameAlertOn else followingShow,
                 ),
@@ -620,19 +621,19 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                         if (isGame) {
                             val gm = game
                             when {
-                                gm == null -> toast("No score info for this game right now")
+                                gm == null -> toast(es("No score info for this game right now", "No hay marcador de este partido ahora"))
                                 gm.isUpcoming -> {
                                     val on = SportsStore.toggleReminder(gm.id)
-                                    toast(if (on) "We'll remind you 5 min before" else "Reminder removed")
+                                    toast(if (on) es("We'll remind you 5 min before", "Te avisaremos 5 min antes") else es("Reminder removed", "Aviso quitado"))
                                 }
                                 else -> {
                                     val on = SportsStore.toggleCloseAlert(gm.id)
-                                    toast(if (on) "We'll tell you if it gets close" else "Close-game alert off")
+                                    toast(if (on) es("We'll tell you if it gets close", "Te avisaremos si se pone reñido") else es("Close-game alert off", "Aviso apagado"))
                                 }
                             }
                             sportsTick++
                         } else if (p == null) {
-                            toast("No show info for this channel right now")
+                            toast(es("No show info for this channel right now", "No hay información de este canal ahora"))
                         } else {
                             val on = LiveTvStore.toggleFollowShow(id, channel?.name ?: "", channel?.num ?: 0, p.title, p.startMs)
                             showTick++
@@ -643,14 +644,14 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                         if (isGame) {
                             val gm = game
                             if (gm == null || listOfNotNull(gm.away, gm.home).isEmpty()) {
-                                toast("No teams to follow in this event")
+                                toast(es("No teams to follow in this event", "No hay equipos para seguir"))
                             } else {
                                 openPanel(PANEL_FOLLOW, HudButton.FAV)
                             }
                             return@fav
                         }
                         favorite = LiveTvStore.toggleFavorite(id)
-                        toast(if (favorite) "★ ${channel?.name ?: "Channel"} added to favorites" else "${channel?.name ?: "Channel"} removed from favorites")
+                        toast(if (favorite) es("★ ${channel?.name ?: "Channel"} added to favorites", "★ ${channel?.name ?: "Canal"} agregado a favoritos") else es("${channel?.name ?: "Channel"} removed from favorites", "${channel?.name ?: "Canal"} quitado de favoritos"))
                     },
                 ),
                 requesters = requesters,
@@ -673,7 +674,7 @@ fun LiveTvZapBox(navController: NavHostController, backStackEntry: NavBackStackE
                     LiveFollowPanel(gm, followed, onToggle = { key, name ->
                         val on = SportsStore.toggle(key)
                         sportsTick++
-                        toast(if (on) "★ Following $name" else "Stopped following $name")
+                        toast(if (on) es("★ Following $name", "★ Siguiendo a $name") else es("Stopped following $name", "Dejaste de seguir a $name"))
                     }, onInteraction = { interaction++ })
                 }
             }
@@ -727,7 +728,7 @@ private fun ChannelBanner(channel: LiveChannel) {
                 if (cur != null) {
                     val left = ((cur.endMs - now) / 60_000L).coerceAtLeast(0)
                     Text(cur.title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text("$left min left" + (next?.let { " · Next: ${it.title}" } ?: ""),
+                    Text(es("$left min left", "faltan $left min") + (next?.let { es(" · Next: ", " · Después: ") + it.title } ?: ""),
                         color = Color(0xFFC8CBD6), fontSize = 15.sp, maxLines = 1)
                 } else {
                     Text(channel.name, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)

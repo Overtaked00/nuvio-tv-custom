@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.sports
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.core.sync.IGuaniLocalSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -82,7 +83,18 @@ data class SportsGame(
 data class SportsBoard(val games: List<SportsGame>, val loadedAtMs: Long)
 
 object SportsRepository {
-    @Volatile var cached: SportsBoard? = null
+    @Volatile private var board: SportsBoard? = null
+
+    /** The last board; in an app in Spanish, its football games only (the language can change while the app runs). */
+    var cached: SportsBoard?
+        get() = board?.let(::shown)
+        set(value) { board = value }
+
+    private fun shown(b: SportsBoard): SportsBoard =
+        if (SpanishApp.isOn) b.copy(games = b.games.filter { it.cat == "soccer" }) else b
+
+    /** In Spanish the server also sends Ecuador's league and the Sudamericana. */
+    private fun scoresUrl(): String = if (SpanishApp.isOn) "$SCORES_URL?lang=es" else SCORES_URL
         private set
 
     private fun JSONObject.str(key: String): String? =
@@ -152,7 +164,7 @@ object SportsRepository {
     /** Today's board; on a network failure the last good copy. */
     suspend fun load(): SportsBoard? = withContext(Dispatchers.IO) {
         val fresh = runCatching {
-            val conn = (URL(SCORES_URL).openConnection() as HttpURLConnection).apply {
+            val conn = (URL(scoresUrl()).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 12_000
                 readTimeout = 20_000
                 setRequestProperty("User-Agent", "iGuani-TV")
@@ -166,7 +178,7 @@ object SportsRepository {
             }
         }.getOrNull()
         if (fresh != null && fresh.games.isNotEmpty()) cached = fresh
-        fresh?.takeIf { it.games.isNotEmpty() } ?: cached ?: fresh
+        fresh?.takeIf { it.games.isNotEmpty() }?.let(::shown) ?: cached ?: fresh
     }
 }
 

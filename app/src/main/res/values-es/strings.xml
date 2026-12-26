@@ -4630,5 +4630,5 @@
     <string name="library_empty_trakt_hint">Cambia tus filtros o usa + en los detalles para agregar elementos a tu lista de pendientes o a tus listas</string>
     <string name="library_empty_simkl_hint">Cambia tus filtros o usa + en los detalles para agregar elementos a un estado de Simkl</string>
     <string name="nav_live_tv">En vivo</string>
-    <string name="nav_sports">Deportes</string>
+    <string name="nav_sports">Fútbol</string>
 </resources>

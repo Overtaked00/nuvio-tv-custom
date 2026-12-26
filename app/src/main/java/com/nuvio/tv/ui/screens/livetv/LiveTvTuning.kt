@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.inAppLanguage
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -84,7 +86,7 @@ fun LiveTvTuningScreen(
                 Spacer(Modifier.height(18.dp))
             }
             Text(
-                text = channel?.let { "${it.num}  ·  ${it.name}" } ?: "Live TV",
+                text = channel?.let { "${it.num}  ·  ${it.name}" } ?: es("Live TV", "En vivo"),
                 color = Color(0xFFB4B7C3), fontSize = 16.sp
             )
             if (program != null) {
@@ -103,7 +105,7 @@ fun LiveTvTuningScreen(
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Text(STEPS[step], color = Color(0xFFC8CBD6), fontSize = 14.sp)
+            Text(STEPS[step].inAppLanguage(), color = Color(0xFFC8CBD6), fontSize = 14.sp)
         }
     }
 }
@@ -137,9 +139,9 @@ private fun LiveGameTuning(id: String?, title: String?, image: String?, league: 
             }
             Box(
                 Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFE6282F)).padding(horizontal = 10.dp, vertical = 3.dp)
-            ) { Text("● LIVE", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            ) { Text(es("● LIVE", "● EN VIVO"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
             Text(
-                title?.takeIf { it.isNotBlank() } ?: "Live game",
+                title?.takeIf { it.isNotBlank() } ?: es("Live game", "Partido en vivo"),
                 color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 10.dp).width(720.dp)
@@ -157,7 +159,7 @@ private fun LiveGameTuning(id: String?, title: String?, image: String?, league: 
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Text(STEPS[step], color = Color(0xFFC8CBD6), fontSize = 14.sp)
+            Text(STEPS[step].inAppLanguage(), color = Color(0xFFC8CBD6), fontSize = 14.sp)
         }
     }
 }

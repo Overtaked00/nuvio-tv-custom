@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.core.locale.SpanishApp
+import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.inAppLanguage
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -156,7 +159,7 @@ internal fun subtitleLabel(state: PlayerUiState): String {
     val tracks = state.serverSubtitleTracks.ifEmpty { state.subtitleTracks }
     val sel = if (state.serverSubtitleTracks.isNotEmpty()) tracks.firstOrNull { it.isSelected }
         else tracks.getOrNull(state.selectedSubtitleTrackIndex)
-    return trackLanguage(sel) ?: "Off"
+    return trackLanguage(sel) ?: es("Off", "No")
 }
 
 internal fun qualityLabel(height: Int?): String? = when {
@@ -184,9 +187,9 @@ internal class LiveHudModel(
     /** A sports game (not a channel): the same 8 spots read Games / Game info / Follow team / Alert if close. */
     val game: LiveGameHeader? = null,
     /** Spot 7: "Favorite" / "Favorited" on a channel, "Follow team" / "Following LAL" on a game. */
-    val favLabel: String = if (isFavorite) "Favorited" else "Favorite",
+    val favLabel: String = if (isFavorite) es("Favorited", "En favoritos") else es("Favorite", "Favorito"),
     /** Spot 8: "Remind: new eps" on a channel, "Alert if close" on a game. */
-    val remindLabel: String = if (followingShow) "Reminding: new eps ✓" else "Remind: new eps",
+    val remindLabel: String = if (followingShow) es("Reminding: new eps ✓", "Avisando: nuevos ✓") else es("Remind: new eps", "Avisar: nuevos"),
     val remindOn: Boolean = followingShow,
 )
 
@@ -261,7 +264,7 @@ internal fun LiveTvPlayerHud(
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.clip(RoundedCornerShape(6.dp)).background(HudRed).padding(horizontal = 9.dp, vertical = 3.dp)
-                ) { Text("● LIVE", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(es("● LIVE", "● EN VIVO"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                 if (model.topLine.isNotBlank()) {
                     Spacer(Modifier.width(12.dp))
                     Text(model.topLine, color = HudSubText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -324,14 +327,14 @@ internal fun LiveTvPlayerHud(
                         Text("${channel.num} · ${channel.name}", color = HudSubText, fontSize = 13.sp, maxLines = 1)
                     }
                     Text(
-                        cur?.title ?: channel?.name ?: "Live TV",
+                        cur?.title ?: channel?.name ?: es("Live TV", "En vivo"),
                         color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     if (cur != null) {
                         val line = buildString {
                             append(hudRange(cur.startMs, cur.endMs))
-                            if (next != null) append(" · Next: ${next.title} at ${hudTime(next.startMs)}")
+                            if (next != null) append(es(" · Next: ${next.title} at ${hudTime(next.startMs)}", " · Después: ${next.title} a las ${hudTime(next.startMs)}"))
                         }
                         Text(line, color = HudSubText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -352,7 +355,7 @@ internal fun LiveTvPlayerHud(
                     Spacer(Modifier.width(10.dp))
                     Text(hudTimeShort(cur.endMs), color = HudSubText, fontSize = 12.sp)
                     Spacer(Modifier.width(12.dp))
-                    Text("$left min left", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(es("$left min left", "faltan $left min"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
             }
@@ -368,12 +371,12 @@ internal fun LiveTvPlayerHud(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     HudRoundButton(
                         icon = if (model.paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                        description = if (model.paused) "Play" else "Pause",
+                        description = if (model.paused) es("Play", "Reproducir") else es("Pause", "Pausar"),
                         requester = requesters.getValue(HudButton.PAUSE),
                         onFocused = { onButtonFocused(HudButton.PAUSE) },
                         onClick = actions.onPlayPause
                     )
-                    Text(if (model.paused) "Play" else "Pause", color = Color.White, fontSize = 12.sp,
+                    Text(if (model.paused) es("Play", "Reproducir") else es("Pause", "Pausar"), color = Color.White, fontSize = 12.sp,
                         modifier = Modifier.padding(top = 4.dp))
                 }
                 Spacer(Modifier.width(14.dp))
@@ -384,20 +387,20 @@ internal fun LiveTvPlayerHud(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (model.showBackToLive) {
-                        HudPillButton(Icons.Filled.SkipNext, "Back to live", requesters.getValue(HudButton.LIVE),
+                        HudPillButton(Icons.Filled.SkipNext, es("Back to live", "Volver al vivo"), requesters.getValue(HudButton.LIVE),
                             { onButtonFocused(HudButton.LIVE) }, actions.onBackToLive, accent = HudRed)
                     }
                     // The same 8 spots, in the same order, for a channel and for a game.
                     val isGame = model.game != null
-                    HudPillButton(Icons.AutoMirrored.Filled.List, if (isGame) "Games" else "Channels", requesters.getValue(HudButton.CHANNELS),
+                    HudPillButton(Icons.AutoMirrored.Filled.List, if (isGame) es("Games", "Partidos") else es("Channels", "Canales"), requesters.getValue(HudButton.CHANNELS),
                         { onButtonFocused(HudButton.CHANNELS) }, actions.onChannels)
-                    HudPillButton(if (isGame) Icons.Filled.Info else Icons.Filled.GridView, if (isGame) "Game info" else "Guide",
+                    HudPillButton(if (isGame) Icons.Filled.Info else Icons.Filled.GridView, if (isGame) es("Game info", "Datos") else es("Guide", "Guía"),
                         requesters.getValue(HudButton.GUIDE), { onButtonFocused(HudButton.GUIDE) }, actions.onGuide)
-                    HudPillButton(Icons.Filled.ClosedCaption, "Subtitles: ${model.subtitleText ?: "Off"}", requesters.getValue(HudButton.SUBS),
+                    HudPillButton(Icons.Filled.ClosedCaption, es("Subtitles: ${model.subtitleText ?: "Off"}", "Subtítulos: ${model.subtitleText ?: "No"}"), requesters.getValue(HudButton.SUBS),
                         { onButtonFocused(HudButton.SUBS) }, actions.onSubtitles)
-                    HudPillButton(Icons.AutoMirrored.Filled.VolumeUp, "Audio: ${model.audioText ?: "Default"}", requesters.getValue(HudButton.AUDIO),
+                    HudPillButton(Icons.AutoMirrored.Filled.VolumeUp, es("Audio: ${model.audioText ?: "Default"}", "Audio: ${model.audioText ?: "Normal"}"), requesters.getValue(HudButton.AUDIO),
                         { onButtonFocused(HudButton.AUDIO) }, actions.onAudio)
-                    HudPillButton(Icons.Filled.SwapHoriz, "Switch link", requesters.getValue(HudButton.SWITCH),
+                    HudPillButton(Icons.Filled.SwapHoriz, es("Switch link", "Cambiar enlace"), requesters.getValue(HudButton.SWITCH),
                         { onButtonFocused(HudButton.SWITCH) }, actions.onSwitchLink)
                     HudPillButton(if (model.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                         model.favLabel, requesters.getValue(HudButton.FAV),
@@ -410,7 +413,7 @@ internal fun LiveTvPlayerHud(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "OK ${if (model.paused) "play" else "pause"}  ·  ◀ ${if (model.game != null) "live games" else "channel list"}  ·  BACK hide",
+                es("OK ${if (model.paused) "play" else "pause"}  ·  ◀ ${if (model.game != null) "live games" else "channel list"}  ·  BACK hide", "OK ${if (model.paused) "reproducir" else "pausar"}  ·  ◀ ${if (model.game != null) "partidos" else "canales"}  ·  ATRÁS ocultar"),
                 color = Color(0xFF9EA2AE), fontSize = 12.sp
             )
         }
@@ -481,7 +484,8 @@ private fun HudPillButton(
     }
 }
 
-private val LIST_PILLS_FIRST = listOf("All", "News", "Sports", "★ Favorites")
+private val LIST_PILLS_FIRST: List<String>
+    get() = if (SpanishApp.isOn) listOf("All", "★ Favorites") else listOf("All", "News", "Sports", "★ Favorites")
 
 /**
  * Left-side channel list over the playing video: category pills (the guide's categories), then channels with what's
@@ -594,7 +598,7 @@ internal fun LiveChannelListPanel(
                         ),
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f)
                     ) {
-                        Text(p, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        Text(p.inAppLanguage(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
                     }
                 }
@@ -602,7 +606,7 @@ internal fun LiveChannelListPanel(
             Spacer(Modifier.height(10.dp))
             if (channels.isEmpty()) {
                 Text(
-                    if (category == "★ Favorites") "No favorites yet. Use ★ Favorite on a channel to add it." else "No channels here right now.",
+                    if (category == "★ Favorites") es("No favorites yet. Use ★ Favorite on a channel to add it.", "Aún no hay favoritos. Usa ★ Favorito en un canal para agregarlo.") else es("No channels here right now.", "No hay canales aquí ahora."),
                     color = HudSubText, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp)
                 )
             }
@@ -640,7 +644,7 @@ internal fun LiveChannelListPanel(
             }
         }
         Text(
-            "▲ at top: categories  ·  ◀▶ change category  ·  OK watch  ·  BACK close",
+            es("▲ at top: categories  ·  ◀▶ change category  ·  OK watch  ·  BACK close", "▲ arriba: categorías  ·  ◀▶ cambiar  ·  OK ver  ·  ATRÁS cerrar"),
             color = Color(0xFFB4B7C3), fontSize = 13.sp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 32.dp, bottom = 22.dp)
                 .clip(RoundedCornerShape(8.dp)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 5.dp)
@@ -681,7 +685,7 @@ private fun ChannelListRow(
                     Text(channel.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (watching) {
-                        Text("  ·  ▶ watching", fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                        Text(es("  ·  ▶ watching", "  ·  ▶ viendo"), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                             color = if (focused) Color(0xFF1E7A3C) else HudGreen, maxLines = 1)
                     }
                 }

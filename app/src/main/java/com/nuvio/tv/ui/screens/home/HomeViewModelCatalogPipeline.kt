@@ -163,6 +163,12 @@ internal fun HomeViewModel.observeInstalledAddonsPipeline() {
             val own = installed.enabledAddons()
             (if (isLimited) own.withRatedCatalogsOnly() else own) + servers + builtIn
         }
+            .combine(com.nuvio.tv.LocaleCache.tags) { addons, tag ->
+                if (!com.nuvio.tv.core.locale.SpanishApp.isSpanish(tag)) addons
+                else addons.map { addon ->
+                    addon.copy(catalogs = addon.catalogs.filterNot { com.nuvio.tv.core.catalog.SpanishRows.replaces(addon.id, it.id) })
+                }
+            }
             .distinctUntilChanged()
             .collectLatest { addons ->
                 addonsCache = addons

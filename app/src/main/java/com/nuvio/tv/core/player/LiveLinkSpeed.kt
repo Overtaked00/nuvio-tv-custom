@@ -66,6 +66,8 @@ object LiveLinkSpeed {
     const val LANG_OTHER = 2
 
     private val ENGLISH = Regex("""\benglish\b|recommended|𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗""", RegexOption.IGNORE_CASE)
+    private val SPANISH = Regex("""\b(spanish|espa[nñ]ol|deportes|tudn|univision|unim[aá]s|telemundo|universo)\b""", RegexOption.IGNORE_CASE)
+    private val RECOMMENDED_WORD = Regex("""recommended|𝗥𝗘𝗖𝗢𝗠𝗠𝗘𝗡𝗗𝗘𝗗""", RegexOption.IGNORE_CASE)
     private val OTHER_LANGUAGE = Regex(
         """\b(spanish|espa[nñ]ol|latino|castellano|chinese|mandarin|cantonese|portuguese|portugu[eê]s|""" +
             """arabic|french|fran[cç]ais|german|deutsch|italian|italiano|russian|polish|polski|turkish|t[uü]rk[cç]e|""" +
@@ -78,17 +80,25 @@ object LiveLinkSpeed {
     /**
      * Language group of a link, from its name/title/description: English (or the RECOMMENDED pick) first, no
      * language word next, another language last. [pluginFirst]: the plugin's own first link (its ✅ RECOMMENDED),
-     * counted as English.
+     * counted as English. In an app in Spanish, Spanish takes the first place and English the second.
      */
     fun languageRank(s: Stream, pluginFirst: Boolean = false): Int {
         if (pluginFirst) return LANG_ENGLISH
         val text = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
+        if (com.nuvio.tv.core.locale.SpanishApp.isOn) return when {
+            RECOMMENDED_WORD.containsMatchIn(text) || isSpanish(s) -> LANG_ENGLISH
+            ENGLISH.containsMatchIn(text) -> LANG_UNKNOWN
+            OTHER_LANGUAGE.containsMatchIn(text) -> LANG_OTHER
+            else -> LANG_UNKNOWN
+        }
         return when {
             ENGLISH.containsMatchIn(text) -> LANG_ENGLISH
             OTHER_LANGUAGE.containsMatchIn(text) -> LANG_OTHER
             else -> LANG_UNKNOWN
         }
     }
+
+    fun isSpanish(s: Stream): Boolean = SPANISH.containsMatchIn(listOfNotNull(s.name, s.title, s.description).joinToString(" "))
 
     const val Q_SD = 0
     const val Q_HD = 1

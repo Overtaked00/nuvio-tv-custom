@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.iguani.es
 import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
@@ -37,7 +38,7 @@ internal suspend fun switchToNextLiveLink(controller: PlayerRuntimeController, t
         val ready = controller.sourceStreamsCacheRequestKey == controller.currentSourceRequestKey() &&
             (!loading || liveLinksOf(controller._uiState.value).links.size > 1)
         if (ready) break
-        if (waited == 0L) toast("Finding another link…")
+        if (waited == 0L) toast(es("Finding another link…", "Buscando otro enlace…"))
         delay(300)
         waited += 300
     }
@@ -74,11 +75,11 @@ internal suspend fun switchToNextLiveLink(controller: PlayerRuntimeController, t
     val pick = order.filter { ok(it) }.sortedWith(rank).firstOrNull()
         ?: order.filter { !manual(it) && alive(it) }.sortedWith(compareBy<Int>({ tier(it) }, { lang(it) })).firstOrNull()
         ?: run {
-            toast("No other link for this game right now")
+            toast(es("No other link for this game right now", "No hay otro enlace para este partido ahora"))
             return false
         }
     val note = LiveLinkSpeed.note(links.links[pick].getStreamUrl())
-    toast("Switching to link ${pick + 1} of $n" + (note?.let { " · $it" } ?: ""))
+    toast(es("Switching to link ${pick + 1} of $n", "Cambiando al enlace ${pick + 1} de $n") + (note?.let { " · $it" } ?: ""))
     controller.switchToSourceStream(links.links[pick])
     return true
 }
@@ -137,7 +138,7 @@ internal fun LiveStallGuard(playerViewModel: PlayerViewModel) {
             try {
                 // quiet while it looks; one toast once it switched
                 if (switchToNextLiveLink(controller) { }) {
-                    Toast.makeText(context, "Switched to a smoother link", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, es("Switched to a smoother link", "Cambiamos a un enlace más fluido"), Toast.LENGTH_SHORT).show()
                 }
             } finally {
                 switching[0] = false

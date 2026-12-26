@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.iguani.es
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -110,15 +111,16 @@ private fun linkDetail(s: Stream): String {
         else -> if (SD_RE.containsMatchIn(t)) "SD" else null
     }
     val language = when {
-        ENGLISH_RE.containsMatchIn(t) -> "English"
-        LiveLinkSpeed.languageRank(s) == LiveLinkSpeed.LANG_OTHER -> "Other language"
+        com.nuvio.tv.core.locale.SpanishApp.isOn && LiveLinkSpeed.isSpanish(s) -> "Español"
+        ENGLISH_RE.containsMatchIn(t) -> es("English", "Inglés")
+        LiveLinkSpeed.languageRank(s) == LiveLinkSpeed.LANG_OTHER -> es("Other language", "Otro idioma")
         else -> null
     }
     val speed = LiveLinkSpeed.note(s.getStreamUrl()) ?: SPEED_NOTE.find(t)?.value
     // the plugin's measured speed ("1080p · 4.2 Mbps"), when the title has it
     val mbps = MBPS.find(t)?.let { "${it.groupValues[1].replace(',', '.')} Mbps" }
     val checked = CHECKED_AT.find(t)?.value
-    val rec = if (LiveLinkSpeed.isRecommended(s)) "Recommended" else null
+    val rec = if (LiveLinkSpeed.isRecommended(s)) es("Recommended", "Recomendado") else null
     return listOfNotNull(quality, mbps, language, speed, checked, rec).joinToString(" · ")
 }
 
@@ -182,8 +184,8 @@ internal fun LiveLinkPanel(
     val count = visible.size + if (showMoreRow) 1 else 0
     val start = if (expanded && more > 0) primary.size else visible.indexOfFirst { it.current }.coerceAtLeast(0)
     HudSidePanel(
-        title = if (rows.isEmpty()) "Links" else "Links · ${rows.size}",
-        empty = if (rows.isEmpty()) (if (loading) "Finding links…" else "No other link right now") else null,
+        title = if (rows.isEmpty()) es("Links", "Enlaces") else es("Links · ${rows.size}", "Enlaces · ${rows.size}"),
+        empty = if (rows.isEmpty()) (if (loading) es("Finding links…", "Buscando enlaces…") else es("No other link right now", "No hay otro enlace ahora")) else null,
         count = count,
         startIndex = start,
         focusKey = expanded,
@@ -194,8 +196,8 @@ internal fun LiveLinkPanel(
     ) { index, requester, focused ->
         if (index >= visible.size) {
             PanelRow(
-                title = "More links ($more)",
-                detail = "Other links for this channel",
+                title = es("More links ($more)", "Más enlaces ($more)"),
+                detail = es("Other links for this channel", "Otros enlaces de este canal"),
                 highlight = false,
                 requester = requester,
                 onFocused = focused,
@@ -228,7 +230,7 @@ internal fun LiveGameInfoPanel(game: SportsGame?, detail: GameDetail?, onInterac
         game?.network?.takeIf { it.isNotBlank() }?.let { "on $it" }
     ).joinToString(" · ")
     HudSidePanel(
-        title = listOfNotNull(game?.league?.takeIf { it.isNotBlank() }, "Game info").joinToString(" · "),
+        title = listOfNotNull(game?.league?.takeIf { it.isNotBlank() }, es("Game info", "Datos del partido")).joinToString(" · "),
         header = {
             if (away != null && home != null) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -241,9 +243,9 @@ internal fun LiveGameInfoPanel(game: SportsGame?, detail: GameDetail?, onInterac
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.dp))
             }
             if (status.isNotBlank()) Text(status, color = PanelSub, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(bottom = 8.dp))
-            Text("Latest plays", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp))
+            Text(es("Latest plays", "Últimas jugadas"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp))
         },
-        empty = if (plays.isEmpty()) (if (detail == null) "Loading…" else "No plays yet") else null,
+        empty = if (plays.isEmpty()) (if (detail == null) es("Loading…", "Cargando…") else es("No plays yet", "Aún sin jugadas")) else null,
         count = plays.size,
         startIndex = 0,
         key = { "play$it" },
@@ -285,8 +287,8 @@ private fun TeamScore(logo: String?, name: String, score: String?, modifier: Mod
 internal fun LiveFollowPanel(game: SportsGame, followed: Set<String>, onToggle: (String, String) -> Unit, onInteraction: () -> Unit) {
     val teams = listOfNotNull(game.away, game.home)
     HudSidePanel(
-        title = "Follow team",
-        empty = if (teams.isEmpty()) "No teams to follow in this event" else null,
+        title = es("Follow team", "Seguir equipo"),
+        empty = if (teams.isEmpty()) es("No teams to follow in this event", "No hay equipos para seguir") else null,
         count = teams.size,
         startIndex = 0,
         key = { "team$it" },
@@ -296,8 +298,8 @@ internal fun LiveFollowPanel(game: SportsGame, followed: Set<String>, onToggle: 
         val key = game.teamKey(t)
         val on = key in followed
         PanelRow(
-            title = (if (on) "★ Following " else "☆ Follow ") + t.name,
-            detail = if (on) "Alerts when they start and when it's close" else "Get start and close-game alerts",
+            title = (if (on) es("★ Following ", "★ Siguiendo a ") else es("☆ Follow ", "☆ Seguir a ")) + t.name,
+            detail = if (on) es("Alerts when they start and when it's close", "Avisos cuando empiezan y cuando está reñido") else es("Get start and close-game alerts", "Recibe avisos de inicio y de partido reñido"),
             highlight = on,
             requester = requester,
             onFocused = focused,
@@ -336,9 +338,9 @@ internal fun LiveGamesListPanel(
                 .background(Brush.horizontalGradient(listOf(Color(0xF0101116), Color(0xCC101116), Color.Transparent)))
         )
         Column(Modifier.fillMaxHeight().width(380.dp).padding(start = 28.dp, top = 22.dp)) {
-            Text("Live games", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(es("Live games", "Partidos en vivo"), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            if (games.isEmpty()) Text("Loading live games…", color = PanelSub, fontSize = 14.sp)
+            if (games.isEmpty()) Text(es("Loading live games…", "Cargando partidos…"), color = PanelSub, fontSize = 14.sp)
             LazyColumn(
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -375,7 +377,7 @@ internal fun LiveGamesListPanel(
             }
         }
         Text(
-            "OK watch  ·  BACK close",
+            es("OK watch  ·  BACK close", "OK ver  ·  ATRÁS cerrar"),
             color = Color(0xFFB4B7C3), fontSize = 13.sp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 32.dp, bottom = 22.dp)
                 .clip(RoundedCornerShape(8.dp)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 5.dp)

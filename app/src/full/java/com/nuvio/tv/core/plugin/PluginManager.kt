@@ -1071,8 +1071,10 @@ class PluginManager @Inject constructor(
                 // ignore
             }
 
-            val settings = dataStore.getScraperSettings(scraper.id)
-            
+            // iGuani Live looks for Spanish commentary first when the app is in Spanish.
+            val settings = dataStore.getScraperSettings(scraper.id) +
+                (if (com.nuvio.tv.core.locale.SpanishApp.isOn) mapOf("iguani_language" to "es") else emptyMap())
+
             Log.d(TAG, "Executing scraper: ${scraper.name}")
             val results = withTimeoutOrNull(SCRAPER_TIMEOUT_MS) {
                 // Run plugin JS on the dedicated low-priority pool so a buggy

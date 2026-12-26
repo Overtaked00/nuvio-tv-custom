@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.iguani.es
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -216,8 +217,8 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
         ) {
             val mins = ((d.startMs - System.currentTimeMillis() + 59_999L) / 60_000L)
             val clock = SimpleDateFormat("h:mm a", Locale.US).format(Date(d.startMs))
-            val starts = if (mins >= 1) "STARTS IN $mins MIN" else "STARTING NOW"
-            Text(if (d.series) "🔔  NEW EPISODE · $starts" else "🔔  $starts · $clock",
+            val starts = if (mins >= 1) es("STARTS IN $mins MIN", "EMPIEZA EN $mins MIN") else es("STARTING NOW", "EMPIEZA AHORA")
+            Text(if (d.series) es("🔔  NEW EPISODE · $starts", "🔔  CAPÍTULO NUEVO · $starts") else "🔔  $starts · $clock",
                 color = Color(0xFF2C7A21), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text(
                 d.title,
@@ -225,15 +226,15 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
                 modifier = Modifier.padding(top = 4.dp)
             )
             Text(
-                "Ch ${d.channelNum} · ${d.channelName}" + (if (d.isNew) " · New episode" else "") +
+                es("Ch ${d.channelNum} · ${d.channelName}", "Canal ${d.channelNum} · ${d.channelName}") + (if (d.isNew) es(" · New episode", " · Capítulo nuevo") else "") +
                     " · " + SimpleDateFormat("h:mm a", Locale.US).format(Date(d.startMs)),
                 color = Color(0xFF5A5C66), fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                ReminderChip("Watch now", primary = true, highlighted = !armed || selected == 0, ring = armed && selected == 0)
-                ReminderChip("Dismiss", primary = false, highlighted = false, ring = armed && selected == 1)
+                ReminderChip(es("Watch now", "Ver ahora"), primary = true, highlighted = !armed || selected == 0, ring = armed && selected == 0)
+                ReminderChip(es("Dismiss", "Cerrar"), primary = false, highlighted = false, ring = armed && selected == 1)
             }
-            if (!armed) Text("☰ Menu to choose", color = Color(0xFF8A8E99), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            if (!armed) Text(es("☰ Menu to choose", "☰ Menú para elegir"), color = Color(0xFF8A8E99), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
