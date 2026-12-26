@@ -16,6 +16,15 @@ interface TmdbApi {
         @Query("external_source") externalSource: String = "imdb_id"
     ): Response<TmdbFindResponse>
     
+    /** [findByExternalId] with what a poster needs, in [language]. */
+    @GET("find/{external_id}")
+    suspend fun findTitles(
+        @Path("external_id") externalId: String,
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String,
+        @Query("external_source") externalSource: String = "imdb_id"
+    ): Response<TmdbFindTitlesResponse>
+
     @GET("movie/{movie_id}/external_ids")
     suspend fun getMovieExternalIds(
         @Path("movie_id") movieId: Int,
@@ -279,7 +288,8 @@ interface TmdbApi {
         @Query("api_key") apiKey: String,
         @Query("query") query: String,
         @Query("language") language: String? = null,
-        @Query("include_adult") includeAdult: Boolean = false
+        @Query("include_adult") includeAdult: Boolean = false,
+        @Query("page") page: Int = 1
     ): Response<TmdbDiscoverResponse>
 
     @GET("search/tv")
@@ -287,7 +297,8 @@ interface TmdbApi {
         @Query("api_key") apiKey: String,
         @Query("query") query: String,
         @Query("language") language: String? = null,
-        @Query("include_adult") includeAdult: Boolean = false
+        @Query("include_adult") includeAdult: Boolean = false,
+        @Query("page") page: Int = 1
     ): Response<TmdbDiscoverResponse>
 
     @GET("search/company")
@@ -357,6 +368,12 @@ data class TmdbFindResponse(
     @Json(name = "tv_results") val tvResults: List<TmdbFindResult>? = null,
     @Json(name = "tv_episode_results") val tvEpisodeResults: List<TmdbFindResult>? = null,
     @Json(name = "tv_season_results") val tvSeasonResults: List<TmdbFindResult>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbFindTitlesResponse(
+    @Json(name = "movie_results") val movieResults: List<TmdbDiscoverResult>? = null,
+    @Json(name = "tv_results") val tvResults: List<TmdbDiscoverResult>? = null
 )
 
 @JsonClass(generateAdapter = true)
