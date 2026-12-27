@@ -1,6 +1,9 @@
 package com.nuvio.tv.ui.screens.sports
 
+import com.nuvio.tv.iguani.channelsInAppLanguage
 import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.gameClockInAppLanguage
+import com.nuvio.tv.iguani.leagueInAppLanguage
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -94,10 +97,10 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
     val away = d?.away ?: g?.away
     val home = d?.home ?: g?.home
     val state = d?.state ?: g?.state ?: "pre"
-    val statusText = d?.detail?.takeIf { it.isNotBlank() } ?: g?.detail.orEmpty()
-    val network = g?.network?.takeIf { it.isNotBlank() } ?: d?.network.orEmpty()
+    val statusText = (d?.detail?.takeIf { it.isNotBlank() } ?: g?.detail.orEmpty()).gameClockInAppLanguage()
+    val network = (g?.network?.takeIf { it.isNotBlank() } ?: d?.network.orEmpty()).channelsInAppLanguage()
     val startMs = g?.startMs ?: d?.startMs
-    val league = g?.league ?: gameId.split(":").getOrNull(1).orEmpty()
+    val league = g?.let { es(it.league, it.leagueName.leagueInAppLanguage().uppercase()) } ?: gameId.split(":").getOrNull(1).orEmpty()
 
     Column(Modifier.fillMaxSize().background(PageBg)) {
         // ---- scoreboard header ----

@@ -1,6 +1,8 @@
 package com.nuvio.tv.ui.screens.sports
 
+import com.nuvio.tv.iguani.channelsInAppLanguage
 import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.gameClockInAppLanguage
 import com.nuvio.tv.iguani.inAppLanguage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -151,7 +153,7 @@ object SportsAlerts {
     fun closeAlert(g: SportsGame) = Alert(
         key = "close|${g.id}", game = g, header = "🔥  CLOSE GAME · ${g.league}", headerColor = Color(0xFFFF6B5E),
         title = scoreLine(g),
-        line = listOfNotNull(g.detail.takeIf { it.isNotBlank() }, g.network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }).joinToString(" · ")
+        line = listOfNotNull(g.detail.takeIf { it.isNotBlank() }?.gameClockInAppLanguage(), g.network.takeIf { it.isNotBlank() }?.let { es("on $it", "en ${it.channelsInAppLanguage()}") }).joinToString(" · ")
     )
 
     private fun startAlert(g: SportsGame, mine: Boolean): Alert {
@@ -168,7 +170,7 @@ object SportsAlerts {
             key = "start|${g.id}", game = g,
             header = if (mine) es("★  YOUR TEAM · STARTS IN 5 MIN", "★  TU EQUIPO · EMPIEZA EN 5 MIN") else es("🔔  REMINDER · STARTS IN 5 MIN", "🔔  AVISO · EMPIEZA EN 5 MIN"), headerColor = Color(0xFF3FD07A),
             title = listOfNotNull(names, time).joinToString(" · "),
-            line = listOfNotNull(g.network.takeIf { it.isNotBlank() }, links).joinToString(" · ")
+            line = listOfNotNull(g.network.takeIf { it.isNotBlank() }?.channelsInAppLanguage(), links).joinToString(" · ")
         )
     }
 
@@ -340,7 +342,7 @@ private fun Ticker(games: List<SportsGame>, modifier: Modifier) {
                 AlertLogo(a.logo, 48, Modifier.size(16.dp))
                 Text(" ${a.abbr} ${a.score ?: 0} – ${h.score ?: 0} ${h.abbr} ", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                 AlertLogo(h.logo, 48, Modifier.size(16.dp))
-                Text("  ${g.detail}", color = Color(0xFF8A8E99), fontSize = 10.sp, maxLines = 1)
+                Text("  ${g.detail.gameClockInAppLanguage()}", color = Color(0xFF8A8E99), fontSize = 10.sp, maxLines = 1)
             }
         }
     }

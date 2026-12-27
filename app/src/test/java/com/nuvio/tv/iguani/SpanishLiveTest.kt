@@ -123,8 +123,19 @@ class SpanishLiveTest {
         assertEquals("Top 10 películas de la semana", "Top 10 Movies in the U.S. This Week".serviceRowInAppLanguage())
         assertEquals("Comedia", "Comedy".serviceRowInAppLanguage())
         assertEquals("FX", "FX".serviceRowInAppLanguage())
+        assertEquals("Originales", "originals ".serviceRowInAppLanguage())
+        assertEquals("Películas mejor calificadas", "Top Rated Movies".serviceRowInAppLanguage())
+        assertEquals("Amistosos internacionales", "International Friendly".leagueInAppLanguage())
+        assertEquals("Premier League", "Premier League".leagueInAppLanguage())
+        assertEquals("Terminados", "Final".leagueInAppLanguage())
+        assertEquals("Final", "FT".gameClockInAppLanguage())
+        assertEquals("67'", "67'".gameClockInAppLanguage())
+        assertEquals("NBC, Telemundo", "NBC, Tele".channelsInAppLanguage())
         LocaleCache.localeTag = "en"
         assertEquals("Top 10 Shows Today", "Top 10 Shows Today".serviceRowInAppLanguage())
+        assertEquals("International Friendly", "International Friendly".leagueInAppLanguage())
+        assertEquals("FT", "FT".gameClockInAppLanguage())
+        assertEquals("NBC, Tele", "NBC, Tele".channelsInAppLanguage())
     }
 
     @Test

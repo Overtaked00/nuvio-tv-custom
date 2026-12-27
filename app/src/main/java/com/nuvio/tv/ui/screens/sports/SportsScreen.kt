@@ -1,7 +1,10 @@
 package com.nuvio.tv.ui.screens.sports
 
 import com.nuvio.tv.core.locale.SpanishApp
+import com.nuvio.tv.iguani.channelsInAppLanguage
 import com.nuvio.tv.iguani.es
+import com.nuvio.tv.iguani.gameClockInAppLanguage
+import com.nuvio.tv.iguani.leagueInAppLanguage
 import com.nuvio.tv.iguani.inAppLanguage
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -339,7 +342,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
             ) {
                 items(pills, key = { it.id }) { p ->
                     SportsPill(
-                        label = p.label.inAppLanguage(),
+                        label = p.label.leagueInAppLanguage(),
                         count = if (p.id == "live" && liveCount > 0) liveCount else null,
                         selected = p.id == pill,
                         requester = requesterOf(p.id),
@@ -513,7 +516,7 @@ private fun SectionHeader(title: String, sub: String?, logo: String? = null) {
             Logo(logo, 20.dp, 48)
             Spacer(Modifier.width(8.dp))
         }
-        Text(title.inAppLanguage(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(title.leagueInAppLanguage(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         if (sub != null) Text("   $sub", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 1.dp))
     }
 }
@@ -582,8 +585,8 @@ private fun bottomLine(g: SportsGame): String {
         parts += g.league
         if (g.links > 0) parts += es("${g.links} links", "${g.links} enlaces")
     } else {
-        if (!g.isUpcoming && g.detail.isNotBlank()) parts += g.detail
-        if (g.network.isNotBlank()) parts += g.network
+        if (!g.isUpcoming && g.detail.isNotBlank()) parts += g.detail.gameClockInAppLanguage()
+        if (g.network.isNotBlank()) parts += g.network.channelsInAppLanguage()
     }
     if (!g.isFinal && !g.hasLinks && !g.isAnotherDay) parts += es("No link yet", "Aún sin enlace")
     return parts.joinToString(" · ")
@@ -615,7 +618,7 @@ private fun GameCard(game: SportsGame, mine: Boolean, requester: FocusRequester,
                     Badge(label, color)
                     if (mine) Text("  ★", color = Color(0xFFFFD54A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.weight(1f))
-                    Text((if (game.cat == "soccer" && game.kind == "team") game.leagueName else game.league).uppercase(), color = Color(0xFFC8CBD6), fontSize = 8.sp, fontWeight = FontWeight.Bold,
+                    Text((if (game.cat == "soccer" && game.kind == "team") game.leagueName.leagueInAppLanguage() else game.league).uppercase(), color = Color(0xFFC8CBD6), fontSize = 8.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
                 }
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -674,7 +677,7 @@ private fun Hero(
             .background(gameBrush(game, HeroDark, 1f))
     ) {
         val (label, color) = statusBadge(game)
-        Box(Modifier.padding(start = 14.dp, top = 12.dp)) { Badge("$label · ${game.league}", color, fontSize = 10) }
+        Box(Modifier.padding(start = 14.dp, top = 12.dp)) { Badge("$label · ${es(game.league, game.leagueName.leagueInAppLanguage().uppercase())}", color, fontSize = 10) }
         Row(
             Modifier.fillMaxSize().padding(start = 22.dp, end = 390.dp, top = 22.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -693,8 +696,8 @@ private fun Hero(
                         }
                     }
                     val status = listOfNotNull(
-                        game.detail.takeIf { it.isNotBlank() && !game.isUpcoming },
-                        game.network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }
+                        game.detail.takeIf { it.isNotBlank() && !game.isUpcoming }?.gameClockInAppLanguage(),
+                        game.network.takeIf { it.isNotBlank() }?.let { es("on $it", "en ${it.channelsInAppLanguage()}") }
                     ).joinToString(" · ")
                     if (status.isNotBlank()) Text(status, color = Color(0xFFE8E9EE), fontSize = 12.sp, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.width(190.dp), textAlign = TextAlign.Center)
