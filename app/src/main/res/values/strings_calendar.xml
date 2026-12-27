@@ -158,6 +158,7 @@
     <string name="calendar_reminder_aired_at">Aired %1$s %2$s</string>
     <string name="calendar_reminder_aired_today">Aired today</string>
     <string name="calendar_reminder_out_today">Out today</string>
+    <string name="calendar_corner_press_ok">OK to open · Back to close</string>
     <string name="calendar_corner_press_menu">Press Menu to open</string>
     <string name="calendar_reminder_finding">Finding the episode…</string>
 

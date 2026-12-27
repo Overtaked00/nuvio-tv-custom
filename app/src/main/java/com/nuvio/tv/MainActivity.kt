@@ -403,6 +403,8 @@ open class MainActivity : ComponentActivity() {
     private var swallowKeysUntilUp = false
     private val ambientIdleController by lazy { AmbientIdleController(screensaverController) }
     private var calendarMenuKeyDown = false
+    /** The OK or Back press the corner message used, until it is let go. */
+    private var calendarCornerKeyDown = 0
     @Volatile private var searchKeyOpensSearch = false
     private val searchKeyPresses = mutableIntStateOf(0)
 
@@ -1798,6 +1800,21 @@ open class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        if (calendarCornerKeyDown != 0 && event.keyCode == calendarCornerKeyDown) {
+            if (event.action == KeyEvent.ACTION_UP) calendarCornerKeyDown = 0
+            return true
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && calendarReminders.corner.value != null) {
+            val used = when (calendarReminders.cornerKeys.take(event.keyCode)) {
+                com.nuvio.tv.iguani.AlertKeys.Use.OPEN -> calendarReminders.onMenuKey()
+                com.nuvio.tv.iguani.AlertKeys.Use.CLOSE -> { calendarReminders.dismissCorner(); true }
+                com.nuvio.tv.iguani.AlertKeys.Use.NONE -> false
+            }
+            if (used) {
+                calendarCornerKeyDown = event.keyCode
+                return true
+            }
+        }
         if (event.keyCode == KeyEvent.KEYCODE_SEARCH && searchKeyOpensSearch) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) searchKeyPresses.intValue++
             return true
@@ -1826,7 +1843,7 @@ open class MainActivity : ComponentActivity() {
         // Activity, so idle detection is blind while one is focused. Pause screensaver
         // eligibility while this window lacks focus; refocus restarts the idle clock.
         screensaverController.setWindowFocused(hasFocus)
-        if (!hasFocus) calendarMenuKeyDown = false
+        if (!hasFocus) { calendarMenuKeyDown = false; calendarCornerKeyDown = 0 }
         if (hasFocus) hideSystemBarsOnHandheld()
     }
 

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.sports
 
+import com.nuvio.tv.iguani.AlertKeys
 import com.nuvio.tv.iguani.channelsInAppLanguage
 import com.nuvio.tv.iguani.es
 import com.nuvio.tv.iguani.gameClockInAppLanguage
@@ -34,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
@@ -59,8 +62,8 @@ import kotlin.math.abs
 
 /**
  * iGuani sports alerts, anywhere in the app: "★ Your team · starts in 5 min" and "🔥 Close game", as a card at the
- * top right that goes away by itself after ~12 s. It never takes focus: while a card is up, ☰ Menu "arms" it, then
- * ◀ ▶ pick a button, OK presses it, Back puts it away. All of that happens in [sportsAlertKeys] on the app's root,
+ * top right that goes away by itself after ~12 s. It never takes focus: OK opens it and Back closes it when
+ * pressed first ([AlertKeys]); ☰ Menu "arms" it at any time, then ◀ ▶ pick a button. All of that happens in [sportsAlertKeys] on the app's root,
  * so whatever the viewer was doing keeps its focus. Optional score ticker at the bottom (off by default, never over
  * the player).
  */
@@ -76,11 +79,21 @@ object SportsAlerts {
     val settingsTick = mutableIntStateOf(0)
     /** Set by the overlay: what "Switch to game" does. */
     var onSwitch: ((SportsGame) -> Unit)? = null
+    /** Set by the overlay: opens the game's page. */
+    var onOpenPage: ((SportsGame) -> Unit)? = null
+    val keys = AlertKeys()
     /** Key codes whose key-down we used, so their key-up (which fires Back on Android) is used too. */
     private val swallowUp = HashSet<Key>()
 
     fun buttons(a: Alert): List<String> =
-        if (a.game.playable) listOf("▶  Switch to game", "Later", "Mute alerts") else listOf("Later", "Mute alerts")
+        when {
+            a.game.playable -> listOf("▶  Switch to game", "Later", "Mute alerts")
+            a.game.kind == "team" -> listOf("See the game", "Later", "Mute alerts")
+            else -> listOf("Later", "Mute alerts")
+        }
+
+    /** The button that opens something (the first one), as opposed to Later / Mute. */
+    fun opens(label: String) = label.contains("Switch") || label.startsWith("See")
 
     fun dismiss() {
         current.value = null
@@ -93,16 +106,26 @@ object SportsAlerts {
         dismiss()
         when {
             label.contains("Switch") -> onSwitch?.invoke(a.game)
+            label.startsWith("See") -> onOpenPage?.invoke(a.game)
             label.startsWith("Mute") -> { SportsStore.muted = true; settingsTick.intValue++ }
         }
     }
 
     /** Root key handler: returns true for keys the alert used. */
-    fun onKey(key: Key, down: Boolean): Boolean {
+    fun onKey(key: Key, down: Boolean, repeat: Boolean = false): Boolean {
         if (!down) return swallowUp.remove(key)
+        if (repeat && key in swallowUp) return true   // still held from the press the card used
         val a = current.value ?: return false
         if (!armed.value) {
-            if (key != Key.Menu) return false
+            if (key != Key.Menu) {
+                when (keys.take(key.nativeKeyCode)) {
+                    AlertKeys.Use.OPEN -> press(0)
+                    AlertKeys.Use.CLOSE -> dismiss()
+                    AlertKeys.Use.NONE -> return false
+                }
+                swallowUp += key
+                return true
+            }
             armed.value = true
             selected.intValue = 0
             touched.longValue = System.currentTimeMillis()
@@ -201,14 +224,15 @@ object SportsAlerts {
         armed.value = false
         selected.intValue = 0
         current.value = a
+        if (opens(buttons(a).first())) keys.shown()
     }
 }
 
 /** Put on the app's root box: lets ☰ Menu reach an alert card without moving focus. */
 fun Modifier.sportsAlertKeys(): Modifier = onPreviewKeyEvent { e ->
     when (e.type) {
-        KeyEventType.KeyDown -> SportsAlerts.onKey(e.key, down = true) ||
-            com.nuvio.tv.ui.screens.livetv.LiveTvReminderAlerts.onKey(e.key, down = true)
+        KeyEventType.KeyDown -> SportsAlerts.onKey(e.key, down = true, repeat = e.nativeKeyEvent.repeatCount > 0) ||
+            com.nuvio.tv.ui.screens.livetv.LiveTvReminderAlerts.onKey(e.key, down = true, repeat = e.nativeKeyEvent.repeatCount > 0)
         KeyEventType.KeyUp -> SportsAlerts.onKey(e.key, down = false) ||
             com.nuvio.tv.ui.screens.livetv.LiveTvReminderAlerts.onKey(e.key, down = false)
         else -> false
@@ -236,6 +260,7 @@ fun SportsAlertOverlay(navController: NavHostController) {
     SportsAlerts.onSwitch = { g ->
         g.streamId?.let { navController.navigate(Screen.Stream.createRoute(videoId = it, contentType = "tv", title = g.title, poster = g.poster, contentId = it, contentName = g.title)) }
     }
+    SportsAlerts.onOpenPage = { g -> navController.navigate(Screen.SportsGame.createRoute(g.id)) }
     // poll once a minute, only while the app is in the foreground and something is followed / alerted / ticked
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
@@ -290,6 +315,7 @@ private fun AlertLogo(url: String?, px: Int, modifier: Modifier) {
 
 @Composable
 private fun AlertCard(a: SportsAlerts.Alert, armed: Boolean, selected: Int) {
+    val keys = SportsAlerts.keys
     val shape = RoundedCornerShape(18.dp)
     Row(
         Modifier.width(380.dp).clip(shape).background(Color(0xF2141519))
@@ -306,8 +332,8 @@ private fun AlertCard(a: SportsAlerts.Alert, armed: Boolean, selected: Int) {
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     SportsAlerts.buttons(a).forEachIndexed { i, label ->
-                        val on = armed && i == selected
-                        val primary = label.contains("Switch")
+                        val on = if (armed) i == selected else keys.ready && i == 0
+                        val primary = SportsAlerts.opens(label)
                         Box(
                             Modifier.clip(RoundedCornerShape(50))
                                 .background(if (on || (!armed && primary)) Color.White else Color(0xFF2A2C35))
@@ -319,7 +345,7 @@ private fun AlertCard(a: SportsAlerts.Alert, armed: Boolean, selected: Int) {
                         }
                     }
                 }
-                if (!armed) Text(es("☰ Menu to choose", "☰ Menú para elegir"), color = Color(0xFF8A8E99), fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
+                if (!armed) Text(if (keys.ready) es("OK to open · Back to close", "OK para abrir · Atrás para cerrar") else es("☰ Menu to choose", "☰ Menú para elegir"), color = Color(0xFF8A8E99), fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }

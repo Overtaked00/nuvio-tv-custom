@@ -166,6 +166,17 @@ class CalendarReminderCenter internal constructor(
         return true
     }
 
+    /** The corner message's OK / Back rule; its keys arrive in MainActivity. */
+    val cornerKeys = com.nuvio.tv.iguani.AlertKeys()
+
+    /** Back while the corner message shows closes it. */
+    fun dismissCorner() {
+        scope.launch {
+            _corner.value = null
+            cornerJob?.cancel()
+        }
+    }
+
     /** Later or Back: the card goes and everything on it stays seen. */
     fun dismissCard() {
         scope.launch {

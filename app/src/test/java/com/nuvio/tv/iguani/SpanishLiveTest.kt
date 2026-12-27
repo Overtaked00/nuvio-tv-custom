@@ -95,6 +95,29 @@ class SpanishLiveTest {
     }
 
     @Test
+    fun `an alert opens with OK and closes with Back, only when pressed first and not at once`() {
+        val ok = android.view.KeyEvent.KEYCODE_DPAD_CENTER
+        val back = android.view.KeyEvent.KEYCODE_BACK
+        var now = 0L
+        val keys = AlertKeys { now }
+        assertEquals(AlertKeys.Use.NONE, keys.take(ok))
+        keys.shown(); now += 2_000
+        assertEquals(AlertKeys.Use.NONE, keys.take(android.view.KeyEvent.KEYCODE_VOLUME_UP))
+        assertEquals(AlertKeys.Use.OPEN, keys.take(ok))
+        keys.shown(); now += 2_000
+        assertEquals(AlertKeys.Use.CLOSE, keys.take(back))
+        // pressed as the card came up: meant for the screen below, and so is the next one
+        keys.shown(); now += 300
+        assertEquals(AlertKeys.Use.NONE, keys.take(ok))
+        now += 2_000
+        assertEquals(AlertKeys.Use.NONE, keys.take(ok))
+        // moving around below keeps OK there
+        keys.shown(); now += 2_000
+        assertEquals(AlertKeys.Use.NONE, keys.take(android.view.KeyEvent.KEYCODE_DPAD_DOWN))
+        assertEquals(AlertKeys.Use.NONE, keys.take(ok))
+    }
+
+    @Test
     fun `a game on another day says which day, only in Spanish`() {
         val zone = java.time.ZoneId.systemDefault()
         fun at(day: Int, hour: Int) = java.time.LocalDateTime.of(2026, 12, day, hour, 0).atZone(zone).toInstant().toEpochMilli()

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.livetv
 
+import com.nuvio.tv.iguani.AlertKeys
 import com.nuvio.tv.iguani.es
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -27,6 +28,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -109,7 +111,8 @@ private fun findDue(now: Long): DueReminder? {
 
 /**
  * The reminder card's state and keys. Like the sports alerts it never takes focus, so a film keeps playing and keeps
- * its keys: ☰ Menu "arms" the card, ◀ ▶ pick Watch now / Dismiss, OK presses, Back puts it away.
+ * its keys: OK opens the channel and Back closes the card when pressed first ([AlertKeys]); ☰ Menu "arms" it at any
+ * time, then ◀ ▶ pick Watch now / Dismiss and OK presses.
  */
 object LiveTvReminderAlerts {
     internal val armed = mutableStateOf(false)
@@ -117,6 +120,7 @@ object LiveTvReminderAlerts {
     internal val touched = mutableLongStateOf(0L)
     internal var due by mutableStateOf<DueReminder?>(null)
     internal var onWatch: ((DueReminder) -> Unit)? = null
+    internal val keys = AlertKeys()
     private val swallowUp = HashSet<Key>()
 
     internal fun dismiss() {
@@ -131,11 +135,20 @@ object LiveTvReminderAlerts {
     }
 
     /** Root key handler (see sportsAlertKeys): true for keys the card used. */
-    fun onKey(key: Key, down: Boolean): Boolean {
+    fun onKey(key: Key, down: Boolean, repeat: Boolean = false): Boolean {
         if (!down) return swallowUp.remove(key)
+        if (repeat && key in swallowUp) return true   // still held from the press the card used
         due ?: return false
         if (!armed.value) {
-            if (key != Key.Menu) return false
+            if (key != Key.Menu) {
+                when (keys.take(key.nativeKeyCode)) {
+                    AlertKeys.Use.OPEN -> press(0)
+                    AlertKeys.Use.CLOSE -> dismiss()
+                    AlertKeys.Use.NONE -> return false
+                }
+                swallowUp += key
+                return true
+            }
             armed.value = true
             selected.intValue = 0
             touched.longValue = System.currentTimeMillis()
@@ -194,6 +207,7 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
                         LiveTvReminderAlerts.armed.value = false
                         LiveTvReminderAlerts.selected.intValue = 0
                         LiveTvReminderAlerts.due = it
+                        LiveTvReminderAlerts.keys.shown()
                     }
                 }
                 LiveTvStore.pruneOld(now)
@@ -209,6 +223,7 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
         if (LiveTvReminderAlerts.due?.key == d.key) LiveTvReminderAlerts.dismiss()
     }
     val selected = LiveTvReminderAlerts.selected.intValue
+    val keys = LiveTvReminderAlerts.keys
     Box(Modifier.fillMaxSize().padding(top = 36.dp, end = 48.dp), contentAlignment = Alignment.TopEnd) {
         Column(
             Modifier.width(470.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFFAFAFC))
@@ -231,10 +246,10 @@ fun LiveTvReminderOverlay(navController: NavHostController) {
                 color = Color(0xFF5A5C66), fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                ReminderChip(es("Watch now", "Ver ahora"), primary = true, highlighted = !armed || selected == 0, ring = armed && selected == 0)
+                ReminderChip(es("Watch now", "Ver ahora"), primary = true, highlighted = !armed || selected == 0, ring = if (armed) selected == 0 else keys.ready)
                 ReminderChip(es("Dismiss", "Cerrar"), primary = false, highlighted = false, ring = armed && selected == 1)
             }
-            if (!armed) Text(es("☰ Menu to choose", "☰ Menú para elegir"), color = Color(0xFF8A8E99), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            if (!armed) Text(if (keys.ready) es("OK to open · Back to close", "OK para abrir · Atrás para cerrar") else es("☰ Menu to choose", "☰ Menú para elegir"), color = Color(0xFF8A8E99), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

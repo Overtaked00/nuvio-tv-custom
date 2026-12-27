@@ -124,7 +124,8 @@ fun CalendarReminderHost(
 
     val corner by center.corner.collectAsState()
     val card by center.card.collectAsState()
-    CalendarCornerMessageView(corner)
+    LaunchedEffect(corner?.id) { if (corner != null) center.cornerKeys.shown() }
+    CalendarCornerMessageView(corner, okOpens = center.cornerKeys.ready)
     card?.let { current ->
         CalendarReminderDialog(
             card = current,
@@ -159,7 +160,7 @@ fun CalendarReminderHost(
 }
 
 @Composable
-private fun CalendarCornerMessageView(message: CalendarCornerMessage?) {
+private fun CalendarCornerMessageView(message: CalendarCornerMessage?, okOpens: Boolean) {
     val performance = LocalVisualQuality.current.tier == VisualQualityTier.PERFORMANCE
     val last = remember { arrayOfNulls<CalendarCornerMessage>(1) }
     if (message != null) last[0] = message
@@ -169,13 +170,13 @@ private fun CalendarCornerMessageView(message: CalendarCornerMessage?) {
             enter = if (performance) EnterTransition.None else fadeIn(tween(220)),
             exit = if (performance) ExitTransition.None else fadeOut(tween(220))
         ) {
-            last[0]?.let { CalendarCornerCard(it) }
+            last[0]?.let { CalendarCornerCard(it, okOpens) }
         }
     }
 }
 
 @Composable
-private fun CalendarCornerCard(message: CalendarCornerMessage) {
+private fun CalendarCornerCard(message: CalendarCornerMessage, okOpens: Boolean) {
     val v2 = LocalV2Appearance.current != null
     val solid = !LocalGlassTokens.current.liveBlur
     val shape = RoundedCornerShape(NuvioTheme.radii.md)
@@ -218,7 +219,7 @@ private fun CalendarCornerCard(message: CalendarCornerMessage) {
                 )
             }
             Text(
-                text = stringResource(R.string.calendar_corner_press_menu),
+                text = stringResource(if (okOpens) R.string.calendar_corner_press_ok else R.string.calendar_corner_press_menu),
                 style = MaterialTheme.typography.bodySmall,
                 color = NuvioTheme.colors.TextTertiary,
                 maxLines = 1
