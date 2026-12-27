@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
+import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.core.debrid.DebridDeviceAuthorization
 import com.nuvio.tv.core.debrid.DebridDeviceAuthorizationTokenResult
 import com.nuvio.tv.core.debrid.DebridProviderCapability
@@ -201,7 +202,13 @@ class DebridSettingsViewModel @Inject constructor(
     }
 
     fun saveProviderCredential(providerId: String, value: String) {
-        update { dataStore.setProviderApiKey(providerId, value.trim()) }
+        update { saveKey(providerId, value.trim()) }
+    }
+
+    /** iGuani in Spanish: connecting a service also switches it on, since the Spanish versions are only looked for then. */
+    private suspend fun saveKey(providerId: String, key: String) {
+        dataStore.setProviderApiKey(providerId, key)
+        if (key.isNotBlank() && SpanishApp.isOn) dataStore.setEnabled(true)
     }
 
     fun validateAndSaveTorboxApiKey(value: String, onSuccess: () -> Unit) {
@@ -220,7 +227,7 @@ class DebridSettingsViewModel @Inject constructor(
             val valid = validateProviderApiKey(providerId, trimmed)
             _validating.value = false
             if (valid) {
-                dataStore.setProviderApiKey(providerId, trimmed)
+                saveKey(providerId, trimmed)
                 onSuccess()
             } else {
                 _validationError.tryEmit(context.getString(R.string.debrid_key_invalid))
