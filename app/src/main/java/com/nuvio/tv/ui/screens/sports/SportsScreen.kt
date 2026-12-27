@@ -389,6 +389,9 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
             when {
                 board == null && failed -> LoadFailed { reloadTick++ }
                 board == null -> BoardSkeleton()
+                // the next games are on their way: neither "no games" nor today's finals first (they go above them, which
+                // left the list scrolled down)
+                wantsNext && next?.first != pill -> BoardSkeleton()
                 hero == null -> {
                     // keep the hero's focus anchor out of the way; nothing to show
                     Message(

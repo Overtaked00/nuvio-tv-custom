@@ -186,8 +186,8 @@ class SpanishLiveTest {
     fun `a channel without a schedule shows no times in Spanish`() {
         val channel = LiveTvRepository.parse(
             """{"updated":"2026-12-26T00:00:00Z","channels":[{"id":"c","num":811,"name":"Ecuavisa","cat":"Ecuador","programs":[
-               {"start":"2026-12-27T01:00:00.000Z","end":"2026-12-27T13:25:00.000Z","title":"Ecuavisa","sub":"En vivo"},
-               {"start":"2026-12-27T13:25:00.000Z","end":"2026-12-27T14:25:00.000Z","title":"Noticias"}]}]}"""
+               {"start":"2099-12-27T01:00:00.000Z","end":"2099-12-27T13:25:00.000Z","title":"Ecuavisa","sub":"En vivo"},
+               {"start":"2099-12-27T13:25:00.000Z","end":"2099-12-27T14:25:00.000Z","title":"Noticias"}]}]}"""
         ).channels.single()
         LocaleCache.localeTag = "es"
         assertEquals(listOf(true, false), channel.programs.map { it.hasNoTimes(channel) })

@@ -61,7 +61,7 @@ object UpcomingFootball {
         var answered = false
         if (leagueName == null) {
             for (d in 0 until MAX_DAYS) {
-                val text = get("all/scoreboard?dates=${compact(today.plusDays(d.toLong()))}&limit=300") ?: continue
+                val text = get("all/scoreboard?dates=${compact(today.plusDays(d.toLong()))}&limit=300") ?: break
                 answered = true
                 found += parse(text, now, null)
                 if (found.size >= ENOUGH && found.mapNotNull { it.startMs?.let(::dayOf) }.distinct().size >= 2) break
