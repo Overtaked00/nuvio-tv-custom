@@ -38,7 +38,7 @@
         android:name=".NuvioApplication"
         android:allowBackup="false"
         android:banner="@drawable/iguani_tile"
-        android:icon="@drawable/iguani_tile"
+        android:icon="@drawable/iguani_icon"
         android:label="@string/app_name"
         android:largeHeap="true"
         android:usesCleartextTraffic="true"
@@ -105,7 +105,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="true"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -122,7 +122,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -139,7 +139,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -156,7 +156,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -173,7 +173,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -190,7 +190,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -207,7 +207,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -224,7 +224,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -241,7 +241,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -258,7 +258,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -275,7 +275,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -292,7 +292,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -309,7 +309,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -326,7 +326,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -343,7 +343,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -360,7 +360,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -377,7 +377,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -394,7 +394,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -411,7 +411,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -428,7 +428,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -445,7 +445,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -462,7 +462,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -479,7 +479,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -496,7 +496,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -513,7 +513,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -530,7 +530,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -547,7 +547,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -564,7 +564,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -581,7 +581,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -598,7 +598,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -615,7 +615,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -632,7 +632,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -649,7 +649,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -666,7 +666,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -683,7 +683,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -700,7 +700,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -717,7 +717,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -734,7 +734,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -751,7 +751,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -768,7 +768,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -785,7 +785,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -802,7 +802,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -819,7 +819,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -836,7 +836,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -853,7 +853,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -870,7 +870,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -887,7 +887,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -904,7 +904,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -921,7 +921,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -938,7 +938,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -955,7 +955,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -972,7 +972,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -989,7 +989,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -1006,7 +1006,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -1023,7 +1023,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -1040,7 +1040,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -1057,7 +1057,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -1074,7 +1074,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -1091,7 +1091,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -1108,7 +1108,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -1125,7 +1125,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -1142,7 +1142,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -1159,7 +1159,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -1176,7 +1176,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
@@ -1193,7 +1193,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -1210,7 +1210,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.ArcticBlue">
@@ -1227,7 +1227,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Emerald">
@@ -1244,7 +1244,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.RoseGold">
@@ -1261,7 +1261,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Copper">
@@ -1278,7 +1278,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Graphite">
@@ -1295,7 +1295,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Gold">
@@ -1312,7 +1312,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Jade">
@@ -1329,7 +1329,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Glass">
@@ -1346,7 +1346,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Crimson">
@@ -1363,7 +1363,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Ocean">
@@ -1380,7 +1380,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Violet">
@@ -1397,7 +1397,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.EmeraldGreen">
@@ -1414,7 +1414,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Amber">
@@ -1431,7 +1431,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.Rose">
@@ -1448,7 +1448,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@drawable/iguani_tile"
+            android:icon="@drawable/iguani_icon"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher.White">
