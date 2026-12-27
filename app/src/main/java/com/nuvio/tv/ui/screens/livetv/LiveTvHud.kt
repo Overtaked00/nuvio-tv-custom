@@ -331,7 +331,7 @@ internal fun LiveTvPlayerHud(
                         color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
-                    if (cur != null) {
+                    if (cur != null && !cur.hasNoTimes(channel)) {
                         val line = buildString {
                             append(hudRange(cur.startMs, cur.endMs))
                             if (next != null) append(es(" · Next: ${next.title} at ${hudTime(next.startMs)}", " · Después: ${next.title} a las ${hudTime(next.startMs)}"))
@@ -342,7 +342,7 @@ internal fun LiveTvPlayerHud(
             }
 
             // programme progress (guide time, not stream position)
-            if (cur != null && cur.startMs <= now) {
+            if (cur != null && cur.startMs <= now && !cur.hasNoTimes(channel)) {
                 Spacer(Modifier.height(12.dp))
                 val frac = ((now - cur.startMs).toFloat() / (cur.endMs - cur.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
                 val left = ((cur.endMs - now + 59_999L) / 60_000L).coerceAtLeast(0)

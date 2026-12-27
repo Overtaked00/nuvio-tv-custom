@@ -485,7 +485,7 @@ private fun NowCard(
                 }
             }
             Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                if (p != null) {
+                if (p != null && !p.hasNoTimes(channel)) {
                     val started = p.startMs <= now
                     Text(
                         if (started) "${timeShort(p.startMs)} – ${timeText(p.endMs)}" else es("Starts ${timeText(p.startMs)}", "Empieza ${timeText(p.startMs)}"),

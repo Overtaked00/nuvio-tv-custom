@@ -6,6 +6,7 @@ import com.nuvio.tv.core.player.LiveLinkSpeed
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.ui.screens.livetv.CATEGORIES
 import com.nuvio.tv.ui.screens.livetv.LiveTvRepository
+import com.nuvio.tv.ui.screens.livetv.hasNoTimes
 import com.nuvio.tv.ui.screens.sports.SportsRepository
 import com.nuvio.tv.ui.screens.sports.footballPillIds
 import com.nuvio.tv.ui.screens.sports.sportsPillForKey
@@ -108,6 +109,19 @@ class SpanishLiveTest {
         LocaleCache.localeTag = "en"
         assertEquals(listOf("a", "b"), LiveTvRepository.shown(guide).channels.map { it.id })
         assertEquals("Spanish", LiveTvRepository.shown(guide).channels.last().cat)
+    }
+
+    @Test
+    fun `a channel without a schedule shows no times in Spanish`() {
+        val channel = LiveTvRepository.parse(
+            """{"updated":"2026-12-26T00:00:00Z","channels":[{"id":"c","num":811,"name":"Ecuavisa","cat":"Ecuador","programs":[
+               {"start":"2026-12-27T01:00:00.000Z","end":"2026-12-27T13:25:00.000Z","title":"Ecuavisa","sub":"En vivo"},
+               {"start":"2026-12-27T13:25:00.000Z","end":"2026-12-27T14:25:00.000Z","title":"Noticias"}]}]}"""
+        ).channels.single()
+        LocaleCache.localeTag = "es"
+        assertEquals(listOf(true, false), channel.programs.map { it.hasNoTimes(channel) })
+        LocaleCache.localeTag = "en"
+        assertFalse(channel.programs.first().hasNoTimes(channel))
     }
 
     private fun link(name: String) = Stream(
