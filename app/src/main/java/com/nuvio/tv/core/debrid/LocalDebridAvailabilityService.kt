@@ -131,6 +131,9 @@ class LocalDebridAvailabilityService @Inject constructor(
         const val MEMO_MAX_ENTRIES = 4_096
     }
 
+    /** [hash] has just become ready: the next list asks about it again. */
+    fun forget(hash: String) = synchronized(resultMemo) { resultMemo.keys.removeAll { it.endsWith("|$hash") } }
+
     suspend fun isCached(hash: String): Boolean? {
         val accounts = cacheCheckAccounts()
         if (accounts.isEmpty()) return null

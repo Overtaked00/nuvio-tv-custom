@@ -67,8 +67,8 @@ class HomeLoadLevelTest {
     }
 
     @Test fun onlyRowsPastTheLimitEndWithSeeAll() {
-        assertEquals(150, HomeLoadLevel.Full.rowTitleLimit)
-        assertEquals(60, HomeLoadLevel.Small.rowTitleLimit)
+        assertEquals(20, HomeLoadLevel.Full.rowTitleLimit)
+        assertEquals(20, HomeLoadLevel.Small.rowTitleLimit)
         assertFalse(homeRowEndsWithSeeAll(100, hasMore = true, limit = 150))
         assertFalse(homeRowEndsWithSeeAll(149, hasMore = true, limit = 150))
         assertFalse(homeRowEndsWithSeeAll(150, hasMore = false, limit = 150))

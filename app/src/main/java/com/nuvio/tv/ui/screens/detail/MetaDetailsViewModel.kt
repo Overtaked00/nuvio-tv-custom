@@ -129,6 +129,7 @@ class MetaDetailsViewModel @Inject constructor(
     private val metaRepository: MetaRepository,
     // Used only to pre-scrape the play target while this page is open.
     private val streamRepository: com.nuvio.tv.domain.repository.StreamRepository,
+    private val spanishCopies: com.nuvio.tv.core.streams.SpanishCopies,
     private val tmdbSettingsDataStore: TmdbSettingsDataStore,
     private val tmdbService: TmdbService,
     private val tmdbMetadataService: TmdbMetadataService,
@@ -202,6 +203,26 @@ class MetaDetailsViewModel @Inject constructor(
 
     private var metaLoadJob: Job? = null
     private var addonRetryJob: Job? = null
+    /** iGuani in Spanish: whether a copy of this film in Spanish can be prepared, is on its way or just became ready. */
+    val spanishCopy: StateFlow<com.nuvio.tv.core.streams.SpanishCopies.State?> = combine(
+        _uiState.map { state -> state.meta?.id?.takeIf { state.seasons.isEmpty() } }.distinctUntilChanged(), spanishCopies.states
+    ) { id, states -> states[id] }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
+
+    fun prepareSpanishCopy() {
+        val meta = _uiState.value.meta ?: return
+        spanishCopies.prepare(meta.id, meta.name)
+    }
+
+    private val spanishCopyObserver: Job = viewModelScope.launch {
+        spanishCopy.collect { state ->
+            if (state != com.nuvio.tv.core.streams.SpanishCopies.State.Ready) return@collect
+            val meta = _uiState.value.meta ?: return@collect
+            // Search again, so Play starts the new copy.
+            lastStreamPrefetchKey = null
+            onStreamPrefetchTarget(meta.apiType, meta.id, null, null, meta.id, "details_hero")
+        }
+    }
+
     private var addonUrlsAtLoad: List<String>? = null
     private val presentationGate = DetailPresentationGate()
     private val secondaryContentReady = MutableStateFlow(false)
@@ -318,6 +339,7 @@ class MetaDetailsViewModel @Inject constructor(
                 capMs = capMs,
                 republishOnDedup = source != "episode_focus",
                 rank = { groups ->
+                    if (season == null) spanishCopies.searched(videoId, groups)
                     prefetchSelectionSupplier.rankForPrefetch(
                         groups = groups,
                         contentId = contentId,
@@ -3819,6 +3841,7 @@ class MetaDetailsViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
+        _uiState.value.meta?.id?.let(spanishCopies::left)
         idleTimerJob?.cancel()
         trailerFetchJob?.cancel()
         nextToWatchJob?.cancel()

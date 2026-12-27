@@ -127,6 +127,10 @@ fun DiscoverScreen(
                     discoverFocusedItemIndex = 0
                     viewModel.onEvent(SearchEvent.SelectDiscoverLetter(it))
                 },
+                onSelectCountry = {
+                    discoverFocusedItemIndex = 0
+                    viewModel.onEvent(SearchEvent.SelectDiscoverCountry(it))
+                },
                 onSetUnwatched = {
                     discoverFocusedItemIndex = 0
                     viewModel.onEvent(SearchEvent.SetDiscoverUnwatched(it))

@@ -27,7 +27,9 @@ data class TorboxTorrentDataDto(
     @Json(name = "hash") val hash: String? = null,
     @Json(name = "name") val name: String? = null,
     @Json(name = "files") val files: List<TorboxTorrentFileDto>? = null,
-    @Json(name = "created_at") val createdAt: String? = null
+    @Json(name = "created_at") val createdAt: String? = null,
+    @Json(name = "progress") val progress: Double? = null,
+    @Json(name = "download_state") val downloadState: String? = null
 )
 
 @JsonClass(generateAdapter = true)

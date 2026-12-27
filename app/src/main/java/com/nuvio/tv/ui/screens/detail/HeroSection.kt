@@ -104,6 +104,7 @@ import com.nuvio.tv.ui.components.SynopsisDescription
 import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Shuffle
@@ -271,7 +272,9 @@ fun HeroContentSection(
     sourceLineEnabled: Boolean = false,
     heroLogoUrl: String? = null,
     /** iGuani: opens the full source list for what Play would start; null hides the button. */
-    onChooseSourceClick: (() -> Unit)? = null
+    onChooseSourceClick: (() -> Unit)? = null,
+    spanishCopy: com.nuvio.tv.core.streams.SpanishCopies.State? = null,
+    onPrepareSpanish: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val v2Hero = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
@@ -478,6 +481,32 @@ fun HeroContentSection(
                             ChooseSourceButton(
                                 onClick = onChooseSourceClick,
                                 onFocused = onHeroActionFocused
+                            )
+                        }
+
+                        // iGuani in Spanish: no copy in Spanish is ready, but TorBox can get one. The button stays while
+                        // it works and once it is done, so the focus is never left on nothing.
+                        if (spanishCopy != null && isPlayEnabled) {
+                            ChooseSourceButton(
+                                onClick = {
+                                    when (spanishCopy) {
+                                        is com.nuvio.tv.core.streams.SpanishCopies.State.Offered -> onPrepareSpanish()
+                                        is com.nuvio.tv.core.streams.SpanishCopies.State.Preparing -> android.widget.Toast.makeText(
+                                            context, "Te avisamos aquí cuando esté lista", android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                        com.nuvio.tv.core.streams.SpanishCopies.State.Ready -> onPlayClick()
+                                    }
+                                },
+                                onFocused = onHeroActionFocused,
+                                text = when (spanishCopy) {
+                                    is com.nuvio.tv.core.streams.SpanishCopies.State.Offered ->
+                                        if (spanishCopy.failed) "No se pudo. Probar otra vez" else "Preparar en español"
+                                    is com.nuvio.tv.core.streams.SpanishCopies.State.Preparing ->
+                                        "Preparando en español…" + spanishCopy.percent?.let { " $it%" }.orEmpty()
+                                    com.nuvio.tv.core.streams.SpanishCopies.State.Ready -> "Lista en español"
+                                },
+                                icon = if (spanishCopy == com.nuvio.tv.core.streams.SpanishCopies.State.Ready) Icons.Default.Check
+                                else Icons.Default.Language
                             )
                         }
 

@@ -682,6 +682,7 @@ class StreamRepositoryImpl @Inject constructor(
                             "batch_streams=${batch.sumOf { it.streams.size }}"
                     )
                     val finalBatch = (if (checkedBatch.size == batch.size) checkedBatch else batch)
+                        .onEach { if (season == null) SpanishSource.remember(videoId, it) }
                         .map(SpanishSource::onlyReady).filterNot { it.addonName == SpanishSource.NAME && it.streams.isEmpty() }
                     finalBatch.forEach { checkedResult ->
                         mergePresentedResult(accumulatedResults, checkedResult, debridSettings)

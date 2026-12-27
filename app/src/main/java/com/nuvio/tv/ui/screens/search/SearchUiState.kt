@@ -43,6 +43,7 @@ data class SearchUiState(
     val selectedDiscoverCatalogKey: String? = null,
     val selectedDiscoverGenre: String? = null,
     val selectedDiscoverLetter: String? = null,
+    val selectedDiscoverCountry: String? = null,
     val discoverUnwatchedOnly: Boolean = false,
     val discoverResults: List<MetaPreview> = emptyList(),
     val pendingDiscoverResults: List<MetaPreview> = emptyList(),
@@ -71,5 +72,7 @@ data class DiscoverCatalog(
     val supportsSkip: Boolean,
     val skipStep: Int,
     val letters: List<String> = emptyList(),
-    val offersUnwatched: Boolean = false
+    val offersUnwatched: Boolean = false,
+    /** ISO codes ("MX") the page can be narrowed to; iGuani in Spanish. */
+    val countries: List<String> = emptyList()
 )

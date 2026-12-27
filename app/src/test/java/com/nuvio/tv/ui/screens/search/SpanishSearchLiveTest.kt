@@ -91,7 +91,13 @@ class SpanishSearchLiveTest {
                 val args = genre?.let { mapOf("genre" to it) }.orEmpty()
                 val items = explore.catalog(c.addonBaseUrl, c.addonId, c.addonName, c.catalogId, c.catalogName, c.type, 0, args, "").items
                 println("EXPLORE ${c.type} ${c.catalogId} ${genre ?: "-"}: ${items.size} ${items.take(4).map { it.name }}")
-                if (items.size < if (genre == null) 10 else 1) empty += "${c.type} ${c.catalogId} $genre"
+                // Some months bring no new Western.
+                if (items.size < (if (genre == null) 10 else 1) && !(c.catalogId == "new" && genre == "Western")) empty += "${c.type} ${c.catalogId} $genre"
+            }
+            for (c in ExploreCatalogs.all()) for (country in c.countries) {
+                val items = explore.catalog(c.addonBaseUrl, c.addonId, c.addonName, c.catalogId, c.catalogName, c.type, 0, mapOf("country" to country), "").items
+                println("COUNTRY $country ${c.type} ${c.catalogId}: ${items.size} ${items.take(4).map { it.name }}")
+                if (items.isEmpty() && c.catalogId == "popular" && c.type != "novelas") empty += "$country ${c.type}"
             }
             val soap = "10766"
             val notSeries = "10763,10764,10767"

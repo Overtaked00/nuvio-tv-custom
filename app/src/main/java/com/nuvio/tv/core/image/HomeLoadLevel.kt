@@ -12,8 +12,8 @@ enum class HomeLoadLevel(
     val warmOtherRowsToDisk: Boolean,
     val rowTitleLimit: Int,
 ) {
-    Small(startRows = 4, memoryRowsAhead = 1, memoryScreensFromPosition = 1, diskWarmScreens = 1, warmOtherRowsToDisk = false, rowTitleLimit = 60),
-    Full(startRows = 8, memoryRowsAhead = 3, memoryScreensFromPosition = 2, diskWarmScreens = HOME_POSTER_DISK_WARM_SCREENS, warmOtherRowsToDisk = true, rowTitleLimit = 150);
+    Small(startRows = 4, memoryRowsAhead = 1, memoryScreensFromPosition = 1, diskWarmScreens = 1, warmOtherRowsToDisk = false, rowTitleLimit = 20),
+    Full(startRows = 8, memoryRowsAhead = 3, memoryScreensFromPosition = 2, diskWarmScreens = HOME_POSTER_DISK_WARM_SCREENS, warmOtherRowsToDisk = true, rowTitleLimit = 20);
 
     companion object {
         @Volatile var current: HomeLoadLevel = Full

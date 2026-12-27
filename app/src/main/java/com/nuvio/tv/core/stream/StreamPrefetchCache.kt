@@ -79,6 +79,11 @@ object StreamPrefetchCache {
 
     fun cancelPending() = synchronized(lock) { cancelPendingLocked() }
 
+    /** Another copy of [videoId] is ready now: its next search starts fresh. */
+    fun forget(videoId: String) {
+        synchronized(lock) { completed.keys.removeAll { "|$videoId|" in it } }
+    }
+
     private fun cancelPendingLocked() {
         policyGeneration++
         scope.coroutineContext.cancelChildren()

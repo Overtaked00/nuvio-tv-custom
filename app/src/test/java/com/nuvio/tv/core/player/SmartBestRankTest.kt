@@ -50,6 +50,24 @@ class SmartBestRankTest {
     }
 
     @Test
+    fun `the copy to prepare is Latino, plays on this TV and is shared enough`() {
+        fun copy(name: String, gb: Double, seeds: Int) = file("$name \uD83D\uDC64 $seeds", gb)
+        val film4k = copy("Moana.2026.2160p.x265-dual-lat.mkv", 8.0, 50)
+        val good = copy("Moana.2026.1080p-Dual-Lat.mkv", 3.2, 44)
+        val popular = copy("Vaiana.2026.1080p.Spanish.mkv", 4.0, 160)
+        val alone = copy("Moana.2026.1080p.WEB-DL-Dual-Lat.mkv", 8.9, 1)
+        val huge = copy("Moana.2026.1080p.REMUX.Latino.mkv", 34.0, 90)
+        val all = listOf(film4k, popular, alone, huge, good)
+        assertEquals(good, SpanishSource.best(all, stick1080))
+        assertEquals(popular, SpanishSource.best(all - good, stick1080))
+        assertEquals(null, SpanishSource.best(listOf(film4k, alone, huge), stick1080))
+        fun found(stream: Stream) = listOf(AddonStreams(addonName = "Any", addonLogo = null, streams = listOf(stream)))
+        assertEquals(false, SpanishSource.hasReady(found(film4k), stick1080))
+        assertEquals(false, SpanishSource.hasReady(found(film1080), stick1080))
+        assertEquals(true, SpanishSource.hasReady(found(good), stick1080))
+    }
+
+    @Test
     fun `Lion King in Spanish wins over the sharper file that names no language`() {
         val unnamed = file("The.Lion.King.1994.1080p.BluRay.x264.AAC.2.0.DTS-4KHDHUB.mkv", 13.6)
         val dualLat = file("The.Lion.King.1994.1080p-Dual-Lat", 2.8)

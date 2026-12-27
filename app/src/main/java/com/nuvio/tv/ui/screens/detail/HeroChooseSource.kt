@@ -36,7 +36,9 @@ import com.nuvio.tv.ui.v2.components.nuvioControlSurface
 internal fun ChooseSourceButton(
     onClick: () -> Unit,
     onFocused: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    text: String = stringResource(R.string.iguani_choose_source),
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.AutoMirrored.Filled.List
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val shape = RoundedCornerShape(if (isV2) 8.dp else NuvioTheme.spacing.xxl)
@@ -71,12 +73,12 @@ internal fun ChooseSourceButton(
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.List,
+                imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
             Text(
-                text = stringResource(R.string.iguani_choose_source),
+                text = text,
                 style = MaterialTheme.typography.labelLarge
             )
         }

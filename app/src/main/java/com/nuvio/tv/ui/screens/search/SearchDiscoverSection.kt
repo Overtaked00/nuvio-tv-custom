@@ -113,6 +113,7 @@ internal fun DiscoverSection(
     onSelectCatalog: (String) -> Unit,
     onSelectGenre: (String?) -> Unit,
     onSelectLetter: (String?) -> Unit = {},
+    onSelectCountry: (String?) -> Unit = {},
     onSetUnwatched: (Boolean) -> Unit = {},
     onLoadMore: () -> Unit,
     onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
@@ -213,6 +214,27 @@ internal fun DiscoverSection(
                 blockFocus = blockFilterFocus
             )
 
+            val countries = selectedCatalog?.countries.orEmpty()
+            if (countries.isNotEmpty()) {
+                val country = uiState.selectedDiscoverCountry?.takeIf { it in countries }
+                DiscoverDropdownPicker(
+                    modifier = Modifier.weight(1f),
+                    title = "País",
+                    value = country?.let(::countryName) ?: "Todos",
+                    selectedValue = country ?: "__default__",
+                    expanded = expandedPicker == "country",
+                    options = listOf(DiscoverOption("Todos", "__default__")) + countries.map { DiscoverOption(countryName(it), it) },
+                    onExpandedChange = { shouldExpand ->
+                        expandedPicker = if (shouldExpand) "country" else null
+                    },
+                    onSelect = { option ->
+                        onSelectCountry(option.value.takeUnless { it == "__default__" })
+                        expandedPicker = null
+                    },
+                    blockFocus = blockFilterFocus
+                )
+            }
+
             val letters = selectedCatalog?.letters.orEmpty()
             if (letters.isNotEmpty()) {
                 val allLetters = stringResource(R.string.discover_letter_all)
@@ -265,6 +287,7 @@ internal fun DiscoverSection(
                         ?.let(::add)
                 }
                 uiState.selectedDiscoverGenre?.let { add(localizedGenreLabel(it)) }
+                uiState.selectedDiscoverCountry?.takeIf { it in catalog.countries }?.let { add(countryName(it)) }
                 uiState.selectedDiscoverLetter?.takeIf { it in catalog.letters }?.let {
                     add(localContext.getString(R.string.discover_letter_selected, it))
                 }
@@ -323,7 +346,7 @@ internal fun DiscoverSection(
                         onItemLongPress(item, selectedCatalog?.addonBaseUrl ?: "")
                     },
                     filterKey = "${uiState.selectedDiscoverType}|${uiState.selectedDiscoverCatalogKey}|${uiState.selectedDiscoverGenre}|" +
-                        "${uiState.selectedDiscoverLetter}|${uiState.discoverUnwatchedOnly}"
+                        "${uiState.selectedDiscoverLetter}|${uiState.selectedDiscoverCountry}|${uiState.discoverUnwatchedOnly}"
                 )
                 }
             }
@@ -346,6 +369,8 @@ internal fun DiscoverSection(
         }
     }
 }
+
+private fun countryName(code: String): String = java.util.Locale("", code).getDisplayCountry(java.util.Locale("es"))
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable

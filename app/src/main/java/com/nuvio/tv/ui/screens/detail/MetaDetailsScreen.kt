@@ -504,6 +504,7 @@ fun MetaDetailsScreen(
     if (selectedBackdrop != detailBackdrop) detailBackdrop = selectedBackdrop
     val onBackdropFailed: (String?) -> Unit = { url -> detailBackdrop = detailBackdrop.failed(url) }
     val heroSourceSignal = viewModel.heroSourceSignal.collectAsStateWithLifecycle()
+    val spanishCopy by viewModel.spanishCopy.collectAsStateWithLifecycle()
     val heroSourceLineEnabled by viewModel.heroSourceLineEnabled.collectAsStateWithLifecycle()
     val posterCardCornerRadiusDp by viewModel.posterCardCornerRadiusDp.collectAsStateWithLifecycle()
     val effectiveAutoplayEnabled by viewModel.effectiveAutoplayEnabled.collectAsStateWithLifecycle(
@@ -954,6 +955,8 @@ fun MetaDetailsScreen(
                     episodeRatingsError = uiState.episodeRatingsError,
                     heroSourceSignal = heroSourceSignal,
                     heroSourceLineEnabled = heroSourceLineEnabled,
+                    spanishCopy = spanishCopy,
+                    onPrepareSpanish = viewModel::prepareSpanishCopy,
                     mdbListRatingOrder = uiState.mdbListRatingOrder,
                     shouldShowCommentsSection = uiState.shouldShowCommentsSection,
                     commentsMode = uiState.commentsMode,
@@ -1305,6 +1308,8 @@ private fun MetaDetailsContent(
     episodeRatingsError: String?,
     heroSourceSignal: State<com.nuvio.tv.core.stream.SourcePrefetchSignal?>,
     heroSourceLineEnabled: Boolean = false,
+    spanishCopy: com.nuvio.tv.core.streams.SpanishCopies.State? = null,
+    onPrepareSpanish: () -> Unit = {},
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     shouldShowCommentsSection: Boolean,
     commentsMode: CommentsMode,
@@ -2643,6 +2648,8 @@ private fun MetaDetailsContent(
                         mdbListRatingOrder = mdbListRatingOrder,
                         sourceSignal = heroSourceSignal.value,
                         sourceLineEnabled = heroSourceLineEnabled,
+                        spanishCopy = spanishCopy,
+                        onPrepareSpanish = onPrepareSpanish,
                         onChooseSourceClick = if (!shufflePoolEmpty && showManualPlayOption) {
                             { heroPlayManualClick() }
                         } else {

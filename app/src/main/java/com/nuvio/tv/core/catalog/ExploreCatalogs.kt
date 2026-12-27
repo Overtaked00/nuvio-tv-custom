@@ -4,6 +4,7 @@ import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.remote.api.TmdbApi
+import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
@@ -17,6 +18,7 @@ import dagger.multibindings.IntoSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import retrofit2.Response
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -52,9 +54,11 @@ class ExploreCatalogs @Inject constructor(
         val language = if (SpanishApp.isOn) SpanishSearch.LANGUAGE else tmdbSettings.settings.first().language
         val today = LocalDate.now()
         val genre = extraArgs["genre"]
+        val country = extraArgs["country"]
         val contentType = if (type == "movie") ContentType.MOVIE else ContentType.SERIES
-        val response = when (type) {
-            "movie" -> tmdbApi.discoverMovies(
+        val response = when {
+            country != null -> fromCountry(country, type, catalogId, genre, language, page, today)
+            type == "movie" -> tmdbApi.discoverMovies(
                 BuildConfig.TMDB_API_KEY, language, page,
                 sortBy = if (catalogId == TOP) "vote_average.desc" else "popularity.desc",
                 releaseDateLte = "$today",
@@ -64,7 +68,7 @@ class ExploreCatalogs @Inject constructor(
                 // Out to watch at home (digital, disc or TV): a film only in cinemas has no good copy yet.
                 withReleaseType = "4|5|6", region = "US", anyReleaseLte = "$today"
             )
-            NOVELAS -> tmdbApi.discoverTv(
+            type == NOVELAS -> tmdbApi.discoverTv(
                 BuildConfig.TMDB_API_KEY, language, page,
                 sortBy = if (catalogId == TOP) "vote_average.desc" else "popularity.desc",
                 firstAirDateLte = "$today",
@@ -102,7 +106,34 @@ class ExploreCatalogs @Inject constructor(
         )
     }
 
+    /** One country's own films or shows in Spanish. Few people vote on them on TMDB, and most have no US release. */
+    private suspend fun fromCountry(
+        country: String, type: String, sort: String, genre: String?, language: String?, page: Int, today: LocalDate
+    ): Response<TmdbDiscoverResponse> {
+        val sortBy = if (sort == TOP) "vote_average.desc" else "popularity.desc"
+        val since = if (sort == NEW) "${today.minusMonths(24)}" else null
+        return if (type == "movie") {
+            tmdbApi.discoverMovies(
+                BuildConfig.TMDB_API_KEY, language, page, sortBy = sortBy,
+                releaseDateLte = "$today", releaseDateGte = since,
+                voteCountGte = if (sort == TOP) 20 else 1,
+                withGenres = MOVIE_GENRES[genre]?.toString(),
+                withOriginalLanguage = "es", withOriginCountry = country
+            )
+        } else {
+            tmdbApi.discoverTv(
+                BuildConfig.TMDB_API_KEY, language, page, sortBy = sortBy,
+                firstAirDateLte = "$today", firstAirDateGte = since,
+                voteCountGte = if (sort == TOP) 5 else null,
+                withGenres = if (type == NOVELAS) "$SOAP" else SHOW_GENRES[genre]?.toString(),
+                withoutGenres = if (type == NOVELAS) null else if (genre == "Reality") "10763,10767" else "10763,10764,10767,$SOAP",
+                withOriginalLanguage = "es", withOriginCountry = country
+            )
+        }
+    }
+
     companion object {
+        private val COUNTRIES = listOf("EC", "MX", "CO", "CL", "AR", "ES", "PE", "VE")
         const val ADDON_ID = BuiltInCatalogs.ADDON_ID_PREFIX + "explore"
         private const val BASE_URL = BuiltInCatalogs.BASE_PREFIX + "explore"
         private const val PAGE_SIZE = 20
@@ -147,7 +178,8 @@ class ExploreCatalogs @Inject constructor(
                         type = type,
                         genres = genres,
                         supportsSkip = true,
-                        skipStep = PAGE_SIZE
+                        skipStep = PAGE_SIZE,
+                        countries = if (SpanishApp.isOn) COUNTRIES else emptyList()
                     )
                 }
             }
