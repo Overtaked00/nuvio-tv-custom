@@ -74,7 +74,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
     val context = LocalContext.current
     SportsStore.init(context)
     remember(gameId) { pageOpenedAt = android.os.SystemClock.uptimeMillis(); 0 }
-    var game by remember { mutableStateOf(SportsRepository.cached?.games?.firstOrNull { it.id == gameId }) }
+    var game by remember { mutableStateOf(SportsRepository.cached?.games?.firstOrNull { it.id == gameId } ?: UpcomingFootball.find(gameId)) }
     var detail by remember { mutableStateOf<GameDetail?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -106,7 +106,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
                 Brush.horizontalGradient(0f to tint(away?.color), 0.42f to Color(0xFF121318), 0.58f to Color(0xFF121318), 1f to tint(home?.color))
             )
         ) {
-            val badge = when (state) { "in" -> es("● LIVE · $league", "● EN VIVO · $league") to Color(0xFFE5262D); "post" -> "FINAL · $league" to Color(0xFF2A2C35); else -> es("UPCOMING · $league", "PRÓXIMO · $league") to Color(0xFF2A2C35) }
+            val badge = when (state) { "in" -> es("● LIVE · $league", "● EN VIVO · $league") to Color(0xFFE5262D); "post" -> "FINAL · $league" to Color(0xFF2A2C35); else -> es("UPCOMING · $league", "${startMs?.let { otherDay(it)?.uppercase() } ?: "PRÓXIMO"} · $league") to Color(0xFF2A2C35) }
             Box(Modifier.padding(start = 30.dp, top = 18.dp).clip(RoundedCornerShape(6.dp)).background(badge.second).padding(horizontal = 9.dp, vertical = 3.dp)) {
                 Text(badge.first, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
             }
@@ -136,14 +136,14 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
             val watchLabel = when {
                 playable && state == "pre" -> startMs?.let { es("▶  Watch pre-game · starts ${hm(it)}", "▶  Ver la previa · empieza ${hm(it)}") } ?: es("▶  Watch pre-game", "▶  Ver la previa")
                 playable -> es("▶  Watch live", "▶  Ver en vivo")
-                state == "pre" -> startMs?.let { es("Starts ${hm(it)}", "Empieza ${hm(it)}") } ?: es("Not started", "No ha empezado")
+                state == "pre" -> startMs?.let { es("Starts ${hm(it)}", "Empieza ${startsWhen(it, hm(it))}") } ?: es("Not started", "No ha empezado")
                 state == "post" -> es("Final", "Terminado")
                 else -> es("No link yet", "Aún sin enlace")
             }
             PageButton(watchLabel, primary = true, modifier = Modifier.focusRequester(first)) {
                 when {
                     g != null && playable -> { SportsUsage.record(g.cat); onWatch(g) }
-                    state == "pre" -> Toast.makeText(context, startMs?.let { es("Starts at ${hm(it)} · you can tune in from ${hm(it - PREGAME_MS)}", "Empieza a las ${hm(it)} · puedes entrar desde las ${hm(it - PREGAME_MS)}") } ?: es("Not started yet", "Todavía no empieza"), Toast.LENGTH_SHORT).show()
+                    state == "pre" -> Toast.makeText(context, startMs?.let { es("Starts at ${hm(it)} · you can tune in from ${hm(it - PREGAME_MS)}", "Empieza ${startsWhen(it, hm(it))} · puedes entrar desde las ${hm(it - PREGAME_MS)}") } ?: es("Not started yet", "Todavía no empieza"), Toast.LENGTH_SHORT).show()
                     state == "post" -> Toast.makeText(context, es("This game has finished", "Este partido ya terminó"), Toast.LENGTH_SHORT).show()
                     else -> Toast.makeText(context, es("No link yet for this game · scores only", "Aún no hay enlace para este partido · solo marcador"), Toast.LENGTH_SHORT).show()
                 }
@@ -183,7 +183,7 @@ fun SportsGameScreen(gameId: String, onWatch: (SportsGame) -> Unit, onLinks: (Sp
         Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp)) {
             if (state == "pre") {
                 Text(es("Kick-off", "Inicio"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-                InfoLine(listOfNotNull(startMs?.let { es("Starts at ${hm(it)}", "Empieza a las ${hm(it)}") }, network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }).joinToString(" · "))
+                InfoLine(listOfNotNull(startMs?.let { es("Starts at ${hm(it)}", "Empieza ${startsWhen(it, hm(it))}") }, network.takeIf { it.isNotBlank() }?.let { es("on $it", "en $it") }).joinToString(" · "))
                 d?.odds?.let { InfoLine(es("Odds · $it", "Momios · $it")) }
                 if (g != null && g.hasLinks) InfoLine(if (g.links > 0) es("${g.links} links found so far", "${g.links} enlaces encontrados") else es("Links found", "Enlaces encontrados"))
                 return@Column

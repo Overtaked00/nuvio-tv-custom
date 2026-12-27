@@ -10,7 +10,7 @@ internal fun String.inAppLanguage(): String = if (SpanishApp.isOn) LABELS[this] 
 
 private val LABELS = mapOf(
     "Live now" to "En vivo ahora", "★ My teams" to "★ Mis equipos", "All" to "Todos", "Soccer" to "Todas las ligas",
-    "Later today" to "Más tarde", "Starting soon" to "Por empezar", "Final" to "Terminados", "Other" to "Otros",
+    "Later today" to "Más tarde", "Starting soon" to "Por empezar", "Coming up" to "Próximos partidos", "Final" to "Terminados", "Other" to "Otros",
     "▶  Switch to game" to "▶  Ir al partido", "Later" to "Después", "Mute alerts" to "Silenciar avisos",
     "Recent" to "Recientes", "★ Favorites" to "★ Favoritos",
     "Tuning in…" to "Sintonizando…", "Checking the best link…" to "Buscando el mejor enlace…",
