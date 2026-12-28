@@ -134,6 +134,8 @@ class SmartBestRankTest {
         assertEquals(listOf(0, 2), doubts("Blade Runner", setOf(1982), "Blade.Runner.1982.1080p.mkv", "Blade.Runner.2049.2017.2160p.mkv"))
         assertEquals(listOf(0, 0, 0), doubts("The Simpsons", setOf(1989, 2009),
             "The.Simpsons.2009.S20E10.1080p.mkv", "The Simpsons (1989-2020) S20E10.mkv", "The.Simpsons.S20E10.1920x1080.mkv"))
+        assertEquals(listOf(0, 0, 0), doubts("Breaking Bad", setOf(2008, 2010),
+            "Breaking.Bad.S03E05.1080p.x265-edge2020.mkv", "Breaking Bad Season 3 Complete 1920 x 1080 x264.mkv", "BreakingBad_305_descargas2020.mkv"))
         // released a year apart in different countries
         assertEquals(listOf(0), doubts("Pan's Labyrinth", setOf(2006), "Pans.Labyrinth.2007.1080p.mkv"))
         assertEquals(listOf(0), SameNameTitles.mark(listOf(file("Any.2019.mkv", 1.0)), null).map { it.titleDoubt })

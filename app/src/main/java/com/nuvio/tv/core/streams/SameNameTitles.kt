@@ -72,6 +72,9 @@ internal object SameNameTitles {
     private fun firstYear(text: String?): Int? = YEAR.find(text.orEmpty())?.value?.toInt()
 
     private const val Y = "19[2-9][0-9]|20[0-3][0-9]"
-    private val YEAR = Regex("(?<![0-9])(?:$Y)(?![0-9pPxX])")
-    private val SPAN = Regex("(?<![0-9])($Y)(?:\\s?[-–]\\s?($Y))?(?![0-9pPxX])")
+    // not part of a site's or group's name ("descargas2020", "edge2020"), nor of a picture size ("1920 x 1080")
+    private const val BEFORE = "(?<![0-9A-Za-z])"
+    private const val AFTER = "(?![0-9pP]|\\s?[xX]\\s?[0-9])"
+    private val YEAR = Regex("$BEFORE(?:$Y)$AFTER")
+    private val SPAN = Regex("$BEFORE($Y)(?:\\s?[-–]\\s?($Y))?$AFTER")
 }
