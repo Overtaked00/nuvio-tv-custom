@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
-import com.nuvio.tv.core.locale.SpanishApp
 import com.nuvio.tv.core.debrid.DebridDeviceAuthorization
 import com.nuvio.tv.core.debrid.DebridDeviceAuthorizationTokenResult
 import com.nuvio.tv.core.debrid.DebridProviderCapability
@@ -205,10 +204,10 @@ class DebridSettingsViewModel @Inject constructor(
         update { saveKey(providerId, value.trim()) }
     }
 
-    /** iGuani in Spanish: connecting a service also switches it on, since the Spanish versions are only looked for then. */
+    /** iGuani: connecting a service also switches it on; connected but off looks like it is broken. */
     private suspend fun saveKey(providerId: String, key: String) {
         dataStore.setProviderApiKey(providerId, key)
-        if (key.isNotBlank() && SpanishApp.isOn) dataStore.setEnabled(true)
+        if (key.isNotBlank()) dataStore.setEnabled(true)
     }
 
     fun validateAndSaveTorboxApiKey(value: String, onSuccess: () -> Unit) {

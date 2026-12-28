@@ -728,7 +728,7 @@ private fun ChannelBanner(channel: LiveChannel) {
                 if (cur != null) {
                     val left = ((cur.endMs - now) / 60_000L).coerceAtLeast(0)
                     Text(cur.title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(es("$left min left", "faltan $left min") + (next?.let { es(" · Next: ", " · Después: ") + it.title } ?: ""),
+                    Text((if (cur.hasNoTimes(channel)) es("Live channel", "Canal en vivo") else es("$left min left", "faltan $left min")) + (next?.takeUnless { cur.hasNoTimes(channel) }?.let { es(" · Next: ", " · Después: ") + it.title } ?: ""),
                         color = Color(0xFFC8CBD6), fontSize = 15.sp, maxLines = 1)
                 } else {
                     Text(channel.name, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)

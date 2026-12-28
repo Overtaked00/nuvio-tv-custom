@@ -198,12 +198,15 @@ private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<Strin
 
 private const val NEXT_GAMES = "Coming up"
 
+/** Pills that are not of one sport. */
+private val MIXED = setOf("live", "all", "later")
+
 /** The next games: the board's own first (they know their links), then the [fetched] ones, soonest first. */
 internal fun nextGames(pill: String, board: List<SportsGame>, fetched: List<SportsGame>, now: Long): List<SportsGame> {
-    val ours = if (pill.startsWith(LEAGUE)) emptyList() else board.filter { it.isUpcoming }
+    val ours = board.filter { it.isUpcoming && (pill in MIXED || it.cat == pill) }
     val known = board.map { it.id }.toSet()
     return (ours + fetched.filter { it.id !in known }).distinctBy { it.id }
-        .filter { (it.startMs ?: 0L) > now }.sortedBy { it.startMs }.take(UpcomingFootball.MAX_GAMES)
+        .filter { (it.startMs ?: 0L) > now }.sortedBy { it.startMs }.take(UpcomingGames.MAX_GAMES)
 }
 
 /** A team colour that white text stays readable on. */
@@ -260,11 +263,16 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     val games = board?.games.orEmpty()
     val followed = remember(storeTick) { SportsStore.teams() }
     val onBoard = remember(board, pill, storeTick, now) { sectionsFor(pill, games, followed, now) }
-    // Spanish: a page with nothing on or coming shows the next games instead of an empty screen
-    val wantsNext = SpanishApp.isOn && board != null && pill != "my" && onBoard.none { s -> s.games.any { it.isLive || it.isUpcoming } }
+    // a page with nothing on or coming shows the next games instead of an empty screen
+    val wantsNext = board != null && pill != "my" && onBoard.none { s -> s.games.any { it.isLive || it.isUpcoming } }
     var next by remember { mutableStateOf<Pair<String, List<SportsGame>>?>(null) }
     LaunchedEffect(pill, wantsNext, now) {
-        if (wantsNext) next = pill to UpcomingFootball.load(pill.takeIf { it.startsWith(LEAGUE) }?.removePrefix(LEAGUE))
+        if (wantsNext) next = pill to when {
+            SpanishApp.isOn -> UpcomingGames.load(pill.takeIf { it.startsWith(LEAGUE) }?.removePrefix(LEAGUE))
+            // every sport together: the board nearly always has something later today
+            pill in MIXED -> if (games.any { it.isUpcoming }) emptyList() else UpcomingGames.loadSport("nba") + UpcomingGames.loadSport("nfl")
+            else -> UpcomingGames.loadSport(pill)
+        }
     }
     val sections = remember(onBoard, wantsNext, next) {
         val later = if (!wantsNext) emptyList() else nextGames(pill, games, next?.takeIf { it.first == pill }?.second.orEmpty(), now)
@@ -320,7 +328,7 @@ fun SportsScreen(onPlay: (SportsGame) -> Unit, onOpenGame: (SportsGame) -> Unit 
     fun play(g: SportsGame) {
         when {
             g.playable -> { SportsUsage.record(g.cat); onPlay(g) }
-            g.isUpcoming -> Toast.makeText(context, g.startMs?.let { es("Starts at ${timeText(it)} · you can tune in from ${timeText(it - PREGAME_MS)}", "Empieza ${startsWhen(it, timeText(it))} · puedes entrar desde las ${timeText(it - PREGAME_MS)}") } ?: es("Not started yet", "Todavía no empieza"), Toast.LENGTH_SHORT).show()
+            g.isUpcoming -> Toast.makeText(context, g.startMs?.let { es("Starts ${startsWhen(it, timeText(it))} · you can tune in from ${timeText(it - PREGAME_MS)}", "Empieza ${startsWhen(it, timeText(it))} · puedes entrar desde las ${timeText(it - PREGAME_MS)}") } ?: es("Not started yet", "Todavía no empieza"), Toast.LENGTH_SHORT).show()
             g.isFinal -> Toast.makeText(context, es("This game has finished", "Este partido ya terminó"), Toast.LENGTH_SHORT).show()
             else -> Toast.makeText(context, es("No link yet for this game · scores only", "Aún no hay enlace para este partido · solo marcador"), Toast.LENGTH_SHORT).show()
         }
@@ -747,7 +755,7 @@ private fun Hero(
             val watchLabel = when {
                 game.playable && game.isPregame -> es("▶  Watch pre-game", "▶  Ver la previa")
                 game.playable -> es("▶  Watch live", "▶  Ver en vivo")
-                game.isUpcoming -> game.startMs?.let { es("Starts ${timeText(it)}", "Empieza ${startsWhen(it, timeText(it))}") } ?: es("Not started", "No ha empezado")
+                game.isUpcoming -> game.startMs?.let { es("Starts ${startsWhen(it, timeText(it)).removePrefix("at ")}", "Empieza ${startsWhen(it, timeText(it))}") } ?: es("Not started", "No ha empezado")
                 game.isFinal -> es("Final", "Terminado")
                 else -> es("No link yet", "Aún sin enlace")
             }

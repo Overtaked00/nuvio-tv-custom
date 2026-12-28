@@ -33,9 +33,9 @@ data class LiveProgram(
     val newKnown: Boolean = true,
 )
 
-/** iGuani in Spanish: a channel with no schedule gets one 12-hour entry with its own name, whose times mean nothing. */
+/** A channel with no schedule gets one 12-hour entry with its own name, whose times mean nothing. */
 internal fun LiveProgram.hasNoTimes(channel: LiveChannel?): Boolean =
-    com.nuvio.tv.core.locale.SpanishApp.isOn && title == channel?.name && endMs - startMs >= 11 * 3_600_000L
+    title == channel?.name && endMs - startMs >= 11 * 3_600_000L
 
 data class LiveChannel(
     val id: String,

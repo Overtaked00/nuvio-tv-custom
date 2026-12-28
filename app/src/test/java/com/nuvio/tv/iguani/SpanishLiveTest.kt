@@ -8,7 +8,7 @@ import com.nuvio.tv.ui.screens.livetv.CATEGORIES
 import com.nuvio.tv.ui.screens.livetv.LiveTvRepository
 import com.nuvio.tv.ui.screens.livetv.hasNoTimes
 import com.nuvio.tv.ui.screens.sports.SportsRepository
-import com.nuvio.tv.ui.screens.sports.UpcomingFootball
+import com.nuvio.tv.ui.screens.sports.UpcomingGames
 import com.nuvio.tv.ui.screens.sports.footballPillIds
 import com.nuvio.tv.ui.screens.sports.nextGames
 import com.nuvio.tv.ui.screens.sports.otherDay
@@ -84,11 +84,11 @@ class SpanishLiveTest {
             event("over", 700, "2026-12-27T19:00Z", "post"), event("off", 700, "2026-12-29T19:30Z", what = "Postponed"),
             event("city", 700, "2026-12-29T20:15Z")
         ).joinToString(",") + "]}"
-        assertEquals(listOf("espn:POR:porto", "espn:EPL:city"), UpcomingFootball.parse(text, now, null).map { it.id })
-        assertEquals(listOf("espn:EFL:champ"), UpcomingFootball.parse(text, now, "Championship").map { it.id })
+        assertEquals(listOf("espn:POR:porto", "espn:EPL:city"), UpcomingGames.parse(text, now, null).map { it.id })
+        assertEquals(listOf("espn:EFL:champ"), UpcomingGames.parse(text, now, "Championship").map { it.id })
 
         // the board's own copy of a game wins, a game is never listed twice, and one that began is gone
-        val fetched = UpcomingFootball.parse(text, now, null)
+        val fetched = UpcomingGames.parse(text, now, null)
         val board = listOf(fetched[0].copy(streamId = "sports:porto", links = 3))
         assertEquals(listOf("sports:porto", null), nextGames("live", board, fetched, now).map { it.streamId })
         assertEquals(listOf("espn:EPL:city"), nextGames("live", emptyList(), fetched, fetched[0].startMs!!).map { it.id })
@@ -118,7 +118,7 @@ class SpanishLiveTest {
     }
 
     @Test
-    fun `a game on another day says which day, only in Spanish`() {
+    fun `a game on another day says which day, in both languages`() {
         val zone = java.time.ZoneId.systemDefault()
         fun at(day: Int, hour: Int) = java.time.LocalDateTime.of(2026, 12, day, hour, 0).atZone(zone).toInstant().toEpochMilli()
         LocaleCache.localeTag = "es"
@@ -126,7 +126,30 @@ class SpanishLiveTest {
         assertEquals("mañana", otherDay(at(28, 1), at(27, 23)))
         assertEquals("mar 29 dic", otherDay(at(29, 14), at(27, 17)))
         LocaleCache.localeTag = "en"
-        assertEquals(null, otherDay(at(29, 14), at(27, 17)))
+        assertEquals(null, otherDay(at(27, 23), at(27, 17)))
+        assertEquals("tomorrow", otherDay(at(28, 1), at(27, 23)))
+        assertEquals("Tue Dec 29", otherDay(at(29, 14), at(27, 17)))
+    }
+
+    @Test
+    fun `the other sports have their next games too, and one sport never shows another's`() {
+        val now = java.time.Instant.parse("2026-12-27T22:00:00Z").toEpochMilli()
+        val nfl = """{"events":[
+            {"id":"1","date":"2026-12-29T01:15Z","name":"X at Y","status":{"type":{"state":"pre"}},"competitions":[{"competitors":[
+               {"homeAway":"home","team":{"displayName":"Y","abbreviation":"Y"}},{"homeAway":"away","team":{"displayName":"X","abbreviation":"X"}}]}]},
+            {"id":"2","date":"2026-12-27T18:00Z","name":"over","status":{"type":{"state":"post"}},"competitions":[{}]}]}"""
+        val game = UpcomingGames.parseSport(nfl, now, "nfl").single()
+        assertEquals("espn:NFL:1", game.id)
+        val f1 = """{"events":[{"id":"9","date":"2027-03-12T11:30Z","name":"Bahrain Grand Prix","status":{"type":{"state":"pre"}},"competitions":[
+            {"date":"2027-03-12T11:30Z","type":{"abbreviation":"FP1"}},{"date":"2027-03-14T15:00Z","type":{"abbreviation":"Race"}}]}]}"""
+        assertEquals(java.time.Instant.parse("2027-03-14T15:00:00Z").toEpochMilli(), UpcomingGames.parseSport(f1, now, "motorsport").single().startMs)
+        val ufc = """{"events":[{"id":"7","date":"2027-01-16T22:00Z","name":"UFC Fight Night","status":{"type":{"state":"pre"}},"competitions":[
+            {"competitors":[{"athlete":{"displayName":"First"}},{"athlete":{"displayName":"Bout"}}]},
+            {"competitors":[{"athlete":{"displayName":"Rodriguez"}},{"athlete":{"displayName":"Garcia"}}]}]}]}"""
+        assertEquals(listOf("Rodriguez", "Garcia"), UpcomingGames.parseSport(ufc, now, "fights").single().fighters)
+        // an NFL game tonight on the board stays off the NBA page, and is on the mixed one
+        assertEquals(emptyList<String>(), nextGames("nba", listOf(game), emptyList(), now).map { it.id })
+        assertEquals(listOf("espn:NFL:1"), nextGames("live", listOf(game), emptyList(), now).map { it.id })
     }
 
     @Test
@@ -183,7 +206,7 @@ class SpanishLiveTest {
     }
 
     @Test
-    fun `a channel without a schedule shows no times in Spanish`() {
+    fun `a channel without a schedule shows no times`() {
         val channel = LiveTvRepository.parse(
             """{"updated":"2026-12-26T00:00:00Z","channels":[{"id":"c","num":811,"name":"Ecuavisa","cat":"Ecuador","programs":[
                {"start":"2099-12-27T01:00:00.000Z","end":"2099-12-27T13:25:00.000Z","title":"Ecuavisa","sub":"En vivo"},
@@ -192,7 +215,7 @@ class SpanishLiveTest {
         LocaleCache.localeTag = "es"
         assertEquals(listOf(true, false), channel.programs.map { it.hasNoTimes(channel) })
         LocaleCache.localeTag = "en"
-        assertFalse(channel.programs.first().hasNoTimes(channel))
+        assertEquals(listOf(true, false), channel.programs.map { it.hasNoTimes(channel) })
     }
 
     private fun link(name: String) = Stream(
