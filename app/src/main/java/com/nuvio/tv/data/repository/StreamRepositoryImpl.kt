@@ -40,6 +40,7 @@ import com.nuvio.tv.domain.model.ProxyHeaders
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.core.streams.SameNameTitles
 import com.nuvio.tv.core.streams.SpanishSource
 import com.nuvio.tv.core.streams.supportsStreamResource
 import com.nuvio.tv.domain.model.enabledAddons
@@ -94,7 +95,8 @@ class StreamRepositoryImpl @Inject constructor(
     private val localDebridAvailabilityService: LocalDebridAvailabilityService,
     private val healthStore: AddonHealthStore,
     private val serverStreams: ServerStreams,
-    private val playerSettingsDataStore: PlayerSettingsDataStore
+    private val playerSettingsDataStore: PlayerSettingsDataStore,
+    private val metaRepository: dagger.Lazy<com.nuvio.tv.domain.repository.MetaRepository>
 ) : StreamRepository {
 
     /**
@@ -402,6 +404,7 @@ class StreamRepositoryImpl @Inject constructor(
             coroutineScope {
                 // Channel to receive results as they complete
                 val resultChannel = Channel<AddonStreams>(Channel.UNLIMITED)
+                val searchedTitle = async { titleToMatch(type, videoId, season, episode) }
                 
                 // Track number of pending jobs
                 val totalJobs = streamAddons.size + 1 + serverSources.size
@@ -672,8 +675,10 @@ class StreamRepositoryImpl @Inject constructor(
                     // its cost is inside every scrape figure. Grep anchor:
                     // CACHECHECK_MS. Memoised hashes make repeat batches cheap;
                     // this line shows the real cost per batch either way.
+                    val title = searchedTitle.await()
+                    val judged = batch.map(SpanishSource::onlySpanish).map { it.copy(streams = SameNameTitles.mark(it.streams, title)) }
                     val checkT0 = android.os.SystemClock.elapsedRealtime()
-                    val checkingBatch = localDebridAvailabilityService.markChecking(batch.map(SpanishSource::onlySpanish))
+                    val checkingBatch = localDebridAvailabilityService.markChecking(judged)
                     val checkedBatch = localDebridAvailabilityService.annotateCachedAvailability(checkingBatch)
                     Log.i(
                         TAG,
@@ -681,7 +686,7 @@ class StreamRepositoryImpl @Inject constructor(
                             "batch_groups=${batch.size} " +
                             "batch_streams=${batch.sumOf { it.streams.size }}"
                     )
-                    val finalBatch = (if (checkedBatch.size == batch.size) checkedBatch else batch)
+                    val finalBatch = (if (checkedBatch.size == judged.size) checkedBatch else judged)
                         .onEach { if (season == null) SpanishSource.remember(videoId, it) }
                         .map(SpanishSource::onlyReady).filterNot { it.addonName == SpanishSource.NAME && it.streams.isEmpty() }
                     finalBatch.forEach { checkedResult ->
@@ -802,6 +807,26 @@ class StreamRepositoryImpl @Inject constructor(
             parts.dropLast(1).joinToString(":")
         } else {
             videoId
+        }
+    }
+
+    /**
+     * The film or show searched, to tell its files from another title's of the same name. Usually known already from its
+     * page; null (nothing is judged) when it is no film or episode, or can't be told quickly.
+     */
+    private suspend fun titleToMatch(type: String, videoId: String, season: Int?, episode: Int?): SameNameTitles.Title? {
+        val isFilm = type.equals("movie", ignoreCase = true)
+        if (!videoId.startsWith("tt") || (!isFilm && season == null)) return null
+        return try {
+            withTimeoutOrNull(1_500L) {
+                val id = videoId.substringBefore(':')
+                val meta = metaRepository.get().getCachedMeta(type, id)
+                    ?: (metaRepository.get().getMetaFromPrimaryAddon(type, id).first { it !is NetworkResult.Loading } as? NetworkResult.Success)?.data
+                meta?.let { SameNameTitles.title(it, season.takeUnless { isFilm }, episode) }
+            }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            null
         }
     }
 

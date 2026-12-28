@@ -510,6 +510,12 @@ class StreamRepositoryPluginIsolationTest {
                 },
                 playerSettingsDataStore = mockk {
                     every { playerSettings } returns flowOf(com.nuvio.tv.data.local.PlayerSettings())
+                },
+                metaRepository = dagger.Lazy {
+                    mockk<com.nuvio.tv.domain.repository.MetaRepository> {
+                        every { getCachedMeta(any(), any()) } returns null
+                        every { getMetaFromPrimaryAddon(any(), any()) } returns flowOf(NetworkResult.Error("none"))
+                    }
                 }
             ),
             api = api,

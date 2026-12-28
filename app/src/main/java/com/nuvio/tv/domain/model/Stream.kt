@@ -34,7 +34,9 @@ data class Stream(
     val durationMs: Long? = null,
     val pluginSourceName: String? = null,
     /** True when [url] was produced by Nuvio's own debrid resolver, not returned by the add-on. */
-    val debridResolved: Boolean = false
+    val debridResolved: Boolean = false,
+    /** How likely the file is of another title with the same name (SameNameTitles): 0 no, 1 unsure, 2 its year says so. */
+    val titleDoubt: Int = 0
 ) {
     /**
      * Returns the primary stream source URL

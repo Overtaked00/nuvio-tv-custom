@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.player
 
+import com.nuvio.tv.core.streams.SameNameTitles
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
@@ -192,6 +193,10 @@ object StreamAutoPlaySelector {
                     stream.behaviorHints?.bingeGroup == targetBingeGroup &&
                     isPlayable(stream)
             }
+            // iGuani: the last episode was of another show with the same name: don't go on with it.
+            if (bingeGroupMatches.isNotEmpty() && !bingeGroupOnly && bingeGroupMatches.all { it.titleDoubt == SameNameTitles.OTHER_TITLE }) {
+                return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences, target)
+            }
             // iGuani: the last episode may have been a 4K file, or started on a bigger TV.
             if (mode == StreamAutoPlayMode.SMART_BEST && bingeGroupMatches.isNotEmpty() &&
                 bingeGroupMatches.none { DeviceVideoLimits.canPlay(resolutionOf(it)) }
@@ -233,9 +238,9 @@ object StreamAutoPlaySelector {
     ): Stream? {
         return when (mode) {
             StreamAutoPlayMode.MANUAL -> null
-            StreamAutoPlayMode.FIRST_STREAM -> candidateStreams.firstOrNull { isPlayable(it) }
+            StreamAutoPlayMode.FIRST_STREAM -> candidateStreams.filter { isPlayable(it) }.minByOrNull { it.titleDoubt }
             StreamAutoPlayMode.QUALITY_RANK ->
-                StreamQualityRank.rank(candidateStreams.filter { isPlayable(it) }, debridStreamPreferences).firstOrNull()
+                StreamQualityRank.rank(candidateStreams.filter { isPlayable(it) }, debridStreamPreferences).minByOrNull { it.titleDoubt }
             StreamAutoPlayMode.SMART_BEST ->
                 SmartBestRank.rank(candidateStreams.filter { isPlayable(it) }, debridStreamPreferences, target).firstOrNull()
             StreamAutoPlayMode.REGEX_MATCH -> {

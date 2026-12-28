@@ -20,6 +20,7 @@ import com.nuvio.tv.domain.model.StreamDebridCacheState
  *
  * Order, best first:
  *  1. dropped: CAM/TS/TC/SCR/telesync, trailers/samples/extras, another episode's file
+ *     then, before all else, files of another title with the same name last (SameNameTitles)
  *  2. the video chip can decode it (no 4K on a 1080p stick); fits: not a remux and within the size cap (movie 25 GB, episode 4 GB) before remux/over the cap
  *  3. audio: the original language plus an English track, then the original only, then untagged,
  *     then dub-only files in another language
@@ -121,8 +122,10 @@ object SmartBestRank {
     }
 
     private val order: Comparator<Scored> =
-        // What the chip can't decode only plays when there is nothing else.
-        compareBy<Scored> { it.decodeTier }
+        // The right film or show before anything about the file.
+        compareBy<Scored> { it.stream.titleDoubt }
+            // What the chip can't decode only plays when there is nothing else.
+            .thenBy { it.decodeTier }
             // Smooth first: a remux or an over-the-cap file only wins when nothing fits.
             .thenBy { it.fitTier }
             .thenBy { it.languageTier }
@@ -310,7 +313,7 @@ object SmartBestRank {
             val head = ranked.take(5).mapIndexed { i, s ->
                 "#${i + 1} ${s.facts.resolution.label} ${s.facts.quality.label} ${sizeLabel(s.facts.size) ?: "?"} " +
                     "lang=${s.facts.languages.joinToString("+") { it.code }.ifEmpty { "-" }} " +
-                    "tiers[dec=${s.decodeTier} lang=${s.languageTier} subs=${s.subsTier} start=${s.startTier} fit=${s.fitTier} res=${s.resolutionGroup} " +
+                    "tiers[doubt=${s.stream.titleDoubt} dec=${s.decodeTier} lang=${s.languageTier} subs=${s.subsTier} start=${s.startTier} fit=${s.fitTier} res=${s.resolutionGroup} " +
                     "band=${s.bandTier} q=${s.qualityTier} enc=${s.encodeTier}] " +
                     "${s.stream.addonName} | ${(s.stream.behaviorHints?.filename ?: s.stream.title ?: s.stream.name).orEmpty().replace('\n', ' ').take(90)}"
             }

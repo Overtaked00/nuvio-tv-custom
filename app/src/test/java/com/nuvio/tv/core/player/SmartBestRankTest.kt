@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.player
 
+import com.nuvio.tv.core.streams.SameNameTitles
 import com.nuvio.tv.core.streams.SpanishSource
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.DebridSettings
@@ -103,6 +104,39 @@ class SmartBestRankTest {
         val small = file("Movie.2001.1080p.BluRay.x264.English.mkv", 2.0)
         val webrip = file("Movie.2001.1080p.WEBRip.x264.English.mkv", 6.0)
         assertEquals(small, best(webrip, small))
+    }
+
+    @Test
+    fun `the anime plays and not the live action show of the same name, in Spanish and in English`() {
+        // the real files of 2026-12-27: Netflix's show is listed under the 1999 series
+        val netflix = file("ONE PIECE 2023 S01E01 ROMANCE DAWN 1080p NF WEB-DL DDP5 1 Atmos H 264-FLUX.mkv", 2.48)
+        val noYear = file("One Piece [HDTV 1080p][Cap.101](wolfmax4k.com).mkv", 2.76)
+        val anime = file("One.Piece.1999.S01E01.720p.x264.Hindi.Japanese.English-VegaMovies", 0.62)
+        val fansub = file("[Judas] One Piece - 001 [1080p].mkv", 0.25)
+        val seen = SameNameTitles.mark(listOf(netflix, noYear, anime, fansub), SameNameTitles.Title("One Piece", setOf(1999)))
+        assertEquals(listOf(SameNameTitles.OTHER_TITLE, SameNameTitles.UNSURE, SameNameTitles.FITS, SameNameTitles.FITS), seen.map { it.titleDoubt })
+        for (spanish in listOf(true, false)) {
+            assertEquals(0, best(*seen.toTypedArray(), spanish = spanish)?.titleDoubt)
+            assertEquals(anime, best(*seen.take(3).toTypedArray(), spanish = spanish))
+            // nothing else there: still playable, never hidden
+            assertEquals(SameNameTitles.OTHER_TITLE, best(seen[0], spanish = spanish)?.titleDoubt)
+        }
+        // and the other way round
+        assertEquals(listOf(0, 0, 2, 0), SameNameTitles.mark(listOf(netflix, noYear, anime, fansub), SameNameTitles.Title("One Piece", setOf(2023))).map { it.titleDoubt })
+    }
+
+    @Test
+    fun `remakes are told apart, and years that belong to the title or the episode are not held against a file`() {
+        fun doubts(title: String, years: Set<Int>, vararg names: String) =
+            SameNameTitles.mark(names.map { file(it, 3.0) }, SameNameTitles.Title(title, years)).map { it.titleDoubt }
+        assertEquals(listOf(0, 2), doubts("The Lion King", setOf(1994), "The.Lion.King.1994.1080p.mkv", "The.Lion.King.2019.1080p.mkv"))
+        assertEquals(listOf(0, 0), doubts("2001: A Space Odyssey", setOf(1968), "2001.A.Space.Odyssey.1968.1080p.mkv", "2001.A.Space.Odyssey.1080p.mkv"))
+        assertEquals(listOf(0, 2), doubts("Blade Runner", setOf(1982), "Blade.Runner.1982.1080p.mkv", "Blade.Runner.2049.2017.2160p.mkv"))
+        assertEquals(listOf(0, 0, 0), doubts("The Simpsons", setOf(1989, 2009),
+            "The.Simpsons.2009.S20E10.1080p.mkv", "The Simpsons (1989-2020) S20E10.mkv", "The.Simpsons.S20E10.1920x1080.mkv"))
+        // released a year apart in different countries
+        assertEquals(listOf(0), doubts("Pan's Labyrinth", setOf(2006), "Pans.Labyrinth.2007.1080p.mkv"))
+        assertEquals(listOf(0), SameNameTitles.mark(listOf(file("Any.2019.mkv", 1.0)), null).map { it.titleDoubt })
     }
 
     private val english = SmartBestRank.Target(season = null, episode = null, originalLanguage = "en")

@@ -70,7 +70,7 @@ internal object SpanishSource {
         SmartBestRank.rank(streams, log = false, spanishFirst = true, canPlay = canPlay)
             .map { it to DirectDebridStreamFilter.factsFor(it, DebridStreamPreferences()) }
             .filter { (stream, facts) ->
-                facts.resolution in SHARP && canPlay(facts.resolution) && (facts.size ?: 0L) in SMALLEST..BIGGEST && seeds(stream) >= 5
+                stream.titleDoubt == SameNameTitles.FITS && facts.resolution in SHARP && canPlay(facts.resolution) && (facts.size ?: 0L) in SMALLEST..BIGGEST && seeds(stream) >= 5
             }
             .sortedWith(
                 compareBy<Pair<Stream, DirectDebridStreamFilter.StreamFacts>> { (stream, _) -> if (text(stream).any(LATINO::containsMatchIn)) 0 else 1 }
@@ -83,7 +83,7 @@ internal object SpanishSource {
     fun hasReady(groups: List<AddonStreams>, canPlay: (DebridStreamResolution) -> Boolean = DeviceVideoLimits::canPlay): Boolean =
         groups.any { group ->
             group.streams.any {
-                isSpanish(it) && canPlay(DirectDebridStreamFilter.factsFor(it, DebridStreamPreferences()).resolution)
+                it.titleDoubt == SameNameTitles.FITS && isSpanish(it) && canPlay(DirectDebridStreamFilter.factsFor(it, DebridStreamPreferences()).resolution)
             }
         }
 
