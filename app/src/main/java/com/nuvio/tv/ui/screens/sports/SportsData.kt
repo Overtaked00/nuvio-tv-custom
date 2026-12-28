@@ -100,6 +100,11 @@ object SportsRepository {
     internal fun isFootball(g: SportsGame): Boolean =
         g.cat == "soccer" && (g.kind != "extra" || FOOTBALL.containsMatchIn(g.leagueName))
 
+    /** "Liga Nacional de Básquet": the server's guess from "Liga" is soccer, the league's own name says otherwise. */
+    internal fun isOtherBallGame(g: SportsGame): Boolean = g.kind == "extra" && OTHER_BALL.containsMatchIn("${g.leagueName} ${g.league}")
+
+    private val OTHER_BALL = Regex("""b[aá]squet|basket|baloncesto|v[oó]l[ei]|volley|handball|balonmano""", RegexOption.IGNORE_CASE)
+
     private val FOOTBALL = Regex(
         """soccer|f[uú]tbol|ecuador|liga ?pro\b|copa|libertadores|sudamericana|conmebol|concacaf|uefa|liga mx|primera|segunda|""" +
             """serie b\b|premier league|championship|\bpro league|ligue|la ?liga\b|eredivisie|\bmls\b|friendl|amistoso|world cup|mundial""",

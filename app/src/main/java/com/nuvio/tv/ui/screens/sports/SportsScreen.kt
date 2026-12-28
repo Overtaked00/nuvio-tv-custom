@@ -178,9 +178,11 @@ private fun soccerSections(list: List<SportsGame>, followed: Set<String>): List<
 }
 
 private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<String>, now: Long): List<Section> {
-    fun byState(list: List<SportsGame>) = listOf(
-        Section("Live now", list.filter { it.isLive }.ordered(followed)),
-        Section("Later today", list.filter { it.isUpcoming }.ordered(followed)),
+    // the board reaches into tomorrow: those are not "later today"
+    fun later(list: List<SportsGame>): List<Section> = list.filter { it.isUpcoming }.ordered(followed)
+        .partition { g -> g.startMs?.let { otherDay(it, now) } == null }
+        .let { (today, after) -> listOf(Section("Later today", today), Section(NEXT_GAMES, after)) }
+    fun byState(list: List<SportsGame>) = listOf(Section("Live now", list.filter { it.isLive }.ordered(followed))) + later(list) + listOf(
         Section("Final", list.filter { it.isFinal }.ordered(followed)),
     )
     return when (pill) {
@@ -190,8 +192,8 @@ private fun sectionsFor(pill: String, all: List<SportsGame>, followed: Set<Strin
         )
         "my" -> byState(all.filter { SportsStore.isMyGame(it, followed) })
         "all" -> byState(all)
-        "later" -> listOf(Section("Later today", all.filter { it.isUpcoming }.ordered(followed)))
-        "soccer" -> soccerSections(all.filter { it.cat == "soccer" }, followed)
+        "later" -> later(all)
+        "soccer" -> soccerSections(all.filter { it.cat == "soccer" && !SportsRepository.isOtherBallGame(it) }, followed)
         else -> byState(all.filter { if (pill.startsWith(LEAGUE)) it.leagueName == pill.removePrefix(LEAGUE) else it.cat == pill })
     }.filter { it.games.isNotEmpty() }
 }
@@ -755,6 +757,10 @@ private fun Hero(
             val watchLabel = when {
                 game.playable && game.isPregame -> es("▶  Watch pre-game", "▶  Ver la previa")
                 game.playable -> es("▶  Watch live", "▶  Ver en vivo")
+                // the time stands between the two teams already, and a longer button would cover the second one's name
+                game.isUpcoming && game.kind == "team" && game.isAnotherDay -> otherDay(game.startMs!!)!!.let { day ->
+                    es("Starts $day", if (day == "mañana") "Empieza $day" else "Empieza el $day")
+                }
                 game.isUpcoming -> game.startMs?.let { es("Starts ${startsWhen(it, timeText(it)).removePrefix("at ")}", "Empieza ${startsWhen(it, timeText(it))}") } ?: es("Not started", "No ha empezado")
                 game.isFinal -> es("Final", "Terminado")
                 else -> es("No link yet", "Aún sin enlace")

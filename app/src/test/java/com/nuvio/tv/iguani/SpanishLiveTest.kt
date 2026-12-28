@@ -153,6 +153,13 @@ class SpanishLiveTest {
     }
 
     @Test
+    fun `basketball and volleyball leagues are not soccer, the real ones are`() {
+        val names = listOf("Liga Nacional de Básquet", "Superliga Volleyball", "Major Arena Soccer League", "Copa Sudamericana")
+        val games = SportsRepository.parse("""{"games":[${names.joinToString(",") { """{"id":"$it","cat":"soccer","kind":"extra","lg":"$it"}""" }}]}""").games
+        assertEquals(listOf(true, true, false, false), games.map { SportsRepository.isOtherBallGame(it) })
+    }
+
+    @Test
     fun `labels keep their English id and show in Spanish`() {
         LocaleCache.localeTag = "es"
         assertEquals("★ Favoritos", "★ Favorites".inAppLanguage())
