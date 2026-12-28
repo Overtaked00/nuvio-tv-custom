@@ -126,6 +126,28 @@ class SmartBestRankTest {
     }
 
     @Test
+    fun `with only the other show's files in, it waits, and the next episode doesn't go on with that show`() {
+        fun group(vararg s: Stream) = listOf(AddonStreams(addonName = "A", addonLogo = null, streams = s.toList()))
+        fun show(name: String, doubt: Int, binge: String) = file(name, 2.0).let {
+            it.copy(titleDoubt = doubt, behaviorHints = it.behaviorHints!!.copy(bingeGroup = binge))
+        }
+        val netflix = show("ONE PIECE 2023 S01E02.mkv", SameNameTitles.OTHER_TITLE, "netflix")
+        val noYear = show("One Piece [Cap.102].mkv", SameNameTitles.UNSURE, "x")
+        val anime = show("One.Piece.1999.S01E02.mkv", SameNameTitles.FITS, "anime")
+        assertEquals(true, SameNameTitles.onlyDoubtful(group(netflix, noYear)))
+        assertEquals(false, SameNameTitles.onlyDoubtful(group(netflix, anime)))
+        assertEquals(false, SameNameTitles.onlyDoubtful(group()))
+        fun next(only: Boolean, vararg s: Stream) = StreamAutoPlaySelector.selectAutoPlayStream(
+            streams = s.toList(), mode = com.nuvio.tv.data.local.StreamAutoPlayMode.SMART_BEST, regexPattern = "",
+            source = com.nuvio.tv.data.local.StreamAutoPlaySource.ALL_SOURCES, installedAddonNames = setOf("Addon"),
+            selectedAddons = emptySet(), selectedPlugins = emptySet(), preferredBingeGroup = "netflix",
+            preferBingeGroupInSelection = true, bingeGroupOnly = only
+        )
+        assertEquals(null, next(true, netflix, anime))
+        assertEquals(anime, next(false, netflix, anime))
+    }
+
+    @Test
     fun `remakes are told apart, and years that belong to the title or the episode are not held against a file`() {
         fun doubts(title: String, years: Set<Int>, vararg names: String) =
             SameNameTitles.mark(names.map { file(it, 3.0) }, SameNameTitles.Title(title, years)).map { it.titleDoubt }

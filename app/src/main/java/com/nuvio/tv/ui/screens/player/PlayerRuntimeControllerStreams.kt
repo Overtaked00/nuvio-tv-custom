@@ -2593,7 +2593,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                             lastSuccessData = result.data
                             if (!autoSelectTriggered) {
                                 val candidate = when {
-                                    timeoutElapsed -> trySelectStream(result.data)
+                                    timeoutElapsed && !com.nuvio.tv.core.streams.SameNameTitles.onlyDoubtful(result.data) -> trySelectStream(result.data)
                                     playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode ->
                                         tryBingeGroupOnly(result.data)
                                     else -> null
@@ -2630,7 +2630,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                 }
                 if (!autoSelectTriggered) {
                     val data = lastSuccessData
-                    if (data != null) {
+                    if (data != null && !com.nuvio.tv.core.streams.SameNameTitles.onlyDoubtful(data)) {
                         trySelectStream(data)?.let { recordSelection(it) }
                     } else {
                         // No addon responded yet: keep waiting for the first

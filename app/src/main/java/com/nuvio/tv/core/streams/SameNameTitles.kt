@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.streams
 
 import com.nuvio.tv.core.debrid.DirectDebridStreamFilter
+import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Stream
@@ -46,6 +47,12 @@ internal object SameNameTitles {
                 else -> stream
             }
         }
+    }
+
+    /** Something arrived, but nothing that is surely this title: worth waiting for the sources still searching. */
+    fun onlyDoubtful(groups: List<AddonStreams>?): Boolean {
+        val streams = groups.orEmpty().flatMap { it.streams }
+        return streams.isNotEmpty() && streams.none { it.titleDoubt == FITS }
     }
 
     private fun looksLike(mine: DirectDebridStreamFilter.StreamFacts, others: List<DirectDebridStreamFilter.StreamFacts>): Boolean {

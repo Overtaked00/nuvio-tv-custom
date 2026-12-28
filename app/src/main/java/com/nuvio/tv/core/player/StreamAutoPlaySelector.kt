@@ -188,14 +188,12 @@ object StreamAutoPlaySelector {
         // filter would otherwise drop a plugin result set and open the sidebar.
         val targetBingeGroup = preferredBingeGroup?.trim().orEmpty()
         if (preferBingeGroupInSelection && targetBingeGroup.isNotEmpty()) {
-            val bingeGroupMatches = streams.filter { stream ->
+            // iGuani: never go on with another show of the same name that was started by mistake.
+            val ofThisTitle = streams.filter { it.titleDoubt != SameNameTitles.OTHER_TITLE }
+            val bingeGroupMatches = ofThisTitle.filter { stream ->
                 !stream.isExternal() &&
                     stream.behaviorHints?.bingeGroup == targetBingeGroup &&
                     isPlayable(stream)
-            }
-            // iGuani: the last episode was of another show with the same name: don't go on with it.
-            if (bingeGroupMatches.isNotEmpty() && !bingeGroupOnly && bingeGroupMatches.all { it.titleDoubt == SameNameTitles.OTHER_TITLE }) {
-                return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences, target)
             }
             // iGuani: the last episode may have been a 4K file, or started on a bigger TV.
             if (mode == StreamAutoPlayMode.SMART_BEST && bingeGroupMatches.isNotEmpty() &&
@@ -208,7 +206,7 @@ object StreamAutoPlaySelector {
             } else if (mode == StreamAutoPlayMode.SMART_BEST && bingeGroupMatches.size > 1) {
                 SmartBestRank.rank(bingeGroupMatches, debridStreamPreferences, target, log = false).firstOrNull()
             } else {
-                selectBingeGroupMatch(streams, targetBingeGroup)
+                selectBingeGroupMatch(ofThisTitle, targetBingeGroup)
             }
             if (bingeGroupMatch != null) return bingeGroupMatch
             // When bingeGroupOnly is set (MANUAL mode with only binge-group

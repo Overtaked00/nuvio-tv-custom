@@ -310,7 +310,7 @@ object StreamPrefetchCache {
     }
 
     /**
-     * Runs [collect] until [capMs]; with no streams by then it keeps going until the first arrive, up to
+     * Runs [collect] until [capMs]; with no streams by then (or only another title's of the same name) it keeps going until the first arrive, up to
      * [emptyWaitMs] from the start, so a slow source still gets a pick. True when the search was cut short.
      */
     internal suspend fun collectCapped(
@@ -358,7 +358,7 @@ object StreamPrefetchCache {
         }
         try {
             if (capMs != null) {
-                capHit = collectCapped(capMs, EMPTY_CAP_WAIT_MS, { last.get().any { it.streams.isNotEmpty() } }, collectBlock)
+                capHit = collectCapped(capMs, EMPTY_CAP_WAIT_MS, { last.get().any { group -> group.streams.any { it.titleDoubt == com.nuvio.tv.core.streams.SameNameTitles.FITS } } }, collectBlock)
                 if (capHit) Log.i(TAG, "PREFETCH cap-hit ms=$capMs groups=${last.get().size}")
             } else {
                 collectBlock()

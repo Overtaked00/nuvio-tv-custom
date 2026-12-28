@@ -24,6 +24,7 @@ import com.nuvio.tv.core.torrent.TorrentSettings
 import com.nuvio.tv.core.torrent.TorrentService
 import com.nuvio.tv.core.torrent.TorrentState
 import com.nuvio.tv.core.player.AutoPlaySelection
+import com.nuvio.tv.core.streams.SameNameTitles
 import com.nuvio.tv.core.player.FilenameEpisodeMatcher
 import com.nuvio.tv.core.player.StreamQualityRank
 import com.nuvio.tv.core.player.PrefetchedSelectionGate
@@ -99,6 +100,7 @@ private const val TAG = "StreamScreenViewModel"
 private const val MAX_NOT_CACHED_FALLBACKS = 3
 private const val DIRECT_AUTOPLAY_HARD_TIMEOUT_MS = 60_000L
 private const val STREAM_FILTER_PAGE_SIZE = 100
+private const val SAME_NAME_WAIT_MS = 8_000L
 private const val BADGE_PUBLISH_INTERVAL_NS = 300_000_000L
 
 @HiltViewModel
@@ -1089,7 +1091,7 @@ class StreamScreenViewModel @Inject constructor(
 
                             if (autoSelectTriggered || resolvedAutoPlayTarget || autoPlayHandledForSession) {
                                 // Already resolved — nothing more to do.
-                            } else if (timeoutElapsed) {
+                            } else if (timeoutElapsed && !SameNameTitles.onlyDoubtful(result.data)) {
                                 // Timeout elapsed: run full auto-select (binge
                                 // group preferred, then fallback to mode).
                                 applySuccess(result.data, isAllLoaded = true)
@@ -1260,6 +1262,10 @@ class StreamScreenViewModel @Inject constructor(
             val timeoutMs = playerSettings.streamAutoPlayTimeoutSeconds * 1_000L
             if (PlayerSettings.isBoundedTimeout(playerSettings.streamAutoPlayTimeoutSeconds)) {
                 delay(timeoutMs)
+            }
+            // iGuani: only another title's files so far (same name): give the slower sources a little longer
+            kotlinx.coroutines.withTimeoutOrNull(SAME_NAME_WAIT_MS) {
+                while (streamLoadInner.isActive && SameNameTitles.onlyDoubtful(lastSuccessData)) delay(100)
             }
             timeoutElapsed = true
             val directDebridLoadedByTimeout = !directDebridAvailable ||
@@ -2177,7 +2183,9 @@ class StreamScreenViewModel @Inject constructor(
         infoHash: String?,
         debridPreferences: com.nuvio.tv.domain.model.DebridStreamPreferences?
     ): Stream? {
-        val group = streams.filter { !it.isExternal() && it.behaviorHints?.bingeGroup == bingeGroup }
+        val group = streams.filter {
+            !it.isExternal() && it.behaviorHints?.bingeGroup == bingeGroup && it.titleDoubt != SameNameTitles.OTHER_TITLE
+        }
         if (group.isEmpty()) {
             // A local plugin's group carries per-episode words, so it is matched by its identity tokens.
             val byFilename = nextFilename?.let { name ->
