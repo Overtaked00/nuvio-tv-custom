@@ -122,7 +122,8 @@ internal fun findCachedSourceRefreshCandidate(
     val addonName = expected.addonName?.takeIf { it.isNotBlank() } ?: return null
     return streams
         .asSequence()
-        .filter { it.addonName == addonName }
+        // a web page is no link to play: AIOStreams answers an error with one entry that points at its GitHub page
+        .filter { it.addonName == addonName && !it.isExternal() }
         .mapNotNull { stream ->
             val url = stream.getStreamUrl()
             val hasFreshUrl = !url.isNullOrBlank() && url != failedUrl

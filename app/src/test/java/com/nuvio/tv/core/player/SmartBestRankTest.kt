@@ -163,6 +163,20 @@ class SmartBestRankTest {
     }
 
     @Test
+    fun `an expired link is never replaced by a source's error page`() {
+        // Jay's TV, 2026-12-29: the only entry that came back pointed at AIOStreams' GitHub page, and it opened
+        val expected = com.nuvio.tv.ui.screens.player.CachedSourceIdentity(
+            addonName = "Addon", streamName = null, infoHash = null, filename = "Harry.Potter.S01E02.mkv", bingeGroup = null
+        )
+        val errorPage = file("Error", 0.0).copy(url = null, externalUrl = "https://github.com/Viren070/AIOStreams")
+        val fresh = file("Harry.Potter.S01E02.mkv", 1.0)
+        fun pick(vararg s: Stream) =
+            com.nuvio.tv.ui.screens.player.findCachedSourceRefreshCandidate(s.toList(), "https://example.com/old", expected)
+        assertEquals(null, pick(errorPage))
+        assertEquals(fresh, pick(errorPage, fresh))
+    }
+
+    @Test
     fun `a remake doesn't make a well-sized Spanish copy suspicious`() {
         val old = SameNameTitles.Title("The Lion King", setOf(1994))
         val spanishCopy = file("The.Lion.King.1994.1080p.Latino.mkv", 2.5)

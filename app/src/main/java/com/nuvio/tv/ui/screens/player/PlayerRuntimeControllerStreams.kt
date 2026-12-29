@@ -1038,6 +1038,11 @@ internal fun PlayerRuntimeController.switchToSourceStream(
     sourceStreamsScope = null
     sourceStreamsJob = null
     streamRepository.setLocalPluginSearchPaused(true)
+    // only the viewer's own press opens a web page, never a retry or the next source
+    if (automatic && stream.isExternal()) {
+        surfaceSourceFailoverError(context.getString(com.nuvio.tv.R.string.player_stream_error_invalid_external_url))
+        return
+    }
     if (openExternalStreamInBrowser(stream = stream, fromEpisodePanel = false)) {
         return
     }
@@ -1763,6 +1768,10 @@ internal fun PlayerRuntimeController.switchToEpisodeStream(
     forcedTargetVideo: Video? = null,
     isAutoPlay: Boolean = false
 ) {
+    if (isAutoPlay && stream.isExternal()) {
+        _uiState.update { it.finishEpisodeAutoPlaySearch(showStreamPicker = true) }
+        return
+    }
     if (openExternalStreamInBrowser(stream = stream, fromEpisodePanel = true)) {
         return
     }
