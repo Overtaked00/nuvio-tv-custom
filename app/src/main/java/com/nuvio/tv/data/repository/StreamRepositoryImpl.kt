@@ -692,6 +692,7 @@ class StreamRepositoryImpl @Inject constructor(
                     finalBatch.forEach { checkedResult ->
                         mergePresentedResult(accumulatedResults, checkedResult, debridSettings)
                     }
+                    SameNameTitles.markAll(accumulatedResults.toList(), title).forEachIndexed { i, group -> accumulatedResults[i] = group }
                     emit(NetworkResult.Success(accumulatedResults.toList()))
                     Log.d(TAG, "Emitted ${accumulatedResults.size} addon(s), latest batch of ${finalBatch.size}: ${finalBatch.joinToString { "${it.addonName}(${it.streams.size})" }}")
                 }

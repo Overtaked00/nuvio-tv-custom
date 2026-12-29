@@ -4,6 +4,8 @@ import android.util.Log
 import com.nuvio.tv.R
 import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
 import com.nuvio.tv.core.player.StreamAutoPlaySelector
+import com.nuvio.tv.core.streams.SameNameTitles
+import com.nuvio.tv.iguani.es
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.domain.model.Stream
 import kotlinx.coroutines.delay
@@ -138,6 +140,66 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
         }
     }
     return true
+}
+
+/**
+ * iGuani: a file the app picked that runs over twice the episode's length is another show with the same name (Netflix's
+ * hour-long One Piece for the 24-minute anime; its source wrote the anime's year on it). It moves to a source that states
+ * the right length. Without one it stays: a long special with a wrong running time in its page must still play.
+ */
+internal fun PlayerRuntimeController.leaveOtherTitleByLength(durationMs: Long) {
+    val url = currentStreamUrl
+    if (durationMs <= 0L || lengthCheckedUrl == url) return
+    lengthCheckedUrl = url
+    val season = currentSeason ?: return
+    val episode = currentEpisode ?: return
+    val minutes = expectedRuntimeMinutes
+    if (url != autoSelectedSourceUrl && !currentEpisodeAutoPlayed) return   // the viewer's own pick
+    if (!SameNameTitles.isTooLong((durationMs / 60_000L).toInt(), minutes)) return
+    Log.w(PlayerRuntimeController.TAG, "OTHER_TITLE_BY_LENGTH ${durationMs / 60_000L} min for a $minutes min episode")
+    val videoId = currentVideoId ?: contentId ?: return
+    scope.launch {
+        loadSourceStreams(forceRefresh = false)
+        val settings = playerSettingsDataStore.playerSettings.first()
+        val installedAddonNames = streamAddonsFor(videoId).map { it.displayName }.toSet()
+        val tried = mutableSetOf("url:$url")
+        for (poll in 0 until SOURCE_FALLBACK_POLL_COUNT) {
+            if (currentStreamUrl != url || currentEpisode != episode) return@launch
+            val sources = _uiState.value
+            val next = nextSourceFallbackCandidate(
+                streams = sources.sourceAllStreams.filter {
+                    it.titleDoubt != SameNameTitles.OTHER_TITLE && SameNameTitles.lengthFits(it, minutes)
+                },
+                settings = settings,
+                installedAddonNames = installedAddonNames,
+                triedKeys = tried,
+                failedAddonName = null,
+                failedInfoHash = null,
+                season = season,
+                episode = episode,
+                originalLanguage = contentLanguage
+            )
+            if (next == null) {
+                if (!sources.isLoadingSourceStreams && sources.sourceAllStreams.isNotEmpty()) return@launch
+                delay(SOURCE_FALLBACK_POLL_INTERVAL_MS)
+                continue
+            }
+            tried += next.sourceFallbackKey()
+            val playable = (directDebridResolver.resolveToPlayableStream(next, season, episode)
+                as? DirectDebridPlayableResult.Success)?.stream
+            if (playable?.getStreamUrl().isNullOrBlank() || currentStreamUrl != url) continue
+            Log.i(PlayerRuntimeController.TAG, "OTHER_TITLE_BY_LENGTH moving to ${next.addonName}")
+            android.widget.Toast.makeText(
+                context,
+                es("That link was another show. Switching…", "Ese enlace era de otra serie. Cambiando…"),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            showRecoveryOverlay()
+            switchToSourceStream(playable!!, automatic = true)
+            autoSelectedSourceUrl = currentStreamUrl
+            return@launch
+        }
+    }
 }
 
 /**

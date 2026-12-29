@@ -2097,6 +2097,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                                 rejectPlaceholderStream(placeholderVerdict)
                                 return
                             }
+                            leaveOtherTitleByLength(this@apply.duration)
                             if (pendingSeekTelemetryRequestedAtMs > 0L && pendingSeekTelemetryReadyAtMs <= 0L) {
                                 val latencyMs = (System.currentTimeMillis() - pendingSeekTelemetryRequestedAtMs).coerceAtLeast(0L)
                                 pendingSeekTelemetryReadyAtMs = System.currentTimeMillis()

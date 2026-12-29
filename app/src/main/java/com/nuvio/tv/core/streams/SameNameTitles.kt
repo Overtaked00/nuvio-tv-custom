@@ -3,6 +3,7 @@ package com.nuvio.tv.core.streams
 import com.nuvio.tv.core.debrid.DirectDebridStreamFilter
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.DebridStreamPreferences
+import com.nuvio.tv.domain.model.DebridStreamResolution
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Stream
 import kotlin.math.abs
@@ -19,35 +20,83 @@ internal object SameNameTitles {
     const val UNSURE = 1
     const val OTHER_TITLE = 2
 
-    /** [name] as shown (it can hold a number that reads as a year) and the years its files can carry. */
-    data class Title(val name: String, val years: Set<Int>)
+    /**
+     * [name] as shown (it can hold a number that reads as a year), the years its files can carry, and for an episode how
+     * long it runs.
+     */
+    data class Title(val name: String, val years: Set<Int>, val episodeMinutes: Int? = null)
 
     /** Null when the year is not known well enough to judge by. */
     fun title(meta: Meta, season: Int?, episode: Int?): Title? {
         val first = firstYear(meta.releaseInfo) ?: firstYear(meta.released) ?: return null
         if (season == null) return Title(meta.name, setOf(first))
-        val aired = meta.videos.firstOrNull { it.season == season && it.episode == episode }?.let { firstYear(it.released) }
+        val video = meta.videos.firstOrNull { it.season == season && it.episode == episode }
+        val aired = video?.let { firstYear(it.released) }
         // the files of a later season often carry its own year
         if (aired == null && season != 1) return null
-        return Title(meta.name, setOfNotNull(first, aired))
+        return Title(meta.name, setOfNotNull(first, aired), video?.runtime ?: minutesOf(meta.runtime))
     }
 
-    fun mark(streams: List<Stream>, title: Title?): List<Stream> {
-        if (title == null || streams.isEmpty()) return streams
+    fun mark(streams: List<Stream>, title: Title?): List<Stream> =
+        markAll(listOf(AddonStreams(addonName = "", addonLogo = null, streams = streams)), title).single().streams
+
+    /** All sources together: what one shows about the other title helps judge the rest. */
+    fun markAll(groups: List<AddonStreams>, title: Title?): List<AddonStreams> {
+        if (title == null || groups.all { it.streams.isEmpty() }) return groups
         val inName = YEAR.findAll(title.name).map { it.value.toInt() }.toSet()
-        val found = streams.map { spans(nameOf(it)).filterNot { s -> s.first == s.last && s.first in inName } }
-        fun other(spans: List<IntRange>) =
+        fun yearsOf(stream: Stream) = spans(nameOf(stream)).filterNot { s -> s.first == s.last && s.first in inName }
+        fun isOther(stream: Stream, spans: List<IntRange>) = isTooLong(statedMinutes(stream), title.episodeMinutes) ||
             spans.isNotEmpty() && spans.none { span -> title.years.any { it in (span.first - 1)..(span.last + 1) } }
-        val otherFacts = streams.filterIndexed { i, _ -> other(found[i]) }.map(::factsOf)
-        if (otherFacts.isEmpty()) return streams
-        return streams.mapIndexed { i, stream ->
-            when {
-                other(found[i]) -> stream.copy(titleDoubt = OTHER_TITLE)
-                found[i].isEmpty() && looksLike(factsOf(stream), otherFacts) -> stream.copy(titleDoubt = UNSURE)
-                else -> stream
-            }
+        val found = groups.map { g -> g.streams.map { s -> yearsOf(s).let { it to isOther(s, it) } } }
+        val otherFacts = groups.flatMapIndexed { g, group -> group.streams.filterIndexed { i, _ -> found[g][i].second } }.map(::factsOf)
+        return groups.mapIndexed { g, group ->
+            // A source can write the searched year on any file ("One.Piece.1999…" over Netflix's hour-long show). One file far
+            // too big for the episode and just like the other title's gives it away: none of its names count then.
+            val distrusted = otherFacts.isNotEmpty() && title.episodeMinutes != null && group.streams.filterIndexed { i, s ->
+                !found[g][i].second && !lengthFits(s, title.episodeMinutes)
+            }.any { s -> factsOf(s).let { tooBigFor(it, title.episodeMinutes) && looksLike(it, otherFacts) } }
+            group.copy(streams = group.streams.mapIndexed { i, s ->
+                val (years, other) = found[g][i]
+                val doubt = when {
+                    other -> OTHER_TITLE
+                    otherFacts.isEmpty() || lengthFits(s, title.episodeMinutes) -> FITS
+                    distrusted || years.isEmpty() && looksLike(factsOf(s), otherFacts) -> UNSURE
+                    else -> FITS
+                }
+                if (s.titleDoubt == doubt) s else s.copy(titleDoubt = doubt)
+            })
         }
     }
+
+    /** The length the source states ("Length: 24m", "⏱ 1h 5m"), in minutes. */
+    fun statedMinutes(stream: Stream): Int? =
+        listOfNotNull(stream.description, stream.title, stream.name).firstNotNullOfOrNull { LENGTH.find(it) }?.let { m ->
+            (m.groupValues[1].toIntOrNull() ?: 0) * 60 + (m.groupValues[2].toIntOrNull() ?: 0)
+        }?.takeIf { it > 0 } ?: stream.durationMs?.let { (it / 60_000L).toInt() }?.takeIf { it > 0 }
+
+    fun lengthFits(stream: Stream, episodeMinutes: Int?): Boolean {
+        val stated = statedMinutes(stream) ?: return false
+        return episodeMinutes != null && episodeMinutes > 0 && stated * 100 in episodeMinutes * 75..episodeMinutes * 135
+    }
+
+    /** Over twice the episode's length and 20 minutes more: a double episode stays under that. */
+    fun isTooLong(minutes: Int?, episodeMinutes: Int?): Boolean =
+        minutes != null && episodeMinutes != null && episodeMinutes >= 10 &&
+            minutes * 10 > episodeMinutes * 22 && minutes - episodeMinutes >= 20
+
+    private fun tooBigFor(facts: DirectDebridStreamFilter.StreamFacts, episodeMinutes: Int): Boolean {
+        val size = facts.size ?: return false
+        val mbps = size * 8.0 / (episodeMinutes.coerceAtLeast(1) * 60.0) / 1_000_000.0
+        return mbps > when (facts.resolution) {
+            DebridStreamResolution.P2160, DebridStreamResolution.P1440 -> 35.0
+            DebridStreamResolution.P1080 -> 12.0
+            else -> 7.0
+        }
+    }
+
+    private fun minutesOf(runtime: String?): Int? = RUNTIME.find(runtime.orEmpty().dropWhile { !it.isDigit() })?.let { m ->
+        (m.groupValues[1].toIntOrNull() ?: 0) * 60 + (m.groupValues[2].toIntOrNull() ?: 0)
+    }?.takeIf { it > 0 }
 
     /** Something arrived, but nothing that is surely this title: worth waiting for the sources still searching. */
     fun onlyDoubtful(groups: List<AddonStreams>?): Boolean {
@@ -77,6 +126,9 @@ internal object SameNameTitles {
     }.toList()
 
     private fun firstYear(text: String?): Int? = YEAR.find(text.orEmpty())?.value?.toInt()
+
+    private val LENGTH = Regex("(?:length|duration|duraci[oó]n|⏱|🕒|⌛|⏰)[^0-9\\n]{0,6}(?:([0-9]{1,2})\\s?h\\w*[ :]*)?(?:([0-9]{1,3})\\s?m)?", RegexOption.IGNORE_CASE)
+    private val RUNTIME = Regex("(?:([0-9]{1,2})\\s?h\\w*\\s*)?(?:([0-9]{1,3})\\s?m?)?")
 
     private const val Y = "19[2-9][0-9]|20[0-3][0-9]"
     // not part of a site's or group's name ("descargas2020", "edge2020"), nor of a picture size ("1920 x 1080")

@@ -342,6 +342,8 @@ class PlayerRuntimeController(
         navigationArgs.autoPlayNav && it.isNotBlank() && !it.startsWith("torrent://")
     }
     internal var sourceFallbackAttempts = 0
+    /** The link whose length was held against the episode's (see [leaveOtherTitleByLength]). */
+    internal var lengthCheckedUrl: String? = null
     internal val sourceFallbackTriedKeys = mutableSetOf<String>()
     internal var sourceFallbackJob: Job? = null
     internal var sourceStartupTimeoutJob: Job? = null

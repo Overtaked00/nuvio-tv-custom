@@ -126,6 +126,41 @@ class SmartBestRankTest {
     }
 
     @Test
+    fun `a source that writes the searched year on the other show's files is not believed, the right length is`() {
+        // Jose's TV, 2026-12-29: CNC TV's "One.Piece.1999" files were Netflix's hour-long show
+        fun described(name: String, gb: Double, text: String) = file(name, gb).copy(description = text)
+        val anime = SameNameTitles.Title("One Piece", setOf(1999), episodeMinutes = 25)
+        val netflix = file("ONE PIECE 2023 S01E01 1080p NF WEB-DL.mkv", 2.48)
+        val lying = listOf(
+            file("One.Piece.1999.S01E01.1080p.NF.WEB-DL.DUAL.DDP5.1.ATMOS.H.264-VegaMovies.mkv", 2.77),
+            file("One.Piece.1999.S01E01.1080p-Movies4u.mkv", 1.66), file("One.Piece.1999.S01E01.720p.x264-VegaMovies.mkv", 0.62))
+        val right = listOf(
+            described("One Piece 001 DVDRip.mkv", 1.79, "Audio: English, Japanese, Spanish\nLength: 24m"),
+            described("One Piece 001 576p.mkv", 0.36, "Audio: English, Japanese\nLength: 24m"))
+        fun group(name: String, s: List<Stream>) = AddonStreams(addonName = name, addonLogo = null, streams = s)
+        val early = SameNameTitles.markAll(listOf(group("A", listOf(netflix)), group("B", lying)), anime)
+        assertEquals(listOf(2, 1, 1, 1), early.flatMap { it.streams }.map { it.titleDoubt })
+        assertEquals(true, SameNameTitles.onlyDoubtful(early))
+        val all = SameNameTitles.markAll(early + group("C", right), anime).flatMap { it.streams }
+        assertEquals(listOf(2, 1, 1, 1, 0, 0), all.map { it.titleDoubt })
+        assertEquals(right[0], best(*all.toTypedArray(), spanish = true))
+        // said by the source itself to run an hour: the other show, whatever its name
+        assertEquals(2, SameNameTitles.mark(listOf(described("One.Piece.S01E01.mkv", 1.0, "Length: 1h 4m")), anime).single().titleDoubt)
+        // a double episode is not
+        assertEquals(false, SameNameTitles.isTooLong(44, 22))
+        assertEquals(true, SameNameTitles.isTooLong(65, 25))
+        assertEquals(null, SameNameTitles.statedMinutes(netflix))
+    }
+
+    @Test
+    fun `a remake doesn't make a well-sized Spanish copy suspicious`() {
+        val old = SameNameTitles.Title("The Lion King", setOf(1994))
+        val spanishCopy = file("The.Lion.King.1994.1080p.Latino.mkv", 2.5)
+        val remake = file("The.Lion.King.2019.1080p.mkv", 2.6)
+        assertEquals(listOf(0, 2), SameNameTitles.mark(listOf(spanishCopy, remake), old).map { it.titleDoubt })
+    }
+
+    @Test
     fun `with only the other show's files in, it waits, and the next episode doesn't go on with that show`() {
         fun group(vararg s: Stream) = listOf(AddonStreams(addonName = "A", addonLogo = null, streams = s.toList()))
         fun show(name: String, doubt: Int, binge: String) = file(name, 2.0).let {
