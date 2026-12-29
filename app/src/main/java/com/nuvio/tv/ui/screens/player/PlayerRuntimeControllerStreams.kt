@@ -284,6 +284,12 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean, ba
     }
 
     val targetChanged = requestKey != sourceStreamsCacheRequestKey
+    // What was found before a fresh search, kept in case that one is refused: its links but one may well work.
+    val foundBefore = if (!forceRefresh) emptyList() else (if (targetChanged) emptyList() else state.sourceAllStreams).ifEmpty {
+        StreamListHandOver.shared.take(
+            StreamPrefetchCache.keyOf(type, vid, seasonArg, episodeArg), SystemClock.elapsedRealtime()
+        )?.streams.orEmpty().flatMap { it.streams }
+    }
     val isResume = !forceRefresh && !targetChanged && requestKey == sourceStreamsCacheRequestKey && hasCachedPayload && !sourceStreamsFetchCompleted
     // The stream screen's list of a moment ago is taken over instead of searching every source again.
     val handedOver = if (forceRefresh) null else StreamListHandOver.shared.take(
@@ -453,6 +459,23 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean, ba
                 }
             }
         }
+        if (forceRefresh) {
+            val kept = keptAfterRefusedRefresh(foundBefore, _uiState.value.sourceAllStreams)
+            sourceRefreshRefusedKey = requestKey.takeIf { kept != null }
+            if (kept != null) {
+                Log.w(PlayerRuntimeController.TAG, "SOURCE_LIST fresh search refused, keeping the ${kept.size} found before")
+                sourceFilterFullList = kept
+                _uiState.update {
+                    it.copy(
+                        sourceAllStreams = kept,
+                        sourceSelectedAddonFilter = null,
+                        sourceFilteredStreams = kept.take(SOURCE_FILTER_PAGE_SIZE),
+                        sourceAvailableAddons = kept.map { s -> s.addonName }.distinct(),
+                        sourceStreamsError = null
+                    )
+                }
+            }
+        }
         sourceStreamsFetchCompleted = true
         _uiState.update { it.copy(isLoadingSourceStreams = false) }
         markRemainingSourceChipsAsError()
@@ -463,6 +486,10 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean, ba
         }
     }
 }
+
+/** The links to go on with when a [fresh] search brought nothing to play but the one [before] did; null otherwise. */
+internal fun keptAfterRefusedRefresh(before: List<Stream>, fresh: List<Stream>): List<Stream>? =
+    if (fresh.any { !it.isExternal() }) null else before.filterNot { it.isExternal() }.takeIf { it.isNotEmpty() }
 
 /**
  * Merge fresh stream results with previously cached streams.

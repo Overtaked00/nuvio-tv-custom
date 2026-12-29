@@ -33,6 +33,10 @@ internal fun PlayerRuntimeController.tryRefreshExpiredLinkAfterError(errorMessag
     val failedUrl = currentStreamUrl
     if (!expiredLinkRefreshApplies(failedUrl, linkCacheSourceUrl, linkRefreshAttemptedUrl, linkError)) return false
     if (!hasRenderedFirstFrame && freshLinkForReusedLinkTried) return false
+    // a fresh search was refused a moment ago: on to the best of the links found before
+    if (sourceRefreshRefusedKey != null && sourceRefreshRefusedKey == currentSourceRequestKey()) {
+        return tryFallbackToNextSourceAfterError(errorMessage) || advanceToNextLiveSource(errorMessage)
+    }
     linkRefreshAttemptedUrl = failedUrl
     linkCacheSourceUrl = null
 
@@ -65,6 +69,8 @@ internal fun PlayerRuntimeController.tryRefreshExpiredLinkAfterError(errorMessag
             polls++
         }
 
+        // only the old list is left, whose link of this source just failed: on to the next one
+        if (sourceRefreshRefusedKey != null) candidate = null
         val refreshed = candidate?.let { found ->
             // Debrid links are always requested anew; a prepared or in-memory one may be the expired link.
             val unresolved = if (found.debridResolved) {
@@ -86,6 +92,8 @@ internal fun PlayerRuntimeController.tryRefreshExpiredLinkAfterError(errorMessag
 
         if (refreshed == null) {
             Log.w(PlayerRuntimeController.TAG, "No fresh link was found for the failed source")
+            // the app's own pick is replaced by its next best, which can be of another source; else the next in the list
+            if (sourceRefreshRefusedKey != null && tryFallbackToNextSourceAfterError(errorMessage)) return@launch
             if (!advanceToNextLiveSource(errorMessage)) surfaceSourceFailoverError(errorMessage)
             return@launch
         }

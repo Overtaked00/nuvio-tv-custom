@@ -174,6 +174,11 @@ class SmartBestRankTest {
             com.nuvio.tv.ui.screens.player.findCachedSourceRefreshCandidate(s.toList(), "https://example.com/old", expected)
         assertEquals(null, pick(errorPage))
         assertEquals(fresh, pick(errorPage, fresh))
+        // "Rate Limit Exceeded": the links found before stay
+        fun kept(before: List<Stream>, now: List<Stream>) = com.nuvio.tv.ui.screens.player.keptAfterRefusedRefresh(before, now)
+        assertEquals(listOf(fresh), kept(listOf(fresh, errorPage), listOf(errorPage, errorPage)))
+        assertEquals(null, kept(listOf(fresh), listOf(fresh, errorPage)))
+        assertEquals(null, kept(listOf(errorPage), listOf(errorPage)))
     }
 
     @Test

@@ -618,6 +618,8 @@ class PlayerRuntimeController(
     internal var sourceStreamsFetchCompleted: Boolean = false
     /** The list being filled was taken from memory (the stream screen's), not searched for again. */
     internal var sourceStreamsFromMemory: Boolean = false
+    /** The title whose fresh search brought only error entries ("Rate Limit Exceeded"): asking again only makes that last. */
+    internal var sourceRefreshRefusedKey: String? = null
     /** A partial list was handed over and is shown while the rest loads: the copy search may start on it. */
     internal var sourceCopyListEarly: Boolean = false
     internal var hostActivityRef: WeakReference<Activity>? = null
