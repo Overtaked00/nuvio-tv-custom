@@ -144,6 +144,16 @@ class SmartBestRankTest {
         val all = SameNameTitles.markAll(early + group("C", right), anime).flatMap { it.streams }
         assertEquals(listOf(2, 1, 1, 1, 0, 0), all.map { it.titleDoubt })
         assertEquals(right[0], best(*all.toTypedArray(), spanish = true))
+        // it writes the episode's length on them too, and is the first and only one to have answered
+        val lengthToo = lying.map { it.copy(description = "Audio: Dual Audio\nLength: 25m · From Netflix") }
+        val alone = SameNameTitles.markAll(listOf(group("B", lengthToo)), anime)
+        assertEquals(true, SameNameTitles.onlyDoubtful(alone))
+        assertEquals(true, SameNameTitles.onlyDoubtful(SameNameTitles.markAll(listOf(group("B", lying)), anime)))
+        val withRight = SameNameTitles.markAll(alone + group("C", right), anime).flatMap { it.streams }
+        assertEquals(right[0], best(*withRight.toTypedArray(), spanish = true))
+        // a disc's copy may be that big, and a streaming copy of a normal size is fine
+        assertEquals(listOf(0, 0), SameNameTitles.mark(listOf(described("Show.S01E01.1080p.BluRay.x264.mkv", 3.5, "Length: 24m"),
+            described("Show.S01E01.1080p.WEB-DL.mkv", 1.6, "Length: 24m")), SameNameTitles.Title("Show", setOf(2010), 24)).map { it.titleDoubt })
         // said by the source itself to run an hour: the other show, whatever its name
         assertEquals(2, SameNameTitles.mark(listOf(described("One.Piece.S01E01.mkv", 1.0, "Length: 1h 4m")), anime).single().titleDoubt)
         // a double episode is not

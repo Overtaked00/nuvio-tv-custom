@@ -3,6 +3,7 @@ package com.nuvio.tv.core.streams
 import com.nuvio.tv.core.debrid.DirectDebridStreamFilter
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.DebridStreamPreferences
+import com.nuvio.tv.domain.model.DebridStreamQuality
 import com.nuvio.tv.domain.model.DebridStreamResolution
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Stream
@@ -50,16 +51,23 @@ internal object SameNameTitles {
         val found = groups.map { g -> g.streams.map { s -> yearsOf(s).let { it to isOther(s, it) } } }
         val otherFacts = groups.flatMapIndexed { g, group -> group.streams.filterIndexed { i, _ -> found[g][i].second } }.map(::factsOf)
         return groups.mapIndexed { g, group ->
-            // A source can write the searched year on any file ("One.Piece.1999…" over Netflix's hour-long show). One file far
-            // too big for the episode and just like the other title's gives it away: none of its names count then.
-            val distrusted = otherFacts.isNotEmpty() && title.episodeMinutes != null && group.streams.filterIndexed { i, s ->
+            // A source can write the searched year, and even the episode's length, on any file (CNC TV: "One.Piece.1999…,
+            // Length: 25m" over Netflix's hour-long show). A streaming service's copy far too big for that length gives it
+            // away: nothing it says counts then. A disc's copy can be that big, so it proves nothing.
+            val madeUp = title.episodeMinutes != null && group.streams.any { s ->
+                lengthFits(s, title.episodeMinutes) && factsOf(s).let { it.quality in FROM_STREAMING && tooBigFor(it, title.episodeMinutes) }
+            }
+            val distrusted = title.episodeMinutes != null && group.streams.filterIndexed { i, s ->
                 !found[g][i].second && !lengthFits(s, title.episodeMinutes)
-            }.any { s -> factsOf(s).let { tooBigFor(it, title.episodeMinutes) && looksLike(it, otherFacts) } }
+            }.any { s ->
+                factsOf(s).let { tooBigFor(it, title.episodeMinutes) && (it.quality in FROM_STREAMING || looksLike(it, otherFacts)) }
+            }
             group.copy(streams = group.streams.mapIndexed { i, s ->
                 val (years, other) = found[g][i]
                 val doubt = when {
                     other -> OTHER_TITLE
-                    otherFacts.isEmpty() || lengthFits(s, title.episodeMinutes) -> FITS
+                    madeUp -> UNSURE
+                    lengthFits(s, title.episodeMinutes) -> FITS
                     distrusted || years.isEmpty() && looksLike(factsOf(s), otherFacts) -> UNSURE
                     else -> FITS
                 }
@@ -89,7 +97,7 @@ internal object SameNameTitles {
         val mbps = size * 8.0 / (episodeMinutes.coerceAtLeast(1) * 60.0) / 1_000_000.0
         return mbps > when (facts.resolution) {
             DebridStreamResolution.P2160, DebridStreamResolution.P1440 -> 35.0
-            DebridStreamResolution.P1080 -> 12.0
+            DebridStreamResolution.P1080 -> 14.0
             else -> 7.0
         }
     }
@@ -129,6 +137,8 @@ internal object SameNameTitles {
 
     private val LENGTH = Regex("(?:length|duration|duraci[oó]n|⏱|🕒|⌛|⏰)[^0-9\\n]{0,6}(?:([0-9]{1,2})\\s?h\\w*[ :]*)?(?:([0-9]{1,3})\\s?m)?", RegexOption.IGNORE_CASE)
     private val RUNTIME = Regex("(?:([0-9]{1,2})\\s?h\\w*\\s*)?(?:([0-9]{1,3})\\s?m?)?")
+
+    private val FROM_STREAMING = setOf(DebridStreamQuality.WEB_DL, DebridStreamQuality.WEBRIP)
 
     private const val Y = "19[2-9][0-9]|20[0-3][0-9]"
     // not part of a site's or group's name ("descargas2020", "edge2020"), nor of a picture size ("1920 x 1080")

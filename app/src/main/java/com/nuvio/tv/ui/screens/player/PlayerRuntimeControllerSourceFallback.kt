@@ -168,7 +168,7 @@ internal fun PlayerRuntimeController.leaveOtherTitleByLength(durationMs: Long) {
             val sources = _uiState.value
             val next = nextSourceFallbackCandidate(
                 streams = sources.sourceAllStreams.filter {
-                    it.titleDoubt != SameNameTitles.OTHER_TITLE && SameNameTitles.lengthFits(it, minutes)
+                    it.titleDoubt == SameNameTitles.FITS && SameNameTitles.lengthFits(it, minutes)
                 },
                 settings = settings,
                 installedAddonNames = installedAddonNames,
