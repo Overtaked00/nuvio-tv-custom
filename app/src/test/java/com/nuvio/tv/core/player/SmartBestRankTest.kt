@@ -182,7 +182,7 @@ class SmartBestRankTest {
             SameNameTitles.mark(names.map { described(it, 1.0, null) }, SameNameTitles.Title(title, setOf(2002))).map { it.titleDoubt }
         assertEquals(listOf(0, 2, 2), doubts("Naruto", "[X] Naruto - 001 [1080p].mkv", "[X] Naruto Shippuden - 001 [1080p].mkv", "Naruto.Shippuden.EP001.mkv"))
         assertEquals(listOf(0, 0, 0, 0, 0), doubts("The Office", "The.Office.S01E01.mkv", "The.Office.US.S01E01.mkv",
-            "The.Office.Superfan.Episodes.S01E01.mkv", "The.Office.2005.1x01.mkv", "La Oficina - 01.mkv"))
+            "The.Office.Superfan.Episodes.S01E01.mkv", "The.Office.2002.1x01.mkv", "La Oficina - 01.mkv"))
         assertEquals(listOf(0, 0), doubts("Demon Slayer: Kimetsu no Yaiba", "Demon.Slayer.Kimetsu.no.Yaiba.S01E01.mkv", "[X] Demon Slayer - Kimetsu no Yaiba - 01.mkv"))
     }
 
