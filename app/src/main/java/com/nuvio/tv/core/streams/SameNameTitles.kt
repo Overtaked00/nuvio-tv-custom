@@ -50,6 +50,9 @@ internal object SameNameTitles {
             spans.isNotEmpty() && spans.none { span -> title.years.any { it in (span.first - 1)..(span.last + 1) } }
         val found = groups.map { g -> g.streams.map { s -> yearsOf(s).let { it to isOther(s, it) } } }
         val otherFacts = groups.flatMapIndexed { g, group -> group.streams.filterIndexed { i, _ -> found[g][i].second } }.map(::factsOf)
+        val naming = groups.map { group -> group.streams.map { namingOf(it, title.name) } }
+        // only next to a file that is plainly this show: without one, the longer name may just be how it is written
+        val hasPlain = found.indices.any { g -> found[g].indices.any { !found[g][it].second && naming[g][it] == Naming.PLAIN } }
         return groups.mapIndexed { g, group ->
             // A source can write the searched year, and even the episode's length, on any file (CNC TV: "One.Piece.1999…,
             // Length: 25m" over Netflix's hour-long show). A streaming service's copy far too big for that length gives it
@@ -65,7 +68,7 @@ internal object SameNameTitles {
             group.copy(streams = group.streams.mapIndexed { i, s ->
                 val (years, other) = found[g][i]
                 val doubt = when {
-                    other -> OTHER_TITLE
+                    other || hasPlain && naming[g][i] == Naming.SPIN_OFF -> OTHER_TITLE
                     madeUp -> UNSURE
                     lengthFits(s, title.episodeMinutes) -> FITS
                     distrusted || years.isEmpty() && looksLike(factsOf(s), otherFacts) -> UNSURE
@@ -75,6 +78,33 @@ internal object SameNameTitles {
             })
         }
     }
+
+    private enum class Naming { PLAIN, SPIN_OFF, UNKNOWN }
+
+    /**
+     * How a file's name goes on after the show's: straight to the episode ("One Piece - 0001", "One.Piece.S01E01"), or with
+     * more words and an episode without a season ("One.Piece.Log.Fish-Man.Island.Saga.EP01", a re-cut that numbers from 1).
+     */
+    private fun namingOf(stream: Stream, title: String): Naming {
+        val show = plainWords(title).replace("~ ", "")
+        val name = plainWords(stream.behaviorHints?.filename ?: stream.title.orEmpty().lineSequence().first())
+        if (show.isEmpty() || !name.startsWith("$show ")) return Naming.UNKNOWN
+        val rest = name.removePrefix("$show ")
+        val marker = EPISODE_MARK.find(rest) ?: return Naming.UNKNOWN
+        val extra = rest.substring(0, marker.range.first).split(' ')
+            .filter { word -> word.isNotEmpty() && word.none { it.isDigit() || it == '~' } && word !in NOT_PART_OF_A_NAME }
+        return when {
+            extra.isEmpty() -> Naming.PLAIN
+            marker.groupValues[1].isNotEmpty() -> Naming.UNKNOWN // says its season: a subtitle or an arc's name
+            else -> Naming.SPIN_OFF
+        }
+    }
+
+    /** Lower case, single spaces, no "[Group]" in front; " - " stays as "~". */
+    private fun plainWords(text: String): String =
+        text.lowercase().replace(GROUP_IN_FRONT, "").replace('.', ' ').replace('_', ' ').replace(" - ", " ~ ")
+            .map { if (it.isLetterOrDigit() || it == '~') it else ' ' }.joinToString("")
+            .split(' ').filter { it.isNotEmpty() }.joinToString(" ")
 
     /** The length the source states ("Length: 24m", "⏱ 1h 5m"), in minutes. */
     fun statedMinutes(stream: Stream): Int? =
@@ -139,6 +169,17 @@ internal object SameNameTitles {
     private val RUNTIME = Regex("(?:([0-9]{1,2})\\s?h\\w*\\s*)?(?:([0-9]{1,3})\\s?m?)?")
 
     private val FROM_STREAMING = setOf(DebridStreamQuality.WEB_DL, DebridStreamQuality.WEBRIP)
+
+    private val GROUP_IN_FRONT = Regex("^(?:\\s*\\[[^\\]]*\\])+\\s*")
+    // group 1: an episode with its season; otherwise an episode alone
+    private val EPISODE_MARK = Regex(
+        "(?<![^ ])(?:(s[0-9]{1,2}(?: ?e[0-9]{1,4})?|[0-9]{1,2}x[0-9]{1,4}|(?:season|temporada) ?[0-9]{1,2})|" +
+            "(?:e|ep|episode|episodio|cap|capitulo) ?[0-9]{1,4}|~ [0-9]{1,4}|0[0-9]{2,3})(?:v[0-9])?(?![^ ])",
+    )
+    private val NOT_PART_OF_A_NAME = setOf(
+        "tv", "anime", "series", "serie", "complete", "uncut", "uncensored", "remastered", "dual", "multi", "audio", "dub",
+        "dubbed", "sub", "subbed", "hd", "bd", "dvd", "dvdrip", "bluray", "web", "dl", "webrip", "hdtv", "us", "uk",
+    )
 
     private const val Y = "19[2-9][0-9]|20[0-3][0-9]"
     // not part of a site's or group's name ("descargas2020", "edge2020"), nor of a picture size ("1920 x 1080")

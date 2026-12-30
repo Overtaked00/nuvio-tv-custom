@@ -163,6 +163,30 @@ class SmartBestRankTest {
     }
 
     @Test
+    fun `a re-cut that numbers its parts from 1 is not the show's first episode`() {
+        // the real list of 2026-12-29: the 4K re-cut played in place of episode 1
+        fun described(name: String, gb: Double, text: String?) = file(name, gb).copy(description = text)
+        val list = listOf(
+            described("[A&C] One Piece - 0001 [DVDrip] [Multi-Audio-Subs] [v2] [AAD3EE84].mkv", 1.8, "Audio: English, Japanese, Spanish\nLength: 24m"),
+            described("One.Piece.S01E01.Im.Luffy.The.Man.Whos.Gonna.Be.King.of.the.Pirates.REPACK.1080p.CR.WEB-DL.DUAL.DDP2.0.H.264-Kitsune.mkv", 1.47, "Audio: English, Japanese\nSubtitles: English\nLength: 25m"),
+            described("ONE.PIECE.S01E01.ROMANCE.DAWN.1080p.NF.WEB-DL.DDP5.1.H.264-VARYG.mkv", 2.78, "Audio: English, Japanese\nLength: 1h 4m"),
+            described("One.Piece.Log.Fish-Man.Island.Saga.EP01.The.New.Beginning!.The.Straw.Hats.Reunite!.2160p.B-Global.WEB-DL.JPN.AAC2.0.H.264.MSubs-ToonsHub.mkv", 1.96, "Audio: Japanese\nSubtitles: English\nLength: 23m"),
+        )
+        val onePiece = SameNameTitles.Title("One Piece", setOf(1999), episodeMinutes = 24)
+        val seen = SameNameTitles.mark(list, onePiece)
+        assertEquals(listOf(0, 0, 2, 2), seen.map { it.titleDoubt })
+        assertEquals(list[1].url, best(*seen.toTypedArray())?.url)
+        assertEquals(listOf(0), SameNameTitles.mark(list.takeLast(1), onePiece).map { it.titleDoubt })
+
+        fun doubts(title: String, vararg names: String) =
+            SameNameTitles.mark(names.map { described(it, 1.0, null) }, SameNameTitles.Title(title, setOf(2002))).map { it.titleDoubt }
+        assertEquals(listOf(0, 2, 2), doubts("Naruto", "[X] Naruto - 001 [1080p].mkv", "[X] Naruto Shippuden - 001 [1080p].mkv", "Naruto.Shippuden.EP001.mkv"))
+        assertEquals(listOf(0, 0, 0, 0, 0), doubts("The Office", "The.Office.S01E01.mkv", "The.Office.US.S01E01.mkv",
+            "The.Office.Superfan.Episodes.S01E01.mkv", "The.Office.2005.1x01.mkv", "La Oficina - 01.mkv"))
+        assertEquals(listOf(0, 0), doubts("Demon Slayer: Kimetsu no Yaiba", "Demon.Slayer.Kimetsu.no.Yaiba.S01E01.mkv", "[X] Demon Slayer - Kimetsu no Yaiba - 01.mkv"))
+    }
+
+    @Test
     fun `an expired link is never replaced by a source's error page`() {
         // Jay's TV, 2026-12-29: the only entry that came back pointed at AIOStreams' GitHub page, and it opened
         val expected = com.nuvio.tv.ui.screens.player.CachedSourceIdentity(
