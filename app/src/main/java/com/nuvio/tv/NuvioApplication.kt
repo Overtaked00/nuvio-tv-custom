@@ -154,6 +154,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         // Hydrate the AFR fps cache from disk (background load) so cold
         // rewatches take the preflight hit path (switch before prepare).
         com.nuvio.tv.core.player.FrameRateUtils.initFrameRateCachePersistence(this)
+        com.nuvio.tv.core.player.LiveLinkRecord.init(this)
         serverUserStateProjection.start()
         reportOutbox.start()
         reportStatusChecker.start()

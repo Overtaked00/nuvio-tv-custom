@@ -5,13 +5,16 @@ import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import com.nuvio.tv.core.player.LiveLinkRecord
 import com.nuvio.tv.core.player.LiveLinkSpeed
+import com.nuvio.tv.core.player.LiveLinkWatch
 import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
 import com.nuvio.tv.ui.screens.player.PlayerViewModel
 import com.nuvio.tv.ui.screens.player.SourceFailoverSelection
@@ -70,7 +73,7 @@ internal suspend fun switchToNextLiveLink(controller: PlayerRuntimeController, t
         return if (t == LiveLinkSpeed.TIER_RECOMMENDED && LiveLinkSpeed.isKnownBad(channelId, links.links[i])) LiveLinkSpeed.TIER_CHECKED else t
     }
     fun ok(i: Int) = !manual(i) && alive(i) && !LiveLinkSpeed.isSlow(channelId, links.links[i].getStreamUrl())
-    val rank = compareBy<Int>({ tier(it) }, { lang(it) }, { if (smooth(it)) 0 else 1 }, { -LiveLinkSpeed.quality(links.links[it]) },
+    val rank = compareBy<Int>({ tier(it) }, { lang(it) }, { LiveLinkSpeed.recordRank(links.links[it]) }, { if (smooth(it)) 0 else 1 }, { -LiveLinkSpeed.quality(links.links[it]) },
         { if (smooth(it)) ratio(it) ?: 0.0 else 0.0 })
     val pick = order.filter { ok(it) }.sortedWith(rank).firstOrNull()
         ?: order.filter { !manual(it) && alive(it) }.sortedWith(compareBy<Int>({ tier(it) }, { lang(it) })).firstOrNull()
@@ -106,6 +109,24 @@ internal fun LiveStallGuard(playerViewModel: PlayerViewModel) {
     val errorSwitches = remember { intArrayOf(0) }
     val switching = remember { booleanArrayOf(false) }
     LaunchedEffect(state.isPlaying) { if (state.isPlaying) played[0] = true }
+    // How each link really plays, for the next game (LiveLinkRecord)
+    val watch = remember { LiveLinkWatch(LiveLinkRecord::mark) { key, minutes, freezes, height -> LiveLinkRecord.watched(key, minutes, freezes, height) } }
+    LaunchedEffect(Unit) {
+        LiveLinkRecord.refreshShared()
+        while (true) {
+            delay(1_000L)
+            val s = playerViewModel.uiState.value
+            val exo = playerViewModel.exoPlayer
+            val wanted = exo?.playWhenReady == true && s.error == null
+            watch.tick(
+                nowMs = SystemClock.elapsedRealtime(), game = s.currentVideoId,
+                link = LiveLinkRecord.keyOfUrl(s.currentStreamUrl)
+                    ?: s.sourceAllStreams.firstOrNull { it.getStreamUrl() == s.currentStreamUrl }?.let(LiveLinkRecord::keyOf),
+                playing = wanted && s.isPlaying, buffering = wanted && s.isBuffering, height = exo?.videoSize?.height ?: 0,
+            )
+        }
+    }
+    DisposableEffect(Unit) { onDispose { watch.stop() } }
     LaunchedEffect(state.currentStreamUrl) {
         stalls.clear()
         played[0] = false

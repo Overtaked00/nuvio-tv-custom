@@ -120,8 +120,13 @@ private fun linkDetail(s: Stream): String {
     // the plugin's measured speed ("1080p · 4.2 Mbps"), when the title has it
     val mbps = MBPS.find(t)?.let { "${it.groupValues[1].replace(',', '.')} Mbps" }
     val checked = CHECKED_AT.find(t)?.value
+    val before = when (LiveLinkSpeed.recordRank(s)) {
+        0 -> es("Played well before", "Funcionó bien antes")
+        2 -> es("Often freezes here", "Se congela a menudo")
+        else -> null
+    }
     val rec = if (LiveLinkSpeed.isRecommended(s)) es("Recommended", "Recomendado") else null
-    return listOfNotNull(quality, mbps, language, speed, checked, rec).joinToString(" · ")
+    return listOfNotNull(quality, mbps, language, speed, before, checked, rec).joinToString(" · ")
 }
 
 /**
@@ -156,7 +161,7 @@ internal fun linkPanelRows(state: PlayerUiState): List<LinkRow> {
     // measured-smooth links first — plus the playing link; the rest go behind "More links (N)".
     fun smooth(s: Stream) = LiveLinkSpeed.ratioOf(s.getStreamUrl())?.let { it < LiveLinkSpeed.KEEPS_UP } == true
     val ranked = shown.sortedWith(compareBy<IndexedValue<Stream>>({ (_, s) -> qualityTier(s) }, { (_, s) -> LiveLinkSpeed.tier(s) },
-        { (_, s) -> if (smooth(s)) 0 else 1 }, { (i, _) -> i }))
+        { (_, s) -> LiveLinkSpeed.recordRank(s) }, { (_, s) -> if (smooth(s)) 0 else 1 }, { (i, _) -> i }))
     val best = ranked.groupBy { (_, s) -> qualityTier(s) }.values.map { it.first().index }.toSet()
     val primary = ranked.filter { (i, _) -> i in best || i == cur }
     val rest = shown.filter { (i, _) -> i !in best && i != cur }

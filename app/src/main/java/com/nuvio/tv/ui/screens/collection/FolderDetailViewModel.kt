@@ -264,6 +264,7 @@ class FolderDetailViewModel @Inject constructor(
             val collection = collections.find { it.id == collectionId }
                 ?: builtInCatalogs.collectionForFolders(collectionId)
             val folder = collection?.folders?.find { it.id == folderId }
+                ?.let { com.nuvio.tv.iguani.SpanishHome.folder(it, com.nuvio.tv.core.locale.SpanishApp.isOn) }
 
             if (folder == null || folder.sources.isEmpty()) {
                 _uiState.update {

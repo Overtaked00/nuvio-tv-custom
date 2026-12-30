@@ -114,7 +114,7 @@ object LiveLinkSpeed {
      * name/title (1080p / FHD > 720p / HD > SD or unknown).
      */
     fun quality(s: Stream): Int {
-        val h = s.getStreamUrl()?.let(::fresh)?.height ?: 0
+        val h = s.getStreamUrl()?.let(::fresh)?.height?.takeIf { it > 0 } ?: LiveLinkRecord.heightOf(s)
         if (h > 0) return when {
             h >= 2000 -> Q_UHD
             h >= 1000 -> Q_FHD
@@ -165,6 +165,13 @@ object LiveLinkSpeed {
         }
     }
 
+    /** This TV's past evenings with the link's channel: 0 played well, 1 nothing known, 2 kept freezing. */
+    fun recordRank(s: Stream): Int = when (LiveLinkRecord.ofChannel(s)) {
+        LiveLinkRecord.Verdict.GOOD -> 0
+        LiveLinkRecord.Verdict.BAD -> 2
+        null -> 1
+    }
+
     /** Measured too slow on this TV (ratio >= [KEEPS_UP]) or stalled here in the last 30 min. */
     fun isKnownBad(channelId: String?, s: Stream): Boolean {
         val url = s.getStreamUrl() ?: return false
@@ -179,9 +186,12 @@ object LiveLinkSpeed {
      * up first — the HIGHEST quality of those, then a long playlist window, then the faster — then unmeasured ones
      * in their order, then links measured too slow, links that stalled on this TV last. 4) Manual-only links
      * ([isManualOnly]) go to the very end and are never auto-picked (see StreamAutoPlaySelector).
+     * What earlier evenings showed ([LiveLinkRecord]) counts too: a ✅ link of the best language, in HD, that played well
+     * here again and again starts before the plugin's pick, and a pick that kept freezing here drops among the ✅ ones.
      * [pluginOrder]: the list is a plugin's, whose first link is its RECOMMENDED. Measured links get their note.
      */
     fun order(channelId: String?, streams: List<Stream>, pluginOrder: Boolean = false): List<Stream> {
+        LiveLinkRecord.remember(streams)
         if (streams.size < 2 && streams.none { note(it.getStreamUrl()) != null }) return streams
         fun bucket(s: Stream): Int {
             val url = s.getStreamUrl()
@@ -189,20 +199,23 @@ object LiveLinkSpeed {
             val r = fresh(url ?: return 1) ?: return 1
             return if (r.ratio < KEEPS_UP) 0 else 2
         }
-        class Ranked(val index: Int, val stream: Stream, val lang: Int, val bucket: Int, val tier: Int)
+        class Ranked(val index: Int, val stream: Stream, val lang: Int, val bucket: Int, val tier: Int, val record: Int)
         val ranked = streams.mapIndexed { i, st ->
             val b = bucket(st)
             var t = tier(st)
-            if (t == TIER_RECOMMENDED && b >= 2) t = TIER_CHECKED        // measured slow / stalled: no longer first
-            Ranked(i, st, languageRank(st, pluginOrder && i == 0), b, t)
+            val record = recordRank(st)
+            val lang = languageRank(st, pluginOrder && i == 0)
+            if (t == TIER_RECOMMENDED && (b >= 2 || record == 2)) t = TIER_CHECKED        // measured slow / stalled: no longer first
+            if (t == TIER_CHECKED && record == 0 && b <= 1 && lang == LANG_ENGLISH && quality(st) >= Q_HD) t = TIER_RECOMMENDED
+            Ranked(i, st, lang, if (record == 0 && b == 1) 0 else b, t, record)
         }
         // Per tier, the best language group with a link that is not known to be bad leads.
         val leadLang = ranked.filter { it.bucket <= 1 }.groupBy { it.tier }.mapValues { (_, rs) -> rs.minOf { it.lang } }
         val sorted = ranked.sortedWith(compareBy<Ranked>({ it.tier }, { r ->
             if (leadLang[r.tier] == r.lang) -1 else r.lang
-        }, { it.bucket }, { r ->
+        }, { it.record }, { it.bucket }, { r ->
             if (r.bucket == 0) -quality(r.stream) else 0
-        }, { r ->
+        }, { LiveLinkRecord.hint(it.stream) }, { r ->
             val m = r.stream.getStreamUrl()?.let(::fresh)
             if (m != null && m.ratio < KEEPS_UP) (if (m.windowSec >= LONG_WINDOW_SEC) 0 else 1) else 0
         }, { r ->

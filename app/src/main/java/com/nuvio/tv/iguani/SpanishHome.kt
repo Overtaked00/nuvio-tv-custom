@@ -1,6 +1,8 @@
 package com.nuvio.tv.iguani
 
 import com.nuvio.tv.domain.model.Collection
+import com.nuvio.tv.domain.model.CollectionFolder
+import com.nuvio.tv.domain.model.TmdbCollectionSource
 import com.nuvio.tv.ui.screens.sports.sportsTileKey
 
 /**
@@ -21,6 +23,13 @@ internal object SpanishHome {
             val football = if (collection.id == "live-tv-sports") collection.onlyFootball() else collection
             if (collection.title in english) football.copy(title = name) else football
         }
+
+    /** Peacock's page in Spanish: Telemundo is its second pill instead of one of the last. */
+    fun folder(folder: CollectionFolder, spanish: Boolean): CollectionFolder {
+        if (!spanish || folder.id != "svc-peacock") return folder
+        val (telemundo, others) = folder.sources.partition { it is TmdbCollectionSource && it.title.equals("Telemundo", ignoreCase = true) }
+        return if (telemundo.isEmpty()) folder else folder.copy(sources = others.take(1) + telemundo + others.drop(1))
+    }
 
     /** The other sports' tiles, and the English news and channel ones, are for the app in English. */
     private fun Collection.onlyFootball(): Collection {
