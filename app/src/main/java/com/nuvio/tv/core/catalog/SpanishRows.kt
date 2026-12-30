@@ -150,7 +150,7 @@ class SpanishRows @Inject constructor(
 
         private const val TRENDING = "trending"
         private const val TRENDING_FILMS = "https://nuvio-top10.nuvio-cw.workers.dev/catalog/movie/trending-digital.json"
-        private val NOT_A_SHOW = setOf(10763, 10764, 10767) // news, reality, talk
+        internal val NOT_A_SHOW = setOf(10763, 10764, 10767) // news, reality, talk
 
         /** Our own add-on's "Trending Movies" has the same films under English names. */
         fun replaces(addonId: String, catalogId: String): Boolean =

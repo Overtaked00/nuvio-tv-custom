@@ -56,6 +56,18 @@ class BuiltInCatalogsTest {
     }
 
     @Test
+    fun `trending shows go right under trending movies, until the user moves them`() {
+        val rows = BuiltInCatalogs(setOf(EnglishRows(mockk())))
+        val movies = EnglishRows.MOVIES_KEY
+        val shows = EnglishRows.SHOWS_KEY
+        assertEquals(listOf("services", movies, shows, "sports"), rows.withDefaultFirst(listOf("services", movies, "sports")))
+        assertEquals(listOf(shows, "services", movies), rows.withDefaultFirst(listOf(shows, "services", movies)))
+        assertEquals("community.iguani.top10_movie_trending-digital", movies)
+        assertTrue(EnglishRows.replaces("com.nuvio.tmdb.catalogs", "trending-series"))
+        assertFalse(EnglishRows.replaces("com.nuvio.tmdb.catalogs", "trending-movies"))
+    }
+
+    @Test
     fun `addons of every provider are listed`() = runBlocking {
         val a = mockk<Addon>()
         val b = mockk<Addon>()

@@ -176,6 +176,8 @@ class SmartBestRankTest {
         val seen = SameNameTitles.mark(list, onePiece)
         assertEquals(listOf(0, 0, 2, 2), seen.map { it.titleDoubt })
         assertEquals(list[1].url, best(*seen.toTypedArray())?.url)
+        // its "Subtitles: English" counts as much as the 480p file's "Multi-Audio-Subs"
+        assertEquals(list[1].url, SmartBestRank.rank(seen, target = SmartBestRank.Target(1, 1, "ja"), log = false).first().url)
         assertEquals(listOf(0), SameNameTitles.mark(list.takeLast(1), onePiece).map { it.titleDoubt })
 
         fun doubts(title: String, vararg names: String) =

@@ -164,9 +164,13 @@ internal fun HomeViewModel.observeInstalledAddonsPipeline() {
             (if (isLimited) own.withRatedCatalogsOnly() else own) + servers + builtIn
         }
             .combine(com.nuvio.tv.LocaleCache.tags) { addons, tag ->
-                if (!com.nuvio.tv.core.locale.SpanishApp.isSpanish(tag)) addons
-                else addons.map { addon ->
-                    addon.copy(catalogs = addon.catalogs.filterNot { com.nuvio.tv.core.catalog.SpanishRows.replaces(addon.id, it.id) })
+                val spanish = com.nuvio.tv.core.locale.SpanishApp.isSpanish(tag)
+                addons.map { addon ->
+                    val shown = addon.catalogs.filterNot {
+                        if (spanish) com.nuvio.tv.core.catalog.SpanishRows.replaces(addon.id, it.id)
+                        else com.nuvio.tv.core.catalog.EnglishRows.replaces(addon.id, it.id)
+                    }
+                    if (shown.size == addon.catalogs.size) addon else addon.copy(catalogs = shown)
                 }
             }
             .distinctUntilChanged()

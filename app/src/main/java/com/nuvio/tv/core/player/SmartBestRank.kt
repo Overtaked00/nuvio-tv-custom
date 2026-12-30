@@ -266,7 +266,8 @@ object SmartBestRank {
 
     private val MULTI_AUDIO = Regex("(?<![a-z0-9])(multi|dual[ ._-]?audio|multi[ ._-]?audio)(?![a-z0-9])", RegexOption.IGNORE_CASE)
     private val ENGLISH_SUBS = Regex(
-        "(?<![a-z0-9])(esubs?|eng[ ._-]?subs?|english[ ._-]?sub(s|bed|titles?)?|subbed|multi[ ._-]?subs?|msubs?)(?![a-z0-9])|\\bsubs?\\b",
+        "(?<![a-z0-9])(esubs?|eng[ ._-]?subs?|english[ ._-]?sub(s|bed|titles?)?|subbed|multi[ ._-]?subs?|msubs?)(?![a-z0-9])|\\bsubs?\\b|" +
+            "\\bsubtitles?:[^\\n]*\\benglish\\b", // "Subtitles: English · 10 languages"
         RegexOption.IGNORE_CASE
     )
 
