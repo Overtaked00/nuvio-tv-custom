@@ -37,6 +37,10 @@ object LiveLinkRecord {
 
     enum class Verdict { GOOD, BAD }
 
+    /** Good evenings told by the viewer before this record existed: Rockets at Lakers, 2026-12-29. */
+    internal val SEEN_BEFORE: Map<String, Entry> = listOf("daddylive|space city home network", "daddylive|")
+        .associateWith { Entry(good = 1.0, atMs = 1_798_606_800_000L, height = if (it.endsWith("|")) 0 else 720) }
+
     private val own = ConcurrentHashMap<String, Entry>()
     @Volatile private var shared: Map<String, Entry> = emptyMap()
     @Volatile private var sharedAtMs = 0L
@@ -165,8 +169,8 @@ object LiveLinkRecord {
         appContext = app
         thread(name = "live-link-record") {
             runCatching {
-                val text = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("own", null).orEmpty()
-                decode(text).forEach { (k, e) -> own.putIfAbsent(k, e) }
+                val text = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("own", null)
+                (if (text == null) SEEN_BEFORE else decode(text)).forEach { (k, e) -> own.putIfAbsent(k, e) }
             }
         }
     }

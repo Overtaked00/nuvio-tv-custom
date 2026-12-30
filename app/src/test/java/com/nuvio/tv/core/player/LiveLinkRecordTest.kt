@@ -48,6 +48,8 @@ class LiveLinkRecordTest {
         assertNull(LiveLinkRecord.verdict(Entry(good = 5.0, bad = 2.0, atMs = now), now))
         assertEquals(Verdict.BAD, LiveLinkRecord.verdict(Entry(good = 1.0, bad = 3.0, atMs = now), now))
         assertNull(LiveLinkRecord.verdict(Entry(bad = 3.0, atMs = now), now + 60L * 86_400_000L))
+        assertEquals("the first evening is counted under the name a link gets", setOf(1.0),
+            listOf("${space.source}|${space.channel}".lowercase(), "${space.source}|".lowercase()).map { LiveLinkRecord.SEEN_BEFORE[it]?.good }.toSet())
         val kept = mapOf("daddylive|nbc usa" to Entry(2.5, 1.0, now, 140, 3, 720))
         assertEquals(kept, LiveLinkRecord.decode(LiveLinkRecord.encode(kept)))
         assertEquals(emptyMap<String, Entry>(), LiveLinkRecord.decode("<html>\nnot\ta\trecord\tat all"))
