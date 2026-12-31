@@ -184,6 +184,15 @@ class PlaceholderStreamPolicyTest {
     // -------------------------------------------------------- duration backstop
 
     @Test
+    fun `rejects a four minute fake of a two hour film but not a short episode`() {
+        fun seen(ms: Long, runtime: Long) = rejected(PlaceholderStreamPolicy.evaluate(null, ms, runtime * minute))
+        assertTrue(seen(231_000L, 121))
+        assertTrue(!seen(231_000L, 24))
+        assertTrue(!seen(4 * minute, 45))
+        assertTrue(!seen(11 * minute, 121))
+    }
+
+    @Test
     fun `rejects a thirty second clip standing in for a feature`() {
         val verdict = PlaceholderStreamPolicy.evaluate(
             contentLengthBytes = null,

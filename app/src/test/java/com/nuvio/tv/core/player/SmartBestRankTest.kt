@@ -263,6 +263,17 @@ class SmartBestRankTest {
         streams.toList(), target = english, log = false, spanishFirst = spanish, canPlay = canPlay
     ).firstOrNull()
 
+    @Test
+    fun `a film still in cinemas does not start a readme fake`() {
+        val fakes = listOf("SYNCOPY" to 1.86, "KOGi" to 1.56).map { (group, gb) ->
+            file("Werwulf.2026.1080p.WEB.h264-$group\nreadme/readme.mkv", gb)
+        }
+        val cam = file("Werwulf 2026 1080p CAMRip H264-CinemaCity.mkv", 4.59)
+        assertEquals(emptyList<Stream>(), SmartBestRank.rank(fakes + cam, target = english, log = false, canPlay = { true }))
+        val real = file("Read.Me.2022.1080p.WEB-DL.H264.mkv", 3.0)
+        assertEquals(real, best(fakes[0], real))
+    }
+
     private fun file(name: String, gb: Double) = Stream(
         name = null, title = name, description = null, url = "https://example.com/$name", ytId = null, infoHash = null,
         fileIdx = null, externalUrl = null, addonName = "Addon", addonLogo = null,

@@ -6,6 +6,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.player.PlaceholderStreamPolicy
 import com.nuvio.tv.core.player.thumbnail.SeekThumbnails
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * Stops the stream that [PlaceholderStreamPolicy] rejected. Called from the byte
@@ -27,6 +28,8 @@ internal fun PlayerRuntimeController.rejectPlaceholderStream(
             "host=${currentStreamUrl.safeHost()}"
     )
     placeholderRejectedForCurrentStream = true
+    // It may have been saved for reuse: Play must not open it again.
+    streamCacheKey?.let { key -> scope.launch { streamLinkCacheDataStore.remove(key) } }
     cancelStartupWatchdog()
     SeekThumbnails.stopSession(handBackPlayer = false)
     runCatching { _exoPlayer?.stop() }

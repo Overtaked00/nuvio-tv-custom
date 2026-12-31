@@ -53,6 +53,15 @@ object PlaceholderStreamPolicy {
     const val MAX_IMPLAUSIBLE_DURATION_RATIO = 0.33
 
     /**
+     * iGuani: fakes of films still in cinemas run a little longer than an error card (3:51 for a two-hour film). Up to
+     * this length a file is refused when it is also under [MAX_FAKE_DURATION_RATIO] of a running time of an hour or more:
+     * a 4 minute mini-episode of a 45 minute show is real.
+     */
+    const val MAX_FAKE_DURATION_MS = 10L * 60L * 1000L
+    const val MAX_FAKE_DURATION_RATIO = 0.05
+    const val MIN_FAKED_RUNTIME_MS = 60L * 60L * 1000L
+
+    /**
      * Average bitrate above which a short decoded length cannot be the file that was
      * sized: a UHD Blu-ray remux peaks near 128 Mbit/s, so 1 Gbit/s is ~8x above any
      * real stream. Only judged for lengths under [MIN_PLAUSIBLE_DURATION_MS]; needs no
@@ -158,7 +167,9 @@ object PlaceholderStreamPolicy {
         if (durationMs != null && durationMs > 0L) {
             val tooShortAbsolute = durationMs < MIN_PLAUSIBLE_DURATION_MS
             val tooShortRelative = durationMs < expectedRuntimeMs * MAX_IMPLAUSIBLE_DURATION_RATIO
-            if (tooShortAbsolute && tooShortRelative) {
+            val fake = expectedRuntimeMs >= MIN_FAKED_RUNTIME_MS && durationMs < MAX_FAKE_DURATION_MS &&
+                durationMs < expectedRuntimeMs * MAX_FAKE_DURATION_RATIO
+            if ((tooShortAbsolute && tooShortRelative) || fake) {
                 return Verdict.Reject(
                     reason = Reason.ImplausibleDuration,
                     detail = "${durationMs / 1000L}s of a " +
