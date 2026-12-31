@@ -164,7 +164,8 @@ class MetaDetailsViewModel @Inject constructor(
     private val streamBadgeSettingsDataStore: com.nuvio.tv.data.local.StreamBadgeSettingsDataStore,
     private val serverEpisodeStates: com.nuvio.tv.data.mediaserver.ServerEpisodeStates,
     private val addonRepository: com.nuvio.tv.domain.repository.AddonRepository,
-    private val calendarComingUp: com.nuvio.tv.ui.screens.home.CalendarComingUpSource
+    private val calendarComingUp: com.nuvio.tv.ui.screens.home.CalendarComingUpSource,
+    private val theaterFilms: com.nuvio.tv.core.tmdb.TheaterFilms
 ) : ViewModel() {
     private val traceSetup = com.nuvio.tv.core.performance.DetailEntryTrace.mark("viewmodel_setup")
     private val itemId: String = savedStateHandle["itemId"] ?: ""
@@ -1419,6 +1420,18 @@ class MetaDetailsViewModel @Inject constructor(
 
     }
 
+    private val _theaterOnly = MutableStateFlow<Boolean?>(null)
+    /** iGuani: the film is still only in theaters; null while that is being looked up. */
+    val theaterOnly: StateFlow<Boolean?> = _theaterOnly
+
+    private fun checkTheaterOnly(meta: Meta) {
+        if (isServerItem || meta.type != ContentType.MOVIE || meta.videos.isNotEmpty()) {
+            _theaterOnly.value = false
+        } else if (_theaterOnly.value == null) {
+            viewModelScope.launch { _theaterOnly.value = theaterFilms.isTheaterOnly(meta.id, meta.imdbId) }
+        }
+    }
+
     private fun applyMeta(meta: Meta) {
         publishMetaToUi(meta)
         // Calculate next to watch after meta is loaded
@@ -1447,6 +1460,7 @@ class MetaDetailsViewModel @Inject constructor(
         )
         publishMetaToUi(meta)
         // Queue now, but the job waits for hero readiness (or explicit Down navigation).
+        checkTheaterOnly(meta)
         if (!isServerItem) loadMoreLikeThisAsync(meta)
         awaitHeroPresentation()
         // Stabilize the local season/episode target before revealing the existing row.

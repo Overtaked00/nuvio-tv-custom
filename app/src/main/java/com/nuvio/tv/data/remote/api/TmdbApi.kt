@@ -106,6 +106,13 @@ interface TmdbApi {
         @Query("api_key") apiKey: String
     ): Response<TmdbMovieReleaseDatesResponse>
 
+    /** iGuani: every release date and who has the film, in one call ([com.nuvio.tv.core.tmdb.TheaterFilms]). */
+    @GET("movie/{movie_id}?append_to_response=release_dates,watch/providers")
+    suspend fun getTheaterFacts(
+        @Path("movie_id") movieId: Int,
+        @Query("api_key") apiKey: String
+    ): Response<TmdbTheaterFacts>
+
     @GET("tv/{tv_id}/content_ratings")
     suspend fun getTvContentRatings(
         @Path("tv_id") tvId: Int,
@@ -581,6 +588,33 @@ data class TmdbMovieReleaseDateItem(
     @Json(name = "certification") val certification: String? = null,
     @Json(name = "type") val type: Int? = null,
     @Json(name = "release_date") val releaseDate: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbTheaterFacts(
+    @Json(name = "release_dates") val releaseDates: TmdbMovieReleaseDatesResponse? = null,
+    @Json(name = "watch/providers") val providers: TmdbFilmProviders? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbFilmProviders(
+    @Json(name = "results") val results: Map<String, TmdbFilmProvidersCountry>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbFilmProvidersCountry(
+    @Json(name = "flatrate") val flatrate: List<TmdbFilmProvider>? = null,
+    @Json(name = "rent") val rent: List<TmdbFilmProvider>? = null,
+    @Json(name = "free") val free: List<TmdbFilmProvider>? = null,
+    @Json(name = "ads") val ads: List<TmdbFilmProvider>? = null
+) {
+    /** To stream or rent now. Being on sale can be a pre-order. */
+    val hasIt: Boolean get() = listOf(flatrate, rent, free, ads).any { !it.isNullOrEmpty() }
+}
+
+@JsonClass(generateAdapter = true)
+data class TmdbFilmProvider(
+    @Json(name = "provider_id") val id: Int? = null
 )
 
 @JsonClass(generateAdapter = true)

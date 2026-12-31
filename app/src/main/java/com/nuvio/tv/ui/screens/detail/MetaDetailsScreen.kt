@@ -4,6 +4,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.State
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import com.nuvio.tv.ui.v2.components.LocalGlassVideoSmoke
@@ -505,6 +507,11 @@ fun MetaDetailsScreen(
     val onBackdropFailed: (String?) -> Unit = { url -> detailBackdrop = detailBackdrop.failed(url) }
     val heroSourceSignal = viewModel.heroSourceSignal.collectAsStateWithLifecycle()
     val spanishCopy by viewModel.spanishCopy.collectAsStateWithLifecycle()
+    val theaterOnly by viewModel.theaterOnly.collectAsStateWithLifecycle()
+    val theaterScope = rememberCoroutineScope()
+    var theaterCheck by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    // what "See sources anyway" opens; set while the question is on screen
+    var theaterSources by remember { mutableStateOf<(() -> Unit)?>(null) }
     val heroSourceLineEnabled by viewModel.heroSourceLineEnabled.collectAsStateWithLifecycle()
     val posterCardCornerRadiusDp by viewModel.posterCardCornerRadiusDp.collectAsStateWithLifecycle()
     val effectiveAutoplayEnabled by viewModel.effectiveAutoplayEnabled.collectAsStateWithLifecycle(
@@ -799,28 +806,6 @@ fun MetaDetailsScreen(
                         meta.resolveContentLanguage()
                     )
                 }
-                val playTitle: (String) -> Unit = playTitle@{ videoId ->
-                    if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
-                        return@playTitle
-                    }
-                    onPlayClick(
-                        videoId,
-                        meta.apiType,
-                        meta.id,
-                        meta.name,
-                        meta.poster,
-                        meta.backdropUrl,
-                        meta.logo,
-                        null,
-                        null,
-                        null,
-                        genresString,
-                        yearString,
-                        null,
-                        meta.resolveContentLanguage()
-                    )
-                }
                 val playTitleManually: (String) -> Unit = playTitleManually@{ videoId ->
                     if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
                         Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
@@ -842,6 +827,44 @@ fun MetaDetailsScreen(
                         null,
                         meta.resolveContentLanguage()
                     )
+                }
+                val playTitle: (String) -> Unit = playTitle@{ videoId ->
+                    if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
+                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        return@playTitle
+                    }
+                    val play = {
+                        onPlayClick(
+                            videoId,
+                            meta.apiType,
+                            meta.id,
+                            meta.name,
+                            meta.poster,
+                            meta.backdropUrl,
+                            meta.logo,
+                            null,
+                            null,
+                            null,
+                            genresString,
+                            yearString,
+                            null,
+                            meta.resolveContentLanguage()
+                        )
+                    }
+                    // iGuani: only Play that picks by itself asks. One already being watched was chosen before.
+                    if (!effectiveAutoplayEnabled || uiState.nextToWatch?.isResume == true || theaterOnly == false) {
+                        play()
+                    } else if (theaterCheck?.isActive != true) {
+                        theaterCheck = theaterScope.launch {
+                            val only = withTimeoutOrNull(THEATER_CHECK_WAIT_MS) { viewModel.theaterOnly.first { it != null } }
+                            if (only == true) {
+                                playOnLoadReturnObserved.value = true
+                                theaterSources = { playTitleManually(videoId) }
+                            } else {
+                                play()
+                            }
+                        }
+                    }
                 }
                 val isSeries = remember(meta.type, meta.videos) {
                     meta.type == ContentType.SERIES || meta.videos.isNotEmpty()
@@ -956,6 +979,7 @@ fun MetaDetailsScreen(
                     heroSourceSignal = heroSourceSignal,
                     heroSourceLineEnabled = heroSourceLineEnabled,
                     spanishCopy = spanishCopy,
+                    theaterOnly = theaterOnly == true,
                     onPrepareSpanish = viewModel::prepareSpanishCopy,
                     mdbListRatingOrder = uiState.mdbListRatingOrder,
                     shouldShowCommentsSection = uiState.shouldShowCommentsSection,
@@ -1176,6 +1200,17 @@ fun MetaDetailsScreen(
             )
         }
 
+        theaterSources?.let { openSources ->
+            TheaterOnlyDialog(
+                name = uiState.meta?.name.orEmpty(),
+                onDismiss = { theaterSources = null },
+                onSeeSources = {
+                    theaterSources = null
+                    openSources()
+                }
+            )
+        }
+
         if (uiState.removalConfirmations.isNotEmpty()) {
             TrackingRemovalConfirmationDialog(
                 itemTitle = uiState.meta?.name.orEmpty(),
@@ -1309,6 +1344,7 @@ private fun MetaDetailsContent(
     heroSourceSignal: State<com.nuvio.tv.core.stream.SourcePrefetchSignal?>,
     heroSourceLineEnabled: Boolean = false,
     spanishCopy: com.nuvio.tv.core.streams.SpanishCopies.State? = null,
+    theaterOnly: Boolean = false,
     onPrepareSpanish: () -> Unit = {},
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     shouldShowCommentsSection: Boolean,
@@ -2649,6 +2685,7 @@ private fun MetaDetailsContent(
                         sourceSignal = heroSourceSignal.value,
                         sourceLineEnabled = heroSourceLineEnabled,
                         spanishCopy = spanishCopy,
+                        theaterOnly = theaterOnly,
                         onPrepareSpanish = onPrepareSpanish,
                         onChooseSourceClick = if (!shufflePoolEmpty && showManualPlayOption) {
                             { heroPlayManualClick() }
@@ -3486,6 +3523,30 @@ private fun Modifier.fadeBelowHero(
             clipRect(top = heroBottom) { this@onDrawWithContent.drawContent() }
             drawContext.canvas.restore()
         }
+    }
+}
+
+private const val THEATER_CHECK_WAIT_MS = 2_000L
+
+/** iGuani: Play on a film that is still only in theaters. */
+@Composable
+private fun TheaterOnlyDialog(name: String, onDismiss: () -> Unit, onSeeSources: () -> Unit) {
+    val okFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { okFocusRequester.requestFocus() }
+    NuvioDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.iguani_theater_only_title),
+        subtitle = stringResource(R.string.iguani_theater_only_message, name)
+    ) {
+        PanelActionRow(
+            label = stringResource(R.string.iguani_theater_only_ok),
+            onClick = onDismiss,
+            focusRequester = okFocusRequester
+        )
+        PanelActionRow(
+            label = stringResource(R.string.iguani_theater_only_sources),
+            onClick = onSeeSources
+        )
     }
 }
 

@@ -274,6 +274,7 @@ fun HeroContentSection(
     /** iGuani: opens the full source list for what Play would start; null hides the button. */
     onChooseSourceClick: (() -> Unit)? = null,
     spanishCopy: com.nuvio.tv.core.streams.SpanishCopies.State? = null,
+    theaterOnly: Boolean = false,
     onPrepareSpanish: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -455,7 +456,7 @@ fun HeroContentSection(
                     ) {
                         // iGuani: what Play will start, as a small line under its label.
                         val pickLine = sourceSignal?.takeIf {
-                            sourceLineEnabled && onChooseSourceClick != null &&
+                            sourceLineEnabled && onChooseSourceClick != null && !theaterOnly &&
                                 (it.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.RANKED ||
                                     it.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.READY)
                         }?.facts?.let {
@@ -680,6 +681,7 @@ fun HeroContentSection(
 
                     MetaInfoRow(
                         meta = meta,
+                        theaterOnly = theaterOnly,
                         hideImdbRating = hideMetaInfoImdb,
                         showFullReleaseDate = showFullReleaseDate,
                         tmdbRating = tmdbRating
@@ -1068,6 +1070,7 @@ private fun ActionIconButton(
 @Composable
 private fun MetaInfoRow(
     meta: Meta,
+    theaterOnly: Boolean,
     hideImdbRating: Boolean,
     showFullReleaseDate: Boolean = true,
     tmdbRating: Float? = null
@@ -1111,8 +1114,9 @@ private fun MetaInfoRow(
     val strStatusRumored = stringResource(if (isSeries) R.string.series_status_rumored else R.string.movie_status_rumored)
     val strStatusInProduction = stringResource(if (isSeries) R.string.series_status_in_production else R.string.movie_status_in_production)
     val strStatusPostProduction = stringResource(if (isSeries) R.string.series_status_post_production else R.string.movie_status_post_production)
-    val statusBadge = remember(meta.status, isSeries) {
-        when (meta.status?.trim()?.lowercase()) {
+    val strInTheaters = stringResource(R.string.iguani_in_theaters)
+    val statusBadge = remember(meta.status, isSeries, theaterOnly) {
+        if (theaterOnly) strInTheaters.uppercase() else when (meta.status?.trim()?.lowercase()) {
             "ended" -> strStatusEnded.uppercase()
             "continuing", "returning series" -> strStatusContinuing.uppercase()
             "current" -> strStatusCurrent.uppercase()

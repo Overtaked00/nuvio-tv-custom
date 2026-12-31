@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- iGuani: a film that is still only in theaters. -->
+    <string name="iguani_in_theaters">In theaters</string>
+    <string name="iguani_theater_only_title">Only in theaters for now</string>
+    <string name="iguani_theater_only_message">%1$s isn\'t out digitally yet. What is online now was usually recorded in a theater, or is fake.</string>
+    <string name="iguani_theater_only_ok">OK</string>
+    <string name="iguani_theater_only_sources">See sources anyway</string>
+</resources>
